@@ -240,3 +240,49 @@ During the P01-T04-S6-B documentation task, the same root cause already tracked 
 - **`resolvePendingAction`: audit-before-state-clear (the inverse order from GAP-007/GAP-008).** `recordAudit?.(...)` executes, then `setPending(null)` executes immediately after. If the audit port throws, the pending action is **not** cleared (the opposite partial-state risk: an unresolved pending action can be left stuck, rather than a status silently advancing with no audit trail). Verified by a new unit test (`tests/agentGovernanceService.test.mjs`, "resolvePendingAction: a thrown audit-recording port propagates before clearing pending").
 
 **Disposition:** no code was changed to fix either ordering — per this task's explicit instruction, only documentation and narrowly-scoped regression tests were added. Both orderings are pre-existing characteristics of the P01-T04-S2 extraction (unchanged by this task) and share GAP-007/GAP-008's existing "Open — accepted as a disclosed enterprise-readiness gap" status and future resolution path (a real transactional/compensating-action design addressing all three call sites together, since they share one root cause).
+
+## N. P01-T04-S6-D — RN04 reconciliation: TypeScript contracts, Ports & Adapters, ADR disposition (2026-11-21)
+
+Baseline for this task: commit `791758c7da92a62f688000092b9c2cd3c63459b5` (P01-T04-S6-B), branch `master`, clean working tree, 442 passing tests. The previous (S6-C) reconciliation pass recommended **CONDITIONAL CANDIDATE**, naming exactly the three gaps this task addresses: no compiler-checked server-side DTOs, an unreconciled six-category Ports & Adapters assessment, and an unresolved ADR allocation. This task authorizes only closing those three named gaps — not P01-T04 closure itself.
+
+### GAP-000 — reconciliation of recovered-reference status vs. remaining technical conformance
+
+GAP-000 (canonical RN04/P01-T01 reference text inaccessible) was previously closed **administratively** (process-gate only, Section J) and separately **reconfirmed unavailable** at every S1–S6-B checkpoint. This task distinguishes, as instructed, four things that were previously blurred together under one finding:
+
+1. **Adapted reference text recovered and hash-verified.** `RN04_source_pack/` (`RN04_Define_canonical_API_and_Ports_and_Adapters.md`, `P01-T04_Define_hexagonal_boundaries.md`, `PHASE_README.md`) was read in full this session. Its own `SOURCE_MANIFEST.md` claims three SHA-256 hashes; this task independently recomputed `sha256sum` over the same three files and the digests matched exactly, character-for-character. The RN04 file explicitly self-identifies as "a working-brand adaptation of the original RN04 prompt... implementation intent unchanged" — this pack is therefore verified-authentic **project playbook wording**, not independent proof of an inaccessible pre-adaptation original. That distinction is preserved, not claimed away.
+2. **Original pre-adaptation source: still unverified.** No claim is made, here or elsewhere, that the adapted text is byte-identical to whatever Anthropic/partner source document it was adapted from — that document has never been located in this repository or the accessible filesystem, consistent with every prior GAP-000 entry.
+3. **Requirements conformance now assessed.** With the recovered text in hand, this task cross-checked its three concrete deliverable requirements ("TypeScript contract modules, tests and ADR", six named port categories, a golden test) against the actual repository state — see Phase B/C/D below and the requirement-to-evidence matrix in `BUILD_CHECKPOINT.md`'s P01-T04-S6-D entry.
+4. **Remaining technical gaps and pending owner decisions.** Recorded below (Repository/Evidence/LLM/Tool deferrals) and in the ADR disposition — none of these are closed by this task, only precisely characterized.
+
+**Disposition: GAP-000 remains closed administratively (unchanged from Section J); this entry adds the conformance assessment that administrative closure had deferred, without reopening or re-litigating the original process finding.**
+
+### Ports & Adapters — deferred categories requiring milestone-owner approval
+
+Full per-port rationale is in `docs/architecture/CURRENT_STATE_ARCHITECTURE.md`'s "RN04 Ports & Adapters matrix" (updated by this task). Summary of what changed and what remains open:
+
+- **Reclassified (documentation only, no code change):** risk-fact lookup and RAG retrieval moved from PARTIAL to **IMPLEMENTED** — both already have a real injected port, a working local adapter, and swapped-test-double coverage, the identical bar already used for the audit/approval-state/monitoring-state ports. The prior PARTIAL label was inconsistent with that bar, not a sign of missing capability.
+- **DEFERRED — OWNER APPROVAL REQUIRED (no code added, per this task's explicit anti-speculative-abstraction rule):**
+  - **Evidence access.** No decision path consults evidence status. CLAUDE.md's "unscanned, expired or quarantined evidence inadmissible" invariant cannot be enforced until a separately approved evidence-admissibility design exists (this task's own Phase C rule forbids connecting evidence into risk authorization without that separate approval). Carries forward the existing "Critical evidence relationship" finding from S6-A/S6-B (`CURRENT_STATE_ARCHITECTURE.md`), not a new discovery.
+  - **LLM integration.** No dedicated LLM-shaped port exists; this task's rule forbids building or invoking an LLM and permits only a non-operational interface if clearly justified. `ragQueryService`'s existing `generateAnswer` port is the de facto future swap-in seam; a second, parallel, never-called "LLM port" was judged to be exactly the "unused adapter manufactured to make a completeness checklist green" this task explicitly disallows, so none was added.
+  - **External tool/action integration.** No tool-invocation port exists; this task's rule forbids real tool execution and requires preserving `executed:false`. An interface-only tool port would have no permitted caller under that rule, so none was added.
+  - **Repository — systems/evidence inventory read path.** `GET /api/state`/`GET /api/audit/export` read `server/data.mjs` arrays directly, not through a port. Not consulted by any governance decision; wrapping it now would be speculative, so it is deferred rather than implemented.
+- **Unchanged, out of scope by explicit instruction:** Policy evaluation remains PARTIAL **by design** — this task's rule forbids an external policy engine or LLM-dependent policy authorization, so the existing deterministic pure-function rules are the correct and complete implementation for this phase, not a gap to close.
+
+**Milestone-owner action required:** accept or reject the four DEFERRED dispositions above. None of them were implemented, and none should be read as silently resolved.
+
+### ADR requirement — allocation disposition
+
+RN04's recovered text names an ADR ("architecture decision record") as a required output of this task. The Phase 01 execution plan (`PHASE_README.md`, read this session) separately and explicitly assigns ADRs to **P01-T05** ("Document architecture decisions... RN01,RN04... ADRs identify accepted/deferred choices, security risks and costs"), a distinct task that has not been started.
+
+- **Why not yet fulfilled:** this task's own instructions explicitly prohibit implementing P01-T05 or producing its ADR package during S6-D; doing so would also duplicate effort against a task the Phase 01 plan already owns end-to-end (not just the P01-T04 slice of it).
+- **Dependency:** P01-T05 is gated on P01-T04's five extracted slices (S1–S5) and this task's port/contract reconciliation (S6-D) existing first, since an ADR for "data stores, IAM, RAG ACLs, mock tool, AWS hosting and offline fallback" needs the current-state facts this task and its predecessors just established.
+- **Milestone-owner approval needed on:** whether to allocate the RN04-named ADR entirely to P01-T05 (this task's assumption, consistent with `PHASE_README.md`), or require a narrower P01-T04-scoped ADR stub before P01-T05 starts.
+- **Exact condition for P01-T04 closure on this point:** P01-T04 may close without its own ADR **only if** the milestone owner accepts the P01-T05 allocation above; absent that acceptance, P01-T04 remains open pending at minimum a documented ADR allocation decision (not a full ADR).
+
+**Disposition: not waived.** No ADR content was fabricated and no claim is made that this requirement is satisfied by any existing document.
+
+### What this task changed vs. did not change
+
+**Changed (documentation + narrowly-scoped type annotations, zero governance-decision behavior change):** `server/contracts/apiContracts.d.ts` (new canonical DTO module); JSDoc `@param`/`@returns` in the five contract modules and five application services now reference it; `tsconfig.server.json` + `npm run typecheck:server` (new, real executable gate); one new regression test (`tests/serverContractsTypecheck.test.mjs`) proving that gate actually runs; two comment-only JSDoc syntax fixes in domain modules (multi-line `@typedef` unions that never parsed) and one JSDoc `@type` cast fix in `agentGovernanceService.mjs` (a literal-type-widening gap), both surfaced by actually wiring up the typecheck for the first time — neither is a runtime behavior change, confirmed by the unchanged 442-test baseline plus one new passing test (443 total) and an unchanged production build.
+
+**Not changed:** no governance decision logic, no HTTP response shape, no audit behavior, no new port/adapter code, no new dependency, no AWS/Snowflake import, no real LLM/tool call, no ADR, no P01-T04 closure claim.

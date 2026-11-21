@@ -20,7 +20,7 @@ export function createRiskEvaluationService({ getSystemRiskFacts, recordAudit })
   return {
     /**
      * @param {string} systemId
-     * @returns {{ ok: true, result: object } | { ok: false, errorCode: 'SYSTEM_NOT_FOUND' }}
+     * @returns {{ ok: true, result: import('../contracts/apiContracts.d.ts').RiskEvaluateResponse } | { ok: false, errorCode: 'SYSTEM_NOT_FOUND' }}
      */
     evaluateSystemRisk(systemId) {
       const lookup = getSystemRiskFacts(systemId);

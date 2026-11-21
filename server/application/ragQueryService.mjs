@@ -27,8 +27,8 @@ export const RAG_DENIAL_ANSWER = 'Access denied. This request would touch a rest
 export function createRagQueryService({ getPermittedSources, generateAnswer, recordAudit }) {
   return {
     /**
-     * @param {{ query: string, role: string }} input
-     * @returns {{ effect: 'ALLOW'|'DENY', answer: string, sources: Array<{ label: string, id?: string }>, policy: string }}
+     * @param {import('../contracts/apiContracts.d.ts').RagQueryRequest} input
+     * @returns {import('../contracts/apiContracts.d.ts').RagQueryResponse}
      */
     evaluateQuery({ query, role }) {
       const restrictedKeywordMatch = detectRestrictedKeywordMatch(query);

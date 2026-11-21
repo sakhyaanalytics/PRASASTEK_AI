@@ -33,7 +33,9 @@ export const RAG_ERROR_CATALOG = Object.freeze({
 });
 
 /**
- * @typedef {{ ok: true, query: string, role: string } | { ok: false, error: { code: string, status: number, message: string } }} RagRequestValidation
+ * @typedef {import('./apiContracts.d.ts').RagQueryRequest} RagQueryRequest
+ * @typedef {import('./apiContracts.d.ts').ErrorCatalogEntry} ErrorCatalogEntry
+ * @typedef {{ ok: true } & RagQueryRequest | { ok: false, error: ErrorCatalogEntry }} RagRequestValidation
  */
 
 /**

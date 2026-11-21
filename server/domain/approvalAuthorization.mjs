@@ -37,10 +37,9 @@ export const DEMO_APPROVER_ROLE = 'approver';
 
 /**
  * @typedef {{ role: unknown, approve: unknown }} ApprovalReviewFacts
- * @typedef {
- *   { ok: true, approvalStatus: 'APPROVED_DEMO'|'REJECTED' } |
- *   { ok: false, rejection: 'UNAUTHORIZED_ROLE' }
- * } ApprovalReviewOutcome
+ * @typedef {{ ok: true, approvalStatus: 'APPROVED_DEMO'|'REJECTED' }} ApprovalReviewApproved
+ * @typedef {{ ok: false, rejection: 'UNAUTHORIZED_ROLE' }} ApprovalReviewRejected
+ * @typedef {ApprovalReviewApproved|ApprovalReviewRejected} ApprovalReviewOutcome
  */
 
 /**

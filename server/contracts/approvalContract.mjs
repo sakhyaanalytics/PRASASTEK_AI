@@ -26,7 +26,7 @@ export const APPROVAL_ERROR_CATALOG = Object.freeze({
  * missing role) is enforced downstream by the domain/application layer, not
  * by request-shape validation here.
  * @param {any} body
- * @returns {{ role: unknown, approve: unknown }}
+ * @returns {import('./apiContracts.d.ts').ApprovalRequest}
  */
 export function parseApprovalRequest(body) {
   return { role: body.role, approve: body.approve };

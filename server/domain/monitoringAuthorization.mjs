@@ -32,10 +32,9 @@ export const MONITOR_ALERT_DESCRIPTION = 'Model configuration changed; governanc
 
 /**
  * @typedef {{ triggerRequested: unknown }} MonitoringTriggerFacts
- * @typedef {
- *   { ok: true, alertRaised: true, description: string } |
- *   { ok: false, rejection: 'INVALID_TRIGGER_REQUEST' }
- * } MonitoringTriggerOutcome
+ * @typedef {{ ok: true, alertRaised: true, description: string }} MonitoringTriggerSuccess
+ * @typedef {{ ok: false, rejection: 'INVALID_TRIGGER_REQUEST' }} MonitoringTriggerRejected
+ * @typedef {MonitoringTriggerSuccess|MonitoringTriggerRejected} MonitoringTriggerOutcome
  */
 
 /**

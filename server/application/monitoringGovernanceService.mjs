@@ -32,7 +32,7 @@ export function createMonitoringGovernanceService({ getAlertRaised, setAlertRais
     getAlertRaised,
 
     /**
-     * @returns {{ alertRaised: true, description: string }}
+     * @returns {import('../contracts/apiContracts.d.ts').MonitorTriggerResponse}
      */
     triggerMonitoringReview() {
       const decision = evaluateMonitoringTrigger({ triggerRequested: true });

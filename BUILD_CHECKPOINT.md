@@ -628,3 +628,80 @@ Unchanged from every prior P01-T04 slice: synthetic-only demo fixtures throughou
 
 ### P01-T04 overall status after S6-B
 P01-T04-S1 through S5 completed the extraction of all five originally-inline routes into domain/application/adapter/contract boundaries; P01-T04-S6-B adds canonical documentation and narrowly-scoped regression tests on top of that extraction. **P01-T04 (RN04 — canonical API and Ports & Adapters) is still not "fully complete" in the broader enterprise-readiness sense** — see "Remaining P01-T04 requirements" in the P01-T04-S5 section above, which is unchanged by this task except that the OpenAPI-document gap it names is now accompanied by an explicit, documented decision (see "OpenAPI decision" above) rather than being merely deferred silently. This checkpoint does not automatically proceed to OpenAPI consolidation, P01-T05, or P01-T06.
+
+## P01-T04-S6-D — RN04 TypeScript contracts, Ports & Adapters, ADR disposition (2026-11-21)
+
+Approved baseline for this task: commit `791758c7da92a62f688000092b9c2cd3c63459b5` (P01-T04-S6-B), branch `master`, clean working tree, 442 passing tests. The prior (S6-C) reconciliation recommendation was **CONDITIONAL CANDIDATE**, naming three specific acceptance gaps: (1) server-side request/response DTOs were runtime-validated only, never compiler-checked, because `server/` was outside every `tsconfig`; (2) the six RN04-named port categories (Repository, Evidence, Policy, RAG, LLM, Tool) had not been assessed against that explicit framework; (3) RN04 names an ADR as a required output with no disposition recorded. This task closes exactly those three gaps. **It does not close P01-T04** — see GAP_REGISTER.md Section N for the full reconciliation and the exact conditions still outstanding.
+
+### Scope discipline
+No governance-decision logic, HTTP response shape, or audit behavior was changed. No new port, adapter, or dependency was added. No AWS/Snowflake SDK, real LLM, or real tool execution was introduced. Changes are: one new TypeScript-only declaration file, JSDoc type annotations in existing files referencing it, one new narrowly-scoped tsconfig + npm script + regression test, and documentation (this file, GAP_REGISTER.md, both architecture docs).
+
+### Phase B — TypeScript contract remediation
+- **New file:** [server/contracts/apiContracts.d.ts](server/contracts/apiContracts.d.ts) — pure TypeScript interfaces for all nine endpoints' request/response DTOs (`RiskEvaluateRequest/Response`, `AgentProposeRequest/Response`, `AgentResolveRequest/Response`, `RagQueryRequest/Response`, `ApprovalRequest/Response`, `MonitorTriggerResponse`, plus `HealthResponse`/`StateResponse`/`AuditExportResponse`/shared fixture types for completeness, and `ErrorCatalogEntry`). No runtime code; imports nothing; exports nothing but types.
+- **Wired, not standalone:** the five existing contract modules (`riskContract.mjs`, `agentContract.mjs`, `ragContract.mjs`, `approvalContract.mjs`) and the five application services (`riskEvaluationService.mjs`, `agentGovernanceService.mjs`, `ragQueryService.mjs`, `approvalGovernanceService.mjs`, `monitoringGovernanceService.mjs`) had their existing JSDoc `@param`/`@returns` annotations edited to reference these shared interfaces (via `import('./apiContracts.d.ts').XxxRequest`/`XxxResponse`) instead of inlining ad hoc shapes. This is the same JSDoc pattern already used throughout `server/domain/*.mjs`; no new annotation style was introduced.
+- **New file:** [tsconfig.server.json](tsconfig.server.json) — `allowJs`/`checkJs`/`strict`/`noEmit`, scoped explicitly (by file list, not a glob) to exactly those ten `.mjs` files plus `apiContracts.d.ts`. `server/index.mjs`, the adapters, and `server/data.mjs` are intentionally out of scope (narrower blast radius; those files are not where RN04 asks for "contract modules").
+- **New npm script:** `"typecheck:server": "tsc --project tsconfig.server.json --noEmit"`.
+- **Genuinely wired into an executable typecheck, not an unused file:** [tests/serverContractsTypecheck.test.mjs](tests/serverContractsTypecheck.test.mjs) spawns the exact `tsc --project tsconfig.server.json --noEmit` command and asserts exit code 0; added to the explicit `test:api` file list in `package.json`, so it runs on every `npm run test:api`/`npm test`.
+- **Demonstrated, not merely asserted, that the compiler actually checks the new contracts:** during this task, `policyVersion` was temporarily renamed to `policyVersionTYPO` in `riskEvaluationService.mjs`'s return statement; `npm run typecheck:server` immediately failed with `TS2561: Object literal may only specify known properties, but 'policyVersionTYPO' does not exist in type 'RiskEvaluateResponse'`. The typo was reverted and the typecheck re-confirmed clean (exit 0) before proceeding; `git diff` after revert showed only the intended JSDoc-type edit remaining.
+- **Two real pre-existing defects found and fixed by wiring up the typecheck for the first time** (both comment-only/type-only, zero runtime behavior change, confirmed by the unchanged test results below):
+  1. Three domain modules (`agentAuthorization.mjs`, `approvalAuthorization.mjs`, `monitoringAuthorization.mjs`) each had a multi-line union `@typedef` (e.g. `@typedef {\n  {ok:true,...} |\n  {ok:false,...}\n} Name`) that never actually parsed as valid JSDoc — `tsc` reported `TS1005: '}' expected` and `TS2304: Cannot find name 'Name'`. Rewritten as two single-line object `@typedef`s unioned by a third single-line `@typedef`, matching the already-working style used elsewhere in the same files. No code outside comments changed.
+  2. `agentGovernanceService.mjs`'s `pendingRecord` object literal (`{decisionId, amount, tool, status: 'PENDING'}`) had its `status` field widened by inference from the literal `'PENDING'` to `string`, which is not assignable to `PendingMockAction['status']` (`'PENDING'`). Fixed with an explicit `/** @type {...PendingMockAction | null} */` annotation above the declaration — a type annotation only, not a logic change.
+- **Four-way distinction maintained, not overclaimed** (per this task's explicit instruction): for all five POST endpoints, (1) static DTO typing is now genuinely compiler-checked (new); (2) runtime request validation was already real and is unchanged; (3) runtime response validation remains frontend-only — none was added on the server; (4) human-readable documentation (`API_CONTRACTS.md`) already existed and is updated to reflect (1)-(3) accurately, endpoint by endpoint. See the updated DTO-coverage table in `docs/architecture/API_CONTRACTS.md`.
+- **No Zod/AJV or other validation dependency was added.** No duplicate validation logic was introduced — the JSDoc annotations type-check the *existing* validators' actual return values; they do not re-implement validation.
+- All nine documented endpoints remain compatible; the byte-for-byte response contracts verified in S1–S5 are unchanged (confirmed by the full, unmodified existing test suite still passing).
+
+### Phase C — Ports & Adapters remediation (documentation only; no new port/adapter code)
+Full rationale: `docs/architecture/CURRENT_STATE_ARCHITECTURE.md` "RN04 Ports & Adapters matrix" (updated) and `GAP_REGISTER.md` Section N.
+- **Reclassified PARTIAL → IMPLEMENTED** (documentation correction, not new code): risk-fact lookup (`getSystemRiskFacts`) and RAG retrieval (`getPermittedSources`/`generateAnswer`) — both already meet the exact bar already used for the audit/approval-state/monitoring-state ports (real injected seam, working adapter, swapped-test-double coverage); the adapter being local/synthetic does not disqualify a port from IMPLEMENTED under that bar, and this task's own rules forbid making either adapter non-synthetic right now anyway.
+- **DEFERRED — OWNER APPROVAL REQUIRED** (no code added): Evidence access, LLM integration, External tool/action integration, and the systems/evidence inventory read path. Each was evaluated against this task's explicit anti-speculative-abstraction rule ("do not manufacture unused adapters merely to make a completeness checklist green") and found to have no current consumer that would justify a new seam without violating that rule or another explicit restriction (no evidence-authorization connection without separate approval; no LLM build/invocation; no real tool execution).
+- **Policy evaluation: PARTIAL by design, not a gap to close.** This task's rule explicitly forbids an external policy engine or LLM-dependent policy authorization; the existing deterministic pure-function domain rules already are the correct, complete implementation for this phase.
+
+### Phase D — ADR disposition
+RN04's text names an ADR as a required output; `PHASE_README.md` separately assigns ADRs to P01-T05. This task records that allocation explicitly (not a silent waiver): P01-T05 is the correct owner, is gated on P01-T04's slices and this reconciliation existing first, and P01-T04 may close without its own ADR only if the milestone owner accepts that allocation. See GAP_REGISTER.md Section N, "ADR requirement — allocation disposition," for the full text. **No ADR content was fabricated; P01-T05 was not implemented.**
+
+### Phase E — GAP Register reconciliation
+GAP_REGISTER.md Section N added, distinguishing (per this task's explicit instruction) hash-verified adapted-reference recovery from unverified pre-adaptation-original status, from newly-assessed requirements conformance, from remaining technical gaps, from pending owner decisions. GAP-007, GAP-008, the Section M agent-workflow extension, the evidence-admissibility/RAG/monitoring limitations, and GAP-000's administrative-closure status are all preserved unchanged — none was reclassified as resolved.
+
+### RN04 requirement-to-evidence matrix
+
+| RN04 requirement | Status | Evidence |
+|---|---|---|
+| TypeScript contract module(s) | **IMPLEMENTED** | `server/contracts/apiContracts.d.ts`, wired into the five contract modules + five application services, verified by `npm run typecheck:server` and `tests/serverContractsTypecheck.test.mjs` |
+| Request DTOs accurately represented | **IMPLEMENTED** | All five POST endpoints; see `API_CONTRACTS.md` DTO-coverage table |
+| Response DTOs accurately represented | **IMPLEMENTED** | Same five endpoints, server-side; frontend-side DTOs pre-existed (S1–S5) |
+| Golden test proving domain rules run without cloud config | **IMPLEMENTED (pre-existing, unchanged)** | One golden architecture test per domain module, S1–S5; untouched by this task |
+| Ports & Adapters — Repository | **PARTIAL** (risk-fact lookup IMPLEMENTED; inventory read path DEFERRED) | See matrix above |
+| Ports & Adapters — Evidence | **DEFERRED — OWNER APPROVAL REQUIRED** | See matrix above |
+| Ports & Adapters — Policy | **PARTIAL — by design, out of scope** | See matrix above |
+| Ports & Adapters — RAG | **IMPLEMENTED** | See matrix above |
+| Ports & Adapters — LLM | **DEFERRED — OWNER APPROVAL REQUIRED** | See matrix above |
+| Ports & Adapters — Tool | **DEFERRED — OWNER APPROVAL REQUIRED** | See matrix above |
+| ADR | **DEFERRED — OWNER APPROVAL REQUIRED (allocated to P01-T05)** | GAP_REGISTER.md Section N |
+| GAP-000 (reference accessibility) | **Not a technical requirement; administratively closed, unchanged** | GAP_REGISTER.md Sections I/J/N |
+
+### Full validation results (re-run after all P01-T04-S6-D changes)
+- `npm run lint`: 0 errors, 0 warnings (exit 0)
+- `npm run scan:secrets`: 0 findings (exit 0)
+- `npm run typecheck:test`: passed, no errors (exit 0)
+- `npm run typecheck:server` (new): passed, no errors (exit 0) — verified to genuinely fail on a deliberately introduced mismatch (see Phase B above) before being reverted
+- `npm run test:api`: **261 passing / 261** (exit 0) — the 260 from P01-T04-S6-B (unchanged) + 1 new: `tests/serverContractsTypecheck.test.mjs`
+- `npm run test:web`: **102 passing / 102** (unchanged, exit 0)
+- `npm run test:ui`: **80 passing / 80** (unchanged, exit 0)
+- `npm test` (aggregate): **443 passing / 443**, 0 failing, 0 skipped (exit 0) — baseline 442 + 1 new
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded (exit 0)
+- `git diff --check`: passed, no whitespace/conflict-marker errors (only benign LF→CRLF Windows notices, consistent with every prior checkpoint)
+
+### Files created or changed
+- New: `server/contracts/apiContracts.d.ts`, `tsconfig.server.json`, `tests/serverContractsTypecheck.test.mjs`
+- Modified (JSDoc type annotations only, no logic change): `server/contracts/riskContract.mjs`, `server/contracts/agentContract.mjs`, `server/contracts/ragContract.mjs`, `server/contracts/approvalContract.mjs`; `server/application/riskEvaluationService.mjs`, `server/application/agentGovernanceService.mjs` (JSDoc + one `@type` cast fixing real literal-widening), `server/application/ragQueryService.mjs`, `server/application/approvalGovernanceService.mjs`, `server/application/monitoringGovernanceService.mjs`
+- Modified (comment-only JSDoc syntax fix, no logic change): `server/domain/agentAuthorization.mjs`, `server/domain/approvalAuthorization.mjs`, `server/domain/monitoringAuthorization.mjs`
+- Modified: `package.json` (`typecheck:server` script; `serverContractsTypecheck.test.mjs` appended to `test:api`'s explicit file list)
+- Documentation: `docs/architecture/API_CONTRACTS.md`, `docs/architecture/CURRENT_STATE_ARCHITECTURE.md`, `GAP_REGISTER.md`, this file
+
+### Remaining gaps and acceptance conditions (unchanged scope; not closed by this task)
+- Everything listed as "Remaining P01-T04 requirements" after S5 and "S6-C acceptance prerequisites" after S6-B still applies: no OpenAPI document, GAP-007/GAP-008 state/audit atomicity unresolved, synthetic-only demo throughout, no trusted identity, in-memory-only state.
+- Newly recorded by this task: four explicit DEFERRED port dispositions and the ADR-allocation decision, each requiring milestone-owner acceptance (see the matrix above and GAP_REGISTER.md Section N) — none should be read as resolved by this checkpoint.
+- **This task does not close P01-T04.** Per its explicit stop condition, it also does not proceed to P01-T05/P01-T06, OpenAPI consolidation, or any further automatic action.
+
+### P01-T04 recommendation
+**CONDITIONAL CANDIDATE**, improved from the prior S6-C assessment: the three specific gaps that produced that rating (uncompiled DTOs, unreconciled port matrix, undecided ADR allocation) are now addressed with verified evidence rather than open questions. P01-T04 closure itself still requires milestone-owner sign-off on: the four DEFERRED port dispositions, the ADR-to-P01-T05 allocation, and the pre-existing GAP-007/GAP-008/OpenAPI/synthetic-demo limitations carried forward unchanged from S5/S6-B. This is not a PASS CANDIDATE recommendation, because those owner decisions are outstanding, not because any newly-identified technical defect remains unaddressed.

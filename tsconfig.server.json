@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "server/contracts/apiContracts.d.ts",
+    "server/contracts/riskContract.mjs",
+    "server/contracts/agentContract.mjs",
+    "server/contracts/ragContract.mjs",
+    "server/contracts/approvalContract.mjs",
+    "server/contracts/monitorContract.mjs",
+    "server/application/riskEvaluationService.mjs",
+    "server/application/agentGovernanceService.mjs",
+    "server/application/ragQueryService.mjs",
+    "server/application/approvalGovernanceService.mjs",
+    "server/application/monitoringGovernanceService.mjs"
+  ]
+}

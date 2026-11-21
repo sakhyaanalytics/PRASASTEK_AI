@@ -34,7 +34,9 @@ export const AGENT_ERROR_CATALOG = Object.freeze({
 const MAX_PROPOSAL_AMOUNT = 100000;
 
 /**
- * @typedef {{ ok: true, amount: number } | { ok: false, error: { code: string, status: number, message: string } }} AgentProposeRequestValidation
+ * @typedef {import('./apiContracts.d.ts').AgentProposeRequest} AgentProposeRequest
+ * @typedef {import('./apiContracts.d.ts').ErrorCatalogEntry} ErrorCatalogEntry
+ * @typedef {{ ok: true } & AgentProposeRequest | { ok: false, error: ErrorCatalogEntry }} AgentProposeRequestValidation
  */
 
 /**
@@ -58,7 +60,7 @@ export function validateAgentProposeRequest(body) {
  * by request-shape validation here. Matches the pre-existing behavior where
  * any body shape is coerced rather than type-checked at this boundary.
  * @param {unknown} body
- * @returns {{ decisionId: string, role: string, allow: boolean }}
+ * @returns {import('./apiContracts.d.ts').AgentResolveRequest}
  */
 export function parseAgentResolveRequest(body) {
   const b = body && typeof body === 'object' ? /** @type {any} */ (body) : {};

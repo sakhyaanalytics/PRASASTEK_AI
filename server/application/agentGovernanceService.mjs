@@ -22,11 +22,12 @@ export function createAgentGovernanceService({ getPending, setPending, generateD
   return {
     /**
      * @param {number} amount
-     * @returns {{ decisionId: string, effect: string, reason: string, pending: object|null }}
+     * @returns {import('../contracts/apiContracts.d.ts').AgentProposeResponse}
      */
     proposeMockAction(amount) {
       const { effect, reason } = evaluateMockAgentProposal({ amount });
       const decisionId = generateDecisionId();
+      /** @type {import('../contracts/apiContracts.d.ts').PendingMockAction | null} */
       const pendingRecord = effect === AGENT_PROPOSAL_EFFECT.REQUIRE_APPROVAL
         ? { decisionId, amount, tool: MOCK_REFUND_TOOL_NAME, status: 'PENDING' }
         : null;
@@ -43,8 +44,8 @@ export function createAgentGovernanceService({ getPending, setPending, generateD
     },
 
     /**
-     * @param {{ decisionId: string, role: string, allow: boolean }} request
-     * @returns {{ ok: true, result: { effect: string, executed: false, note: string } } | { ok: false, rejection: string }}
+     * @param {import('../contracts/apiContracts.d.ts').AgentResolveRequest} request
+     * @returns {{ ok: true, result: import('../contracts/apiContracts.d.ts').AgentResolveResponse } | { ok: false, rejection: string }}
      */
     resolvePendingAction({ decisionId, role, allow }) {
       const pending = getPending();

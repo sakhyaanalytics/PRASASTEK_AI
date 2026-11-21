@@ -80,10 +80,9 @@ export function evaluateMockAgentProposal(facts) {
  *   role: string,
  *   allow: boolean,
  * }} AgentResolutionFacts
- * @typedef {
- *   { ok: true, effect: 'APPROVED'|'DENIED' } |
- *   { ok: false, rejection: 'NO_PENDING_ACTION'|'STALE_DECISION'|'UNAUTHORIZED_ROLE' }
- * } AgentResolutionOutcome
+ * @typedef {{ ok: true, effect: 'APPROVED'|'DENIED' }} AgentResolutionApproved
+ * @typedef {{ ok: false, rejection: 'NO_PENDING_ACTION'|'STALE_DECISION'|'UNAUTHORIZED_ROLE' }} AgentResolutionRejected
+ * @typedef {AgentResolutionApproved|AgentResolutionRejected} AgentResolutionOutcome
  */
 
 /**

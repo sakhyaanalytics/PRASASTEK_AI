@@ -20,7 +20,9 @@ export const RISK_ERROR_CATALOG = Object.freeze({
 });
 
 /**
- * @typedef {{ ok: true, systemId: string } | { ok: false, error: { code: string, status: number, message: string } }} RiskRequestValidation
+ * @typedef {import('./apiContracts.d.ts').RiskEvaluateRequest} RiskEvaluateRequest
+ * @typedef {import('./apiContracts.d.ts').ErrorCatalogEntry} ErrorCatalogEntry
+ * @typedef {{ ok: true } & RiskEvaluateRequest | { ok: false, error: ErrorCatalogEntry }} RiskRequestValidation
  */
 
 /**

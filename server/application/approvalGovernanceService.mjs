@@ -23,8 +23,8 @@ export function createApprovalGovernanceService({ getApprovalStatus, setApproval
     getApprovalStatus,
 
     /**
-     * @param {{ role: unknown, approve: unknown }} request
-     * @returns {{ ok: true, result: { approvalStatus: string } } | { ok: false, rejection: string }}
+     * @param {import('../contracts/apiContracts.d.ts').ApprovalRequest} request
+     * @returns {{ ok: true, result: import('../contracts/apiContracts.d.ts').ApprovalResponse } | { ok: false, rejection: string }}
      */
     submitApprovalReview({ role, approve }) {
       const outcome = evaluateApprovalDecision({ role, approve });
