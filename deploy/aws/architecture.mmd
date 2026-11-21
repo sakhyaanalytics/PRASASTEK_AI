@@ -1,0 +1,17 @@
+flowchart TB
+  User[Leadership demo viewers] --> Amplify[Amplify Hosting / React static site]
+  Amplify -->|HTTPS VITE_API_BASE| ECS[Amazon ECS Express Mode / public HTTPS]
+  ECS --> API[Node.js synthetic-only API]
+  API --> Logs[CloudWatch Logs]
+  subgraph Not_Connected[Enterprise roadmap - NOT connected in demo]
+    Cognito[Cognito + OIDC]
+    RDS[PostgreSQL/RDS]
+    S3[S3 evidence]
+    Snowflake[Snowflake RAG]
+    Bedrock[Bedrock agents]
+  end
+  API -.-> Cognito
+  API -.-> RDS
+  API -.-> S3
+  API -.-> Snowflake
+  API -.-> Bedrock
