@@ -64,7 +64,7 @@ export async function apiRequest(path, payload, deps = {}) {
     try {
       data = await response.json();
     } catch {
-      data = null;
+      // leave data as null; the HTTP rejection itself is still returned below
     }
     return { ok: false, kind: 'http', status, data };
   }

@@ -92,3 +92,53 @@ The Product Owner approved the full M01–M08 target MVP scope as the intended d
 GAP-001 (P01-T02 scope identity, GAP_REGISTER.md) is now resolved at the scope-of-intent level: a scope-freeze artifact exists, is approved, and is distinguished from implementation status. GAP-002 through GAP-006 (implementation gaps) remain open and tracked — this approval does not close them.
 
 **P01-T03 (developer tooling) may now proceed**, per the Product Owner's explicit instruction to proceed after this checkpoint.
+
+## P01-T03 — Developer tooling normalization (2026-11-21)
+
+### Implemented scope
+- **ESLint flat config** (`eslint.config.js`): `@eslint/js` recommended + `typescript-eslint` recommended (non-type-checked, proportionate to this app's size) applied repo-wide; browser globals for `src/**/*.{ts,tsx,mjs,mts}` and `tests/**/*.tsx`; Node globals for `server/**/*.mjs`, `tests/**/*.mjs`, `vite.config.ts`, `eslint.config.js`; `eslint-plugin-react-hooks` recommended rules and `eslint-plugin-react-refresh` (`only-export-components`) for `src`/`tests` TSX. `dist/`, `node_modules/`, `static-preview/` ignored. Two targeted, standard rule-option adjustments (not broad rule disables): `no-empty` with `allowEmptyCatch: true` (retry-loop pattern in `tests/api.test.mjs`) and `@typescript-eslint/no-unused-vars` with `ignoreRestSiblings: true` (the `const { x, ...rest } = obj` pattern used across the client-validator test files to build "missing field" payloads).
+- Added `npm run lint` (`eslint .`).
+- Fixed the 10 legitimate problems lint surfaced, all behavior-preserving:
+  - `server/index.mjs`: unused `catch(e)` binding -> bindingless `catch`.
+  - `src/App.tsx`: removed one genuinely dead local (`syntheticDemoStatus`, declared, never read, and triggering a separate `prefer-as-const` error) and one unused loop index in the audit timeline `.map`.
+  - `src/apiClient.mjs`: removed a useless re-assignment of `data` to its already-current value (`null`) inside a catch block; added a one-line comment explaining why `data` is intentionally left `null` there. No change to the function's returned shape or the fail-closed HTTP-rejection behavior documented in the file's own header comment.
+  - The remaining 6 were covered by the two rule-option adjustments above (rest-sibling destructuring in 3 test files; one empty `catch{}` in a startup-polling retry loop).
+- **Secret scanning**: added `secretlint@^14.0.1` (MIT, pure JS, no binary download, actively maintained — a recognized free scanner) with `.secretlintrc.json` (the built-in `@secretlint/secretlint-rule-preset-recommend` preset) and `npm run scan:secrets` (`secretlint --secretlintrc .secretlintrc.json "**/*"`). Rejected candidates: the npm packages literally named `gitleaks`/`trufflehog`/`git-secrets` are unrelated/unmaintained squats on those names, not the real tools, and were not installed.
+- Verified `.env.example` against actual `process.env`/`import.meta.env` usage in `server/index.mjs` and `src/apiClient.mjs`: all four documented variables (`VITE_API_BASE`, `PORT`, `DEMO_ONLY`, `CORS_ORIGIN`) are used; `NODE_ENV` is used but intentionally not listed (standard runtime-set variable, not a developer default). No credentials present. No changes made — already correct.
+- Verified reproducible install in an isolated temp copy (outside this working tree, `node_modules`/`dist`/env files excluded) built from `git ls-files` plus the two new untracked tooling files: `npm ci` reproduced the full dependency tree from the committed lockfile (250 packages, 0 vulnerabilities), and `npm run lint` + `npm run build` both passed identically in that copy. The copy was deleted after verification; nothing in the main working tree was touched by it.
+
+### Exact validation results (re-run after all P01-T03 changes)
+- `node --version`: `v24.16.0`; `npm --version`: `11.13.0`
+- `npm run lint`: **0 errors, 0 warnings** (exit 0)
+- `npm run typecheck:test`: passed, no errors
+- `npm run test:api`: **12 passing / 12**
+- `npm run test:web`: **102 passing / 102**
+- `npm run test:ui`: **80 passing / 80**
+- `npm test` (aggregate): **194 passing / 194**, 0 failing, 0 skipped — unchanged from the P01-T02 checkpoint; no test was added or removed in P01-T03
+- `npm run build`: passed — `tsc --noEmit` clean; Vite build succeeded (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`)
+- `git diff --check`: passed, no whitespace/conflict-marker errors (only benign LF→CRLF notices on Windows, consistent with prior checkpoints)
+
+### Secret-scanning evidence and disclosed limitation
+- `npm run scan:secrets` (working tree, respects `.gitignore`): **61 files scanned, 0 findings.**
+- Git history: `secretlint` does not scan Git history. As a supplementary, explicitly non-comprehensive check, a regex sweep (`git log --all -p | grep -iE <api-key|secret-key|password=|AWS key id/secret patterns|private-key headers|GitHub/Slack/OpenAI-style token prefixes|bearer tokens>`) was run across the full history (all 5 commits at the time of this check): **0 matches.** This is a targeted pattern sweep, not a dedicated secret-scanning engine against history — it would miss secret formats outside the pattern list. Full confidence in history cleanliness is not claimed; only what was checked and found is reported.
+- No paid or cloud-connected scanning service was used.
+
+### Clean-install evidence
+- Isolated copy (outside the repo, in the session scratch directory; `node_modules`, `dist`, and env files excluded): `npm ci` -> 250 packages added, 251 audited, 0 vulnerabilities, using the committed `package-lock.json` only.
+- `npm run lint` and `npm run build` both passed in that isolated copy with output identical to the main working tree.
+- External package retrieval: yes — `npm ci` resolved packages via npm's registry/cache mechanism (the same new devDependencies had already been fetched once earlier in this session's `npm install`); no package was manually vendored or copied into `node_modules`.
+
+### Version and dependency information
+- New devDependencies (all free, dev-only, no production impact): `eslint@^10.15.0`, `@eslint/js@^10.0.1`, `typescript-eslint@^8.73.0`, `eslint-plugin-react-hooks@^7.1.1`, `eslint-plugin-react-refresh@^0.5.8`, `globals@^17.14.0`, `secretlint@^14.0.1`.
+- No production (`dependencies`) changes. No backend policy, governance, or authorization-semantics changes.
+
+### Decisions accepted under delegated architecture authority
+- Used `typescript-eslint` recommended (non-type-checked) rather than the stricter type-checked preset, proportionate to this repository's current size and to avoid a disproportionate `parserOptions.project` setup for a synthetic demo app.
+- Used two narrow rule-option adjustments (`allowEmptyCatch`, `ignoreRestSiblings`) rather than broadly disabling `no-empty` / `no-unused-vars`, consistent with the instruction not to broadly disable important rules merely to pass.
+- No CI pipeline, GitHub Actions, or branch policy was added (explicitly deferred to P01-T06).
+- No backend persistence, authentication framework, policy engine, real RAG service, or agent integration was introduced.
+
+### Known limitations / remaining risk carried forward
+- Git-history secret scanning is a manual pattern sweep, not a dedicated scanner (see above) — unchanged risk, now explicitly disclosed rather than unaddressed.
+- All P01-T02 known limitations (no durable audit ledger, synthetic-only data, no production RAG/agent execution, in-memory backend state, no real-browser end-to-end validation, the tracked client/server audit-seed mismatch) are unchanged by P01-T03 and remain open.
+- Governance behavior (M02 three-gate logic, M06 mock-agent bounds, M05 RAG denial) was not touched by any lint fix — verified by the unchanged 194/194 test count and by review of each diff above.

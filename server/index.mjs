@@ -60,7 +60,7 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
-  try{return route(req,res,url,req.method==='POST'?await body(req):{})}catch(e){return send(res,400,{error:'Invalid request body'})}
+  try{return route(req,res,url,req.method==='POST'?await body(req):{})}catch{return send(res,400,{error:'Invalid request body'})}
  }
  const pathname=decodeURIComponent(url.pathname);const webroot=path.join(ROOT,'dist');
  const requested=path.resolve(webroot,`.${pathname}`);
