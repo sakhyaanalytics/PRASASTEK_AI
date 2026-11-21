@@ -371,3 +371,95 @@ Before this slice, `/api/rag/query` was a single inline handler in `server/index
 - The 600-character truncate-before-check order means a restricted keyword placed only past character 600 of a query is never detected — an unchanged pre-existing quirk, now covered by an explicit regression test rather than being an undocumented edge case.
 - `server/` remains outside `tsc` coverage (plain JS, no `.d.mts` contract files), consistent with the S1/S2 precedent.
 - The previously accepted P01-T04-S2 limitation (null mock-refund amount coerced to zero) is unchanged and is restated above; agent code was not touched by this slice.
+
+### Clerical correction (S3 file count)
+The S3 checkpoint entry above does not itself state a file count; the actual `git` commit for P01-T04-S3 (`6f54c7074aa4e1cb9c32dcd37a7ee327af565f20`) lists **12 changed files**, not a different number — recorded here per the S4 task instruction to correct any clerical mismatch.
+
+## P01-T04-S4 — Hexagonal architecture: approval governance vertical slice (2026-11-21)
+
+Approved baseline for this slice: commit `6f54c7074aa4e1cb9c32dcd37a7ee327af565f20` (P01-T04-S3), branch `master`, clean working tree, 356 passing tests.
+
+### Scope
+Fourth controlled implementation slice of P01-T04 (RN04 — canonical API and Ports & Adapters). Only the `POST /api/approval` Approval Inbox vertical slice was extracted into domain/application/adapter/contract layers. Risk-evaluation, agent-propose/resolve, RAG-query and monitoring routes, and the React UI, were not touched. This is a distinct workflow from the mock-agent action-resolution workflow already extracted in P01-T04-S2 — the Approval Inbox reviews a governance decision directly (no pending-action lifecycle, no decision-id staleness/replay check), while the agent workflow resolves a proposed tool action. **P01-T04 is still not fully complete** — see "Remaining P01-T04 work" below.
+
+### Existing behavior confirmed during baseline review (Phase A)
+Before this slice, `POST /api/approval` was a single inline handler in `server/index.mjs`:
+- Request fields: `role` (read directly off the parsed body, no coercion), `approve` (read directly, no coercion).
+- Role check: `if (b.role !== 'approver') return 403 {error:'Independent approver role required'}` — a strict equality check against the literal demo role name; any other value (missing, wrong string, wrong type) is rejected the same way.
+- Decision: `approvalStatus = b.approve === true ? 'APPROVED_DEMO' : 'REJECTED'` — a strict `true` check; any other `approve` value (missing, falsy, or a truthy non-boolean) resolves to `REJECTED`, never `APPROVED_DEMO`.
+- State: a single module-level `let approvalStatus = 'PENDING'` variable, mutated in place by the handler and read back by `GET /api/state`.
+- Audit: exactly one audit event per successful (i.e., role-authorized) decision — `('APPROVAL', 'Review decision: ' + approvalStatus, approvalStatus==='REJECTED' ? 'DENIED' : 'ALLOWED')`. An unauthorized (403) request never reaches this line, so it never records an audit event and never mutates `approvalStatus`.
+- HTTP error behavior: a literal JSON `null` body throws when `.role` is read off it, caught by the server's existing top-level try/catch, surfacing as `400 {error:'Invalid request body'}` — the same pattern already documented for the S3 RAG slice. Any other non-null malformed body (string/number/array/boolean) returns `undefined` for `.role` via normal property access (no throw) and is rejected the same way as a missing role, with 403.
+- Confirmed gaps (per CLAUDE.md "do not invent capabilities" and this task's Phase A instruction): the endpoint enforces **none** of trusted identity, independently verified separation of duties, system/model version binding, evidence readiness, critical-control closure, or expiration/replay protection. The `role` field is a client-supplied, unauthenticated persona selector — identical in nature to the `role` field already documented as untrusted in the P01-T04-S2 agent checkpoint.
+- `src/approvalClient.mjs`/`.d.mts` (frontend response classifier) and `tests/AgentApproval.test.tsx` (React behavioral tests, mocked-fetch only) were inspected and confirmed unchanged by this slice; they only consume the unchanged `{approvalStatus}` response shape and never see server internals.
+
+### Boundaries created
+- **Domain** (`server/domain/approvalAuthorization.mjs`): one pure, deterministic function, `evaluateApprovalDecision({ role, approve })`. Precedence: a role other than the demo approver role (`'approver'`) rejects as `UNAUTHORIZED_ROLE` outright, regardless of `approve` — this also fails closed on a missing, non-string, or unsupported role. Otherwise, the outcome is `APPROVED_DEMO` only when `approve` is strictly `true`; any other value (including a missing or truthy non-boolean `approve`) resolves to `REJECTED`. Explicitly documented in its own header comment as simulated demo-role enforcement, not authenticated independent approval. No HTTP, database, network, filesystem, cloud-SDK or environment dependency; no side effects.
+- **Application** (`server/application/approvalGovernanceService.mjs`): `createApprovalGovernanceService({ getApprovalStatus, setApprovalStatus, recordAudit })`. `submitApprovalReview({ role, approve })` runs the domain decision and, only on an authorized outcome, writes the new status through the injected port and records exactly one audit event; an unauthorized outcome returns `{ ok: false, rejection }` without calling either port. A thrown error from either injected port propagates rather than being swallowed into a fabricated success (verified by a unit test for each port).
+- **Adapter** (`server/adapters/inMemoryApprovalStatusStore.mjs`): `createInMemoryApprovalStatusStore(initial='PENDING')` — a single in-memory status value, replacing the pre-existing module-level `let approvalStatus` variable. Not durable, not shared across processes, not a signed or tamper-evident record.
+- **Contract** (`server/contracts/approvalContract.mjs`): `parseApprovalRequest(body)` plus `APPROVAL_ERROR_CATALOG`. Deliberately does not guard against a `null` body (same pattern as `ragContract.mjs` from S3), so a literal `null` body still throws and is still caught by the existing top-level HTTP handler, producing the same `400 "Invalid request body"` as before. All other body shapes are read without coercion, preserving the pre-existing strict `=== 'approver'` / `=== true` comparisons.
+- `server/index.mjs` now delegates `POST /api/approval` to `parseApprovalRequest` + `approvalGovernanceService.submitApprovalReview`, replacing the inline handler, and `GET /api/state` now reads `approvalStatus` from `approvalStatusStore.getApprovalStatus()` instead of the removed module-level variable. No other route was touched.
+
+### Request/response contract (unchanged)
+- Request: unchanged — `POST /api/approval { role: string, approve: boolean }`.
+- Success response: unchanged — `{ approvalStatus: 'APPROVED_DEMO' | 'REJECTED' }`, verified byte-for-byte against the pre-refactor handler for `{role:'approver',approve:true}` and `{role:'approver',approve:false}`.
+- 403 response: unchanged — `{ error: 'Independent approver role required' }`.
+- `GET /api/state`: `approvalStatus` field unchanged in shape and initial value (`'PENDING'`); now sourced from the adapter instead of a bare variable.
+- No behavior change to any existing test or UI code path: `src/approvalClient.mjs`'s `isApprovalResponse`/`classifyApprovalOutcome` and `tests/AgentApproval.test.tsx`'s mocked-fetch React behavioral tests continue to pass unmodified against this contract.
+
+### Error catalog
+| Code | HTTP status | Message |
+|---|---|---|
+| `APPROVAL_UNAUTHORIZED_ROLE` | 403 | `Independent approver role required` |
+
+Byte-for-byte identical to the pre-refactor inline handler's status and message.
+
+### Approval, rejection and state/audit consistency (verified)
+- An independent demo approver (`role:'approver'`) with `approve:true` -> `APPROVED_DEMO`; with `approve:false` -> `REJECTED`. Both transition `GET /api/state`'s `approvalStatus` and record exactly one audit event (`ALLOWED` / `DENIED` respectively).
+- A missing role, the business-owner role, the GRC-analyst role, and the auditor role are all rejected with 403 and **never** mutate `approvalStatus` and **never** record an audit event — verified independently at the domain, application, and HTTP layers.
+- A missing `approve` field, and a truthy non-boolean `approve` value (`'true'`, `1`, `'yes'`, `[]`, `{}`), for an otherwise-authorized role resolve to `REJECTED`, never `APPROVED_DEMO` — verified at all four layers.
+- Existing repeated-submission semantics preserved exactly: there is no idempotency guard; a later authorized submission always overwrites whatever `approvalStatus` an earlier one produced (verified by resubmitting approve=true then approve=false and confirming the state reflects only the latest call).
+- No fabricated approval following an application error: when the status-write port or the audit-record port throws, the thrown error propagates out of `submitApprovalReview` rather than being swallowed into a fabricated success, and no audit event is recorded when the failure occurred before that point — verified by two dedicated application-service unit tests.
+- A literal JSON `null` request body is rejected with the pre-existing `400 "Invalid request body"` contract, confirmed both by an HTTP test and by a manual live-server smoke test.
+
+### Golden-test evidence
+`tests/approvalAuthorizationDomain.test.mjs` includes a golden architecture test following the same pattern as the S1/S2/S3 slices: strips all `AWS_*`/`SNOWFLAKE_*`/`BEDROCK_*`/`COGNITO_*` env vars, traps `globalThis.fetch` to throw if called, dynamically re-imports `server/domain/approvalAuthorization.mjs` with a cache-busting query string, and exercises `evaluateApprovalDecision` end to end (authorized approve/reject, unauthorized role) — asserting correct decisions and that no network call was ever attempted. A companion static-source test asserts the domain file contains no `node:http`/`node:https`/`node:net`/`node:fs`/`node:dns`/`node:child_process`/`aws-sdk`/`@aws-sdk/`/`snowflake-sdk` import. **Result: both pass**, with no server process, no database, no external network, and no paid service — this uses real function execution (not only a static source check), consistent with this task's explicit instruction.
+
+### Full validation results (re-run after all P01-T04-S4 changes)
+- `npm run lint`: 0 errors, 0 warnings (exit 0)
+- `npm run scan:secrets`: 0 findings (exit 0)
+- `npm run typecheck:test`: passed, no errors (exit 0)
+- `npm run test:api`: **225 passing / 225** (exit 0) — the 174 from P01-T04-S3 (unchanged) + 51 new: `tests/approvalApi.test.mjs` (12 new HTTP-level cases, self-contained spawned server on its own port range 36000-36999), `tests/approvalAuthorizationDomain.test.mjs` (18 domain unit/golden/static-source tests), `tests/approvalGovernanceService.test.mjs` (10 application-service unit tests), `tests/inMemoryApprovalStatusStore.test.mjs` (4 adapter unit tests), `tests/approvalContract.test.mjs` (7 contract unit tests). The `test:api` npm script was extended to include these five new files (it lists test files explicitly rather than globbing).
+- `npm run test:web`: **102 passing / 102** (unchanged, exit 0) — `tests/approvalClient.test.mjs` untouched and still passing against the unchanged frontend contract
+- `npm run test:ui`: **80 passing / 80** (unchanged, exit 0) — `tests/AgentApproval.test.tsx` untouched
+- `npm test` (aggregate): **407 passing / 407**, 0 failing, 0 skipped (exit 0)
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded (exit 0)
+- `git diff --check`: passed, no whitespace/conflict-marker errors (only benign LF→CRLF Windows notices, consistent with every prior checkpoint)
+- Manual live-server smoke test (`node server/index.mjs`): confirmed initial `approvalStatus` is `PENDING`; a missing role returns 403 `{error:'Independent approver role required'}` without mutating state; `{role:'approver',approve:true}` returns `{approvalStatus:'APPROVED_DEMO'}` and `GET /state` then reflects `APPROVED_DEMO` with exactly one new audit event; `{role:'auditor',approve:true}` returns 403; `{role:'approver',approve:false}` returns `{approvalStatus:'REJECTED'}`; a literal `null` body returns 400 `{error:'Invalid request body'}`.
+
+### New test files
+- `tests/approvalAuthorizationDomain.test.mjs` — domain unit tests (authorized approve/reject, missing/business-owner/GRC-analyst/auditor role rejection, missing-approve-field rejection, five truthy-non-boolean-approve cases, precedence, missing-facts fail-closed, determinism, no-side-effects, golden domain-isolation test, static import-absence test)
+- `tests/approvalGovernanceService.test.mjs` — application-service unit tests (authorized approve/reject orchestration, unauthorized/missing-role no-mutation-no-audit, repeated-submission overwrite semantics, optional `recordAudit`, no-network-call assertion, no-fabricated-approval-on-port-failure for both the status-write port and the audit-record port)
+- `tests/inMemoryApprovalStatusStore.test.mjs` — adapter unit tests (default/explicit initial value, mutation, instance isolation)
+- `tests/approvalContract.test.mjs` — request parsing unit tests (well-formed body, missing-field, non-coerced truthy-non-boolean preservation, null-body throw, non-object-body no-throw, error-catalog shape/freeze)
+- `tests/approvalApi.test.mjs` — new, self-contained HTTP-level test file (own spawned server instance, port range 36000-36999) covering initial state, all four unauthorized-role cases with no-state-mutation/no-audit assertions, missing-approve-field and truthy-non-boolean-approve rejection, the full successful approve/reject contract with exactly-one-audit-event assertions, repeated-submission overwrite semantics, and the literal-null-body 400 contract
+
+### Remaining P01-T04 work (not done in this slice)
+- The monitoring route (`POST /api/monitor/trigger`) remains inline in `server/index.mjs` — not extracted into domain/application/adapter layers. This is now the only remaining inline route from the original P01-T04 scope.
+- No formal OpenAPI/JSON-schema document was produced, consistent with the S1/S2/S3 decision to use `.mjs` validators plus JSDoc rather than a separate schema format.
+- No architecture decision record was written; reserved for P01-T05.
+- The React UI, agent workflow, risk evaluator, and RAG query workflow were not modified, per this slice's explicit restriction.
+
+### Accepted limitations and target-capability gaps (not completed implementation claims)
+- **No trusted user identity.** The demo `role` field remains a client-supplied, unauthenticated persona selector with no authentication, session, or signature behind it — anyone who can call the API can claim any role. Unchanged from the pre-refactor implementation.
+- **No independently verified separation of duties.** The endpoint does not check who proposed/requested the item under review versus who is approving it; "independent approver" is a label on a demo persona, not an enforced organizational control.
+- **No binding to a model/system version.** The approval decision is not bound to any specific system, model version, or policy snapshot — `POST /api/approval` takes no system/version identifier at all.
+- **No evidence-admissibility or critical-control check.** This endpoint does not consult evidence state, scan status, or control-closure status before recording a decision (those checks exist only in the separately extracted `/api/risk/evaluate` slice from P01-T04-S1, and are not wired to this endpoint).
+- **No durable signed approval record.** `approvalStatus` is a single in-memory value with no cryptographic signature, no versioned history, and no tamper-evidence; it does not survive a process restart.
+- **No production-ready replay/expiry policy.** There is no decision id, no expiry, and no replay protection on this endpoint at all — a repeated authorized submission simply overwrites the previous status every time (documented above as the preserved existing behavior, not a hardened control).
+- These are capability gaps consistent with the synthetic-only demo policy in CLAUDE.md, not implementation defects introduced by this slice — the pre-extraction inline handler had the identical gaps.
+
+### Preserved S3 disclosures (restated, unaffected by this slice)
+- Lexical RAG filtering is not source-level ACL enforcement.
+- Query truncation can misclassify restricted requests.
+- No real Snowflake retrieval or LLM inference anywhere in this repository.

@@ -12,6 +12,9 @@ import {AGENT_ERROR_CATALOG, validateAgentProposeRequest, parseAgentResolveReque
 import {createRagQueryService} from './application/ragQueryService.mjs';
 import {getPermittedSources, generateSyntheticAnswer} from './adapters/localRagKnowledgeAdapter.mjs';
 import {validateRagQueryRequest} from './contracts/ragContract.mjs';
+import {createApprovalGovernanceService} from './application/approvalGovernanceService.mjs';
+import {createInMemoryApprovalStatusStore} from './adapters/inMemoryApprovalStatusStore.mjs';
+import {APPROVAL_ERROR_CATALOG, parseApprovalRequest} from './contracts/approvalContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -21,7 +24,6 @@ const localAllowedOrigins = ['http://localhost:5173','http://127.0.0.1:5173'];
 const allowedOrigins = new Set([...localAllowedOrigins, ...(process.env.CORS_ORIGIN || '').split(',').map(x=>x.trim()).filter(Boolean)]);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audit = [{id:'EVT-4001',type:'AUTHZ',description:'Restricted RAG source access denied',outcome:'DENIED',at:new Date().toISOString()}, {id:'EVT-4002',type:'REGISTRY',description:'Customer Support RAG registered',outcome:'INFO',at:new Date().toISOString()}];
-let approvalStatus='PENDING';
 let alertRaised=false;
 let counter=4100;
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
@@ -30,10 +32,12 @@ const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,reco
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
 const ragQueryService=createRagQueryService({getPermittedSources,generateAnswer:generateSyntheticAnswer,recordAudit:log});
+const approvalStatusStore=createInMemoryApprovalStatusStore('PENDING');
+const approvalGovernanceService=createApprovalGovernanceService({getApprovalStatus:approvalStatusStore.getApprovalStatus,setApprovalStatus:approvalStatusStore.setApprovalStatus,recordAudit:log});
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
- if(req.method==='GET'&&url.pathname==='/api/state')return send(res,200,{systems,evidence,audit,approvalStatus,alertRaised,pending:agentPendingStore.getPending()});
+ if(req.method==='GET'&&url.pathname==='/api/state')return send(res,200,{systems,evidence,audit,approvalStatus:approvalStatusStore.getApprovalStatus(),alertRaised,pending:agentPendingStore.getPending()});
  if(req.method==='GET'&&url.pathname==='/api/audit/export')return send(res,200,{warning:'Synthetic demonstration; not a compliance certification or immutable audit log',generatedAt:new Date().toISOString(),systems,evidence,audit});
  if(req.method==='POST'&&url.pathname==='/api/risk/evaluate'){
   const validation=validateRiskEvaluateRequest(b);
@@ -59,7 +63,10 @@ function route(req,res,url,b){
   return send(res,200,outcome.result);
  }
  if(req.method==='POST'&&url.pathname==='/api/approval'){
-  if(b.role!=='approver')return send(res,403,{error:'Independent approver role required'});approvalStatus=b.approve===true?'APPROVED_DEMO':'REJECTED';log('APPROVAL',`Review decision: ${approvalStatus}`,approvalStatus==='REJECTED'?'DENIED':'ALLOWED');return send(res,200,{approvalStatus});
+  const approvalRequest=parseApprovalRequest(b);
+  const outcome=approvalGovernanceService.submitApprovalReview(approvalRequest);
+  if(!outcome.ok){const err=APPROVAL_ERROR_CATALOG[outcome.rejection];return send(res,err.status,{error:err.message});}
+  return send(res,200,outcome.result);
  }
  if(req.method==='POST'&&url.pathname==='/api/monitor/trigger'){alertRaised=true;log('MONITOR','Material model/configuration change detected','REVIEW');return send(res,200,{alertRaised:true,description:'Model configuration changed; governance reassessment required'});}
  return send(res,404,{error:'API route not found'});
