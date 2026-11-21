@@ -11,7 +11,7 @@
     "start": "node server/index.mjs",
     "lint": "eslint .",
     "scan:secrets": "secretlint --secretlintrc .secretlintrc.json \"**/*\"",
-    "test:api": "node --test tests/api.test.mjs tests/riskEvaluationDomain.test.mjs tests/riskEvaluationService.test.mjs tests/localSystemFactsAdapter.test.mjs tests/riskContract.test.mjs",
+    "test:api": "node --test tests/api.test.mjs tests/riskEvaluationDomain.test.mjs tests/riskEvaluationService.test.mjs tests/localSystemFactsAdapter.test.mjs tests/riskContract.test.mjs tests/agentApi.test.mjs tests/agentAuthorizationDomain.test.mjs tests/agentGovernanceService.test.mjs tests/inMemoryAgentPendingStore.test.mjs tests/agentContract.test.mjs",
     "test:web": "node --test tests/apiClient.test.mjs tests/stateClient.test.mjs tests/riskClient.test.mjs tests/agentClient.test.mjs tests/approvalClient.test.mjs tests/ragClient.test.mjs tests/monitorClient.test.mjs",
     "test:ui": "vitest run",
     "typecheck:test": "tsc --project tsconfig.test.json --noEmit",

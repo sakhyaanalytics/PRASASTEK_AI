@@ -177,7 +177,7 @@ Both pass with no server process, no database, no external network, and no paid 
 - `npm run lint`: 0 errors, 0 warnings
 - `npm run scan:secrets`: 0 findings (working tree)
 - `npm run typecheck:test`: passed, no errors
-- `npm run test:api`: **42 passing / 42** (12 pre-existing HTTP tests unchanged + 5 new HTTP-level risk tests + 25 new domain/application/adapter/contract unit tests)
+- `npm run test:api`: **42 passing / 42** (12 pre-existing HTTP tests unchanged + 4 new HTTP-level risk tests + 26 new domain/application/adapter/contract unit tests — corrected in the P01-T04-S2 checkpoint below; the total of 42 was already correct, only this internal split was previously mis-stated as 5+25)
 - `npm run test:web`: **102 passing / 102** (unchanged)
 - `npm run test:ui`: **80 passing / 80** (unchanged)
 - `npm test` (aggregate): **224 passing / 224**, 0 failing, 0 skipped
@@ -190,7 +190,7 @@ Both pass with no server process, no database, no external network, and no paid 
 - `tests/localSystemFactsAdapter.test.mjs` — adapter unit tests (known fixtures, unknown system → null)
 - `tests/riskEvaluationService.test.mjs` — application service unit tests (contract shape, SYSTEM_NOT_FOUND, audit recording)
 - `tests/riskContract.test.mjs` — request validation unit tests
-- `tests/api.test.mjs` — 5 new HTTP-level cases appended (approved fixture full contract, unknown system 404, malformed request 400, single-audit-event assertion); the 12 pre-existing cases are unmodified
+- `tests/api.test.mjs` — 4 new HTTP-level cases appended (approved fixture full contract, unknown system 404, malformed request 400, single-audit-event assertion); the 12 pre-existing cases are unmodified
 
 ### Remaining P01-T04 work (not done in this slice)
 - RAG, agent-propose/resolve, approval and monitoring routes remain inline in `server/index.mjs` — not extracted into domain/application/adapter layers.
@@ -201,3 +201,89 @@ Both pass with no server process, no database, no external network, and no paid 
 ### Accepted limitations
 - The `server/` directory is still not covered by `tsc` (no `allowJs`/`checkJs`, not in `tsconfig.json` includes) — consistent with pre-existing project structure, not a regression introduced here.
 - The three synthetic fixture mappings (AI-001/002/003) remain hard demo identifiers inside the local adapter; a real facts source would require a new adapter implementing the same `getSystemRiskFacts(systemId)` port shape, not a domain change.
+
+## P01-T04-S2 — Hexagonal architecture: mock-agent governance vertical slice (2026-11-21)
+
+Approved baseline for this slice: commit `e5b8a7de06b9273fd34fed2e2ab43c36d12eb08b` (P01-T04-S1), 224 passing tests.
+
+### Scope
+Second controlled implementation slice of P01-T04 (RN04). Only the `/api/agent/propose` and `/api/agent/resolve` mock-agent vertical slice was extracted into domain/application/adapter/contract layers. RAG, risk-evaluation, approval and monitoring routes, and the React UI, were not touched. **P01-T04 is still not fully complete** — see "Remaining P01-T04 work" below.
+
+### Boundaries created
+- **Domain** (`server/domain/agentAuthorization.mjs`): two pure, deterministic functions.
+  - `evaluateMockAgentProposal({ amount })` — amount ≤ 100 → `ALLOW`; 100 < amount ≤ 500 → `REQUIRE_APPROVAL`; amount > 500 → `DENY`. A missing/non-numeric/non-finite/negative amount fails closed to `DENY` (never `ALLOW`).
+  - `evaluateMockAgentResolution({ pendingDecisionId, submittedDecisionId, role, allow })` — precedence: no pending action → rejected; submitted id ≠ pending id → rejected as stale (this is also how a replay after a prior resolution is caught, since the pending id is `null` by then); role ≠ `'approver'` → rejected as unauthorized; otherwise `APPROVED` only when `allow === true`, else `DENIED`.
+  - Neither function performs any action, calls any tool, or has any HTTP/DB/network/filesystem/cloud-SDK/environment dependency.
+- **Application** (`server/application/agentGovernanceService.mjs`): `createAgentGovernanceService({ getPending, setPending, generateDecisionId, recordAudit })`.
+  - `proposeMockAction(amount)` — runs the domain proposal decision, generates a decision id, stores a pending record only when the effect is `REQUIRE_APPROVAL` (otherwise clears/replaces pending with `null`), records one audit event, returns the full response.
+  - `resolvePendingAction({ decisionId, role, allow })` — reads current pending state, runs the domain resolution decision against it, and only on success records one audit event and clears pending; a rejected resolution leaves the pending action untouched.
+- **Adapter** (`server/adapters/inMemoryAgentPendingStore.mjs`): `createInMemoryAgentPendingStore()` — single-slot in-memory `{getPending, setPending}` pair, matching the pre-existing single-pending-action semantics (a new proposal always replaces whatever was previously pending, resolved or not). Not durable, not shared across processes.
+- **Contracts** (`server/contracts/agentContract.mjs`): `validateAgentProposeRequest(body)` plus `parseAgentResolveRequest(body)` and `AGENT_ERROR_CATALOG`.
+
+The existing Node `http` entry point (`server/index.mjs`) remains the HTTP adapter: it now delegates to `agentGovernanceService` and reads/writes `agentPendingStore`, replacing the previous module-level `let pending` variable. The decision-id generator (`() => \`DEC-${++counter}\``) intentionally still shares the same `counter` variable used for audit event ids (`EVT-*`), preserving the exact pre-existing id-generation behavior; this is an implementation detail, not an externally observable contract.
+
+### Request/response contracts (unchanged)
+- `POST /api/agent/propose { amount: number }` → `{ decisionId, effect: 'ALLOW'|'REQUIRE_APPROVAL'|'DENY', reason, pending: { decisionId, amount, tool: 'mock_refund', status: 'PENDING' } | null }`. Verified byte-for-byte identical to the pre-refactor handler for amounts 0, 100, 100.01, 500, 500.01, 750.
+- `POST /api/agent/resolve { decisionId, role, allow }` → success: `{ effect: 'APPROVED'|'DENIED', executed: false, note: 'No real tool was executed' }`. `executed: false` is always returned; no real tool is ever called.
+- `GET /api/state` → `pending` field is now sourced from `agentPendingStore.getPending()` instead of a bare module variable; value and shape unchanged.
+
+### Error catalog (agent)
+| Code | HTTP status | Message |
+|---|---|---|
+| `AGENT_INVALID_AMOUNT` | 400 | `Amount must be between 0 and 100000` |
+| `AGENT_NO_PENDING_ACTION` | 409 | `No action is pending` |
+| `AGENT_STALE_DECISION` | 409 | `Decision is stale` |
+| `AGENT_UNAUTHORIZED_ROLE` | 403 | `Independent approver role is required in demo` |
+
+All four messages/status codes are byte-for-byte identical to the pre-refactor inline handler.
+
+### Amount and approval invariants (verified)
+- CAD 0 → `ALLOW`. CAD 100 (ceiling, inclusive) → `ALLOW`. CAD 100.01 (just above ceiling) → `REQUIRE_APPROVAL`. CAD 500 (hard cap, inclusive) → `REQUIRE_APPROVAL`, not `DENY`. CAD 500.01 and CAD 750 (above hard cap) → `DENY`.
+- A denial above the hard cap cannot be overridden by any other fact — enforced by precedence in the domain function (checked unconditionally before the review-range check).
+- Invalid/missing amount facts (`undefined`, non-finite, negative, non-numeric, object/array) fail closed to `DENY` at the domain level; at the HTTP boundary the same cases are rejected with 400 before ever reaching the domain (contract-level validation), so an invalid amount can never reach a pending/approved state by either path.
+- A new proposal always replaces whatever was previously pending, including an unresolved one (single-pending-slot semantics) — preserved exactly as before; verified both at the application-service level (unit test) and over HTTP (integration test), including that the old decision id then resolves to `409 No action is pending`, not `409 Decision is stale`.
+
+### Stale and replay protection evidence
+- A submitted decision id that does not match the current pending action's id is rejected with `409 Decision is stale`, even when the role is a valid approver and `allow: true` — verified at the domain, application, and HTTP layers.
+- Decision precedence: a stale/mismatched id is rejected as stale even when the role is simultaneously invalid, matching the pre-existing check order (stale check before role check) — verified with an explicit precedence test.
+- Replay: resolving the same decision id again after it was already resolved is rejected with `409 No action is pending` (not re-approved, not treated as a new stale id, since pending is `null` once cleared) — verified at the application and HTTP layers.
+- An unauthorized/unresolved attempt (wrong role, stale id) never clears the pending action — verified by re-reading `getPending()`/`GET /api/state` immediately afterward and confirming the pending record is still present.
+
+### Mock-only execution guarantee
+- `resolvePendingAction` always returns `executed: false` and the literal note `'No real tool was executed'` — unconditionally, for both `APPROVED` and `DENIED` outcomes.
+- The domain and application modules call no HTTP client, no `fetch`, and reference no payment/refund/transfer API. Unit tests trap `globalThis.fetch` to throw during `proposeMockAction`/`resolvePendingAction` calls and assert no exception is raised, proving no network call is attempted.
+- No real identity/IAM, no Cognito, no payment API, and no new persistence technology were introduced; the mock tool name (`'mock_refund'`) and its bound, one-use-per-decision-id nature are unchanged from the pre-existing implementation.
+
+### Golden domain-isolation test
+`tests/agentAuthorizationDomain.test.mjs` includes a behavioral (not merely static) isolation test: it strips all `AWS_*`/`SNOWFLAKE_*`/`BEDROCK_*`/`COGNITO_*` env vars, traps `globalThis.fetch` to throw on any call, dynamically re-imports `server/domain/agentAuthorization.mjs` with a cache-busting query string, and exercises both domain functions (`ALLOW`/`REQUIRE_APPROVAL`/`DENY` proposal outcomes and an `APPROVED` resolution) — asserting correct decisions and that no network call was ever attempted. Runs with no cloud credentials, no database, no backend server process, no network call, and no payment service.
+
+### Full validation results (re-run after all P01-T04-S2 changes)
+- `npm run lint`: 0 errors, 0 warnings (exit 0)
+- `npm run scan:secrets`: 0 findings (exit 0)
+- `npm run typecheck:test`: passed, no errors (exit 0)
+- `npm run test:api`: **120 passing / 120** (exit 0) — the 42 from P01-T04-S1 (unchanged) + 78 new: `tests/agentApi.test.mjs` (18 new HTTP-level cases), `tests/agentAuthorizationDomain.test.mjs` (27 domain unit/golden tests), `tests/agentGovernanceService.test.mjs` (12 application-service unit tests), `tests/inMemoryAgentPendingStore.test.mjs` (4 adapter unit tests), `tests/agentContract.test.mjs` (17 contract unit tests)
+- `npm run test:web`: **102 passing / 102** (unchanged, exit 0)
+- `npm run test:ui`: **80 passing / 80** (unchanged, exit 0)
+- `npm test` (aggregate): **302 passing / 302**, 0 failing, 0 skipped (exit 0)
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded (exit 0)
+- `git diff --check`: passed, no whitespace/conflict-marker errors (only benign LF→CRLF Windows notices)
+- Manual live-server smoke test (`node server/index.mjs`): confirmed CAD 500 → `REQUIRE_APPROVAL`, CAD 500.01 → `DENY`, an unauthorized-role resolve attempt → 403, a valid approver resolve → `{"effect":"APPROVED","executed":false,...}`, and a replay of the same decision id → 409.
+
+### New test files
+- `tests/agentAuthorizationDomain.test.mjs` — domain unit tests (all amount boundaries, invalid-fact fail-closed cases, resolution precedence including the stale-before-role-check order, determinism, golden domain-isolation test)
+- `tests/inMemoryAgentPendingStore.test.mjs` — adapter unit tests
+- `tests/agentGovernanceService.test.mjs` — application-service unit tests (propose/resolve orchestration, single-pending-slot replacement, audit side effects, replay rejection, no-network-call assertion)
+- `tests/agentContract.test.mjs` — request validation/parsing unit tests, including the `Number(null) === 0` and `Number([]) === 0` coercion quirks inherited unchanged from the pre-existing `Number(b.amount)` logic
+- `tests/agentApi.test.mjs` — new, self-contained HTTP-level test file (own spawned server instance) covering all amount boundaries, the full pending lifecycle, stale/replay/unauthorized-role rejection, explicit denial, audit side effects, and the unchanged successful contract shape; kept separate from `tests/api.test.mjs` to avoid disturbing that file's existing sequential-state-dependent test order
+
+### Remaining P01-T04 work (not done in this slice)
+- RAG, approval and monitoring routes remain inline in `server/index.mjs` — not extracted into domain/application/adapter layers.
+- No formal OpenAPI/JSON-schema document was produced, consistent with the S1 decision to use `.mjs` validators plus JSDoc rather than a separate schema format.
+- No architecture decision record was written; reserved for P01-T05.
+- No real identity/authentication, IAM, Cognito, or payment integration was added or implied; the demo `role` field remains a client-supplied, unauthenticated persona selector, not trusted backend identity.
+
+### Accepted limitations and material risks carried forward
+- The demo "approver" role check (`role === 'approver'`) is a request-body field with no authentication, session, or signature behind it — anyone who can call the API can claim any role. This is unchanged from the pre-refactor implementation and is explicitly a synthetic-demo limitation, not a security control.
+- The decision-id counter and audit-event counter remain the same shared in-process variable; this is cosmetic/implementation-only and not an externally observable or tested invariant, but is noted here for transparency.
+- Pending state is in-memory and single-slot per process; it is not durable, not tamper-evident, and does not survive a process restart — unchanged from the pre-existing implementation and consistent with the synthetic-only demo scope.
+- The three AGENT_ERROR_CATALOG rejection codes (`NO_PENDING_ACTION`, `STALE_DECISION`, `UNAUTHORIZED_ROLE`) are new internal names introduced by this slice for the pre-existing HTTP status/message pairs; they are not exposed in the HTTP response body (only `status` and `message` are), so no client-visible contract changed.

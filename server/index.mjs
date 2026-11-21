@@ -6,6 +6,9 @@ import {systems,evidence} from './data.mjs';
 import {createRiskEvaluationService} from './application/riskEvaluationService.mjs';
 import {getSystemRiskFacts} from './adapters/localSystemFactsAdapter.mjs';
 import {validateRiskEvaluateRequest, RISK_ERROR_CATALOG} from './contracts/riskContract.mjs';
+import {createAgentGovernanceService} from './application/agentGovernanceService.mjs';
+import {createInMemoryAgentPendingStore} from './adapters/inMemoryAgentPendingStore.mjs';
+import {AGENT_ERROR_CATALOG, validateAgentProposeRequest, parseAgentResolveRequest} from './contracts/agentContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -17,15 +20,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audit = [{id:'EVT-4001',type:'AUTHZ',description:'Restricted RAG source access denied',outcome:'DENIED',at:new Date().toISOString()}, {id:'EVT-4002',type:'REGISTRY',description:'Customer Support RAG registered',outcome:'INFO',at:new Date().toISOString()}];
 let approvalStatus='PENDING';
 let alertRaised=false;
-let pending=null;
 let counter=4100;
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
 const log=(type,description,outcome='INFO')=>{audit.unshift({id:`EVT-${++counter}`,type,description,outcome,at:new Date().toISOString()});return audit[0]};
 const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log});
+const agentPendingStore=createInMemoryAgentPendingStore();
+const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
- if(req.method==='GET'&&url.pathname==='/api/state')return send(res,200,{systems,evidence,audit,approvalStatus,alertRaised,pending});
+ if(req.method==='GET'&&url.pathname==='/api/state')return send(res,200,{systems,evidence,audit,approvalStatus,alertRaised,pending:agentPendingStore.getPending()});
  if(req.method==='GET'&&url.pathname==='/api/audit/export')return send(res,200,{warning:'Synthetic demonstration; not a compliance certification or immutable audit log',generatedAt:new Date().toISOString(),systems,evidence,audit});
  if(req.method==='POST'&&url.pathname==='/api/risk/evaluate'){
   const validation=validateRiskEvaluateRequest(b);
@@ -41,14 +45,15 @@ function route(req,res,url,b){
   log('RAG','Permitted synthetic knowledge question','ALLOWED');return send(res,200,{effect:'ALLOW',answer:role==='auditor'?'The approved system can answer questions using verified, permitted policy documents. This result is a synthetic demo.':'The customer support AI uses an approved knowledge set with owner-reviewed documents and traceable citations. This is a synthetic answer.',sources:[{label:'Support Policy v1.3',id:'SRC-001'},{label:'Data Access Standard',id:'SRC-004'}],policy:'RAG-ACL-02'});
  }
  if(req.method==='POST'&&url.pathname==='/api/agent/propose'){
-  const amount=Number(b.amount);if(!Number.isFinite(amount)||amount<0||amount>100000)return send(res,400,{error:'Amount must be between 0 and 100000'});
-  const effect=amount>500?'DENY':amount>100?'REQUIRE_APPROVAL':'ALLOW'; const decisionId=`DEC-${++counter}`;
-  pending=effect==='REQUIRE_APPROVAL'?{decisionId,amount,tool:'mock_refund',status:'PENDING'}:null;
-  log('AGENT',`Mock refund CAD ${amount} -> ${effect}`,effect==='DENY'?'DENIED':effect==='ALLOW'?'ALLOWED':'REVIEW');return send(res,200,{decisionId,effect,reason:effect==='DENY'?'Over CAD 500 hard limit':effect==='REQUIRE_APPROVAL'?'Human approval required above CAD 100':'Within demo autonomy boundary',pending});
+  const validation=validateAgentProposeRequest(b);
+  if(!validation.ok)return send(res,validation.error.status,{error:validation.error.message});
+  return send(res,200,agentGovernanceService.proposeMockAction(validation.amount));
  }
  if(req.method==='POST'&&url.pathname==='/api/agent/resolve'){
-  if(!pending)return send(res,409,{error:'No action is pending'});const decisionId=String(b.decisionId||''),role=String(b.role||'');if(decisionId!==pending.decisionId)return send(res,409,{error:'Decision is stale'});if(role!=='approver')return send(res,403,{error:'Independent approver role is required in demo'});
-  const effect=b.allow===true?'APPROVED':'DENIED';log('AGENT',`Mock agent action ${effect}`,effect==='APPROVED'?'ALLOWED':'DENIED');pending=null;return send(res,200,{effect,executed:false,note:'No real tool was executed'});
+  const resolveRequest=parseAgentResolveRequest(b);
+  const outcome=agentGovernanceService.resolvePendingAction(resolveRequest);
+  if(!outcome.ok){const err=AGENT_ERROR_CATALOG[outcome.rejection];return send(res,err.status,{error:err.message});}
+  return send(res,200,outcome.result);
  }
  if(req.method==='POST'&&url.pathname==='/api/approval'){
   if(b.role!=='approver')return send(res,403,{error:'Independent approver role required'});approvalStatus=b.approve===true?'APPROVED_DEMO':'REJECTED';log('APPROVAL',`Review decision: ${approvalStatus}`,approvalStatus==='REJECTED'?'DENIED':'ALLOWED');return send(res,200,{approvalStatus});
