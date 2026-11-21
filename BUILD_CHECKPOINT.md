@@ -78,3 +78,17 @@ Under the delegated Senior Solution Architect decision authority, the following 
 - **P01-T02 (canonical MVP scope freeze): drafted, not approved.** `P01-T02_SCOPE_PROPOSAL.md` proposes the MVP scope, exclusions, synthetic fixture inventory, and eight-minute demo journey, built from repository-observable evidence because the canonical authoritative product documents remain inaccessible (GAP-000). This is escalated to the product owner — see GAP_REGISTER.md Section K. No signature or approval has been fabricated.
 - **P01-T03 (developer tooling): not started**, per policy item 9, pending P01-T02 scope approval.
 - Baseline commit `072b1a650a10db728368ff28fbd16250c5e7413f` preserved unchanged throughout; no git push, commit, staging, or cloud/deployment action was taken.
+
+## P01-T02 canonical scope freeze — APPROVED (2026-11-21)
+
+The Product Owner approved the full M01–M08 target MVP scope as the intended delivery scope, delivered incrementally from the existing synthetic baseline. The exact decision and its boundaries are recorded in [P01_T02_APPROVAL_RECORD.md](P01_T02_APPROVAL_RECORD.md); the full scope matrix, eight-scene storyboard, synthetic fixture inventory, and accepted limitations are in [P01_T02_SCOPE_PROPOSAL.md](P01_T02_SCOPE_PROPOSAL.md) (now R4, with a consolidated fixture inventory added as Section C2).
+
+**Target scope vs. implemented functionality — these are distinct and must not be conflated:**
+- **Target MVP scope (M01–M08): APPROVED.** This is a scope-of-intent decision — it defines what the product is meant to become.
+- **Implemented functionality: UNCHANGED by this approval.** Per `P01_T02_SCOPE_PROPOSAL.md` Sections A/B, no M01–M08 capability is complete today. M04 (AI evidence assistant) has no implementation at all. M01, M03, M07, M08 are partially implemented. M02, M05, M06 are simulated, not real. No application source code was modified to produce this approval.
+- **Not approved by this decision:** budget/spend, cloud deployment, delivery dates, or acceptance of current implementation as complete. These remain separate, later gates per CLAUDE.md.
+- The conversational nature of the Product Owner's approval (not a handwritten or cryptographic signature) is explicitly recorded in `P01_T02_APPROVAL_RECORD.md` rather than treated as a substitute for one.
+
+GAP-001 (P01-T02 scope identity, GAP_REGISTER.md) is now resolved at the scope-of-intent level: a scope-freeze artifact exists, is approved, and is distinguished from implementation status. GAP-002 through GAP-006 (implementation gaps) remain open and tracked — this approval does not close them.
+
+**P01-T03 (developer tooling) may now proceed**, per the Product Owner's explicit instruction to proceed after this checkpoint.
