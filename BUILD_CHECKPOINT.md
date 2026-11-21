@@ -142,3 +142,62 @@ GAP-001 (P01-T02 scope identity, GAP_REGISTER.md) is now resolved at the scope-o
 - Git-history secret scanning is a manual pattern sweep, not a dedicated scanner (see above) — unchanged risk, now explicitly disclosed rather than unaddressed.
 - All P01-T02 known limitations (no durable audit ledger, synthetic-only data, no production RAG/agent execution, in-memory backend state, no real-browser end-to-end validation, the tracked client/server audit-seed mismatch) are unchanged by P01-T03 and remain open.
 - Governance behavior (M02 three-gate logic, M06 mock-agent bounds, M05 RAG denial) was not touched by any lint fix — verified by the unchanged 194/194 test count and by review of each diff above.
+
+## P01-T04-S1 — Hexagonal architecture: risk-evaluation vertical slice (2026-11-21)
+
+### Scope
+First controlled implementation slice of P01-T04 (RN04 — canonical API and Ports & Adapters). Only the `/api/risk/evaluate` vertical slice was extracted into domain/application/adapter layers. RAG, agents, approvals, monitoring and the UI were not touched. **P01-T04 is not fully complete** — see "Remaining P01-T04 work" below.
+
+### Boundaries created
+- **Domain** (`server/domain/riskEvaluation.mjs`): pure, deterministic `evaluateRisk(facts)`. Input facts (`legalApplicability`, `controlStatus`, `authorizationStatus`, each `PERMITTED/PROHIBITED/UNKNOWN`-shaped) and output decision (`decision`, `legalGate`, `controlGate`, `authorizationGate`) are explicit. No HTTP/DB/network/filesystem/env dependency, no AWS/Snowflake/LLM import. Gate precedence: a prohibited legal applicability blocks outright regardless of controls/authorization; otherwise approval requires legal-permitted AND controls-passed AND authorized — any unknown or failing fact among those falls back to `REVIEW_REQUIRED`, never `ELIGIBLE_FOR_APPROVAL`.
+- **Application** (`server/application/riskEvaluationService.mjs`): `createRiskEvaluationService({ getSystemRiskFacts, recordAudit })` orchestrates lookup → domain decision → one audit record. No Express/HTTP request object, no React/frontend dependency; both ports are injected.
+- **Adapters**: `server/adapters/localSystemFactsAdapter.mjs` holds the synthetic fixture-id-to-facts mapping (AI-001/002/003) — this is the only place system-specific synthetic identifiers appear; the domain module stays generic. A registered system outside that fixture map fails closed to fully `UNKNOWN` facts rather than guessing. The existing Node `http` entry point (`server/index.mjs`) is the adapter translating the parsed HTTP body into the service call and the result back into the existing JSON response.
+- **Contracts** (`server/contracts/riskContract.mjs`): `validateRiskEvaluateRequest(body)` plus `RISK_ERROR_CATALOG` (`RISK_INVALID_REQUEST` → 400, `RISK_SYSTEM_NOT_FOUND` → 404).
+
+### Request/response contract
+- Request: unchanged — `POST /api/risk/evaluate { systemId: string }`.
+- Success response: unchanged field set and values for all three existing fixtures — `{ systemId, legalGate, controlGate, authorizationGate, decision, policyVersion }`, `policyVersion: 'demo-v1'`, verified byte-for-byte against the pre-refactor handler for AI-001 (`ELIGIBLE_FOR_APPROVAL`), AI-002 (`REVIEW_REQUIRED`), AI-003 (`BLOCKED`).
+- **Behavior change (additive, non-breaking to any existing test or UI code path):** a request with a missing/non-string/empty `systemId` now returns **400** `{ error: 'systemId is required and must be a non-empty string.' }` instead of falling through to a 404 lookup miss. An unknown-but-well-typed `systemId` still returns **404** `{ error: 'System not found' }`, unchanged. Verified no frontend code depended on the previous 400-vs-404 distinction for this edge case (`src/riskClient.mjs` only discriminates on the `apiRequest` outcome kind, not the specific status code or message).
+- Audit behavior unchanged: exactly one `RISK` audit event per evaluation call, outcome `DENIED` for `BLOCKED`, `REVIEW` otherwise — same as the pre-refactor inline handler.
+
+### Error catalog
+| Code | HTTP status | Message |
+|---|---|---|
+| `RISK_INVALID_REQUEST` | 400 | `systemId is required and must be a non-empty string.` |
+| `RISK_SYSTEM_NOT_FOUND` | 404 | `System not found` |
+
+### Golden-test evidence
+`tests/riskEvaluationDomain.test.mjs` includes two golden architecture tests:
+1. Strips all `AWS_*`/`SNOWFLAKE_*`/`BEDROCK_*`/`COGNITO_*` env vars, traps `globalThis.fetch` to throw if called, then dynamically re-imports `server/domain/riskEvaluation.mjs` with a cache-busting query string and calls `evaluateRisk` — proving the module needs no cloud credentials and makes no network call to produce a correct decision (not just "no cloud config file exists").
+2. Static source-text assertion that the domain file contains no `node:http`/`node:https`/`node:net`/`node:fs`/`node:dns`/`node:child_process`/`aws-sdk`/`@aws-sdk/`/`snowflake-sdk` import.
+
+Both pass with no server process, no database, no external network, and no paid service.
+
+### Full validation results (re-run after all P01-T04-S1 changes)
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run scan:secrets`: 0 findings (working tree)
+- `npm run typecheck:test`: passed, no errors
+- `npm run test:api`: **42 passing / 42** (12 pre-existing HTTP tests unchanged + 5 new HTTP-level risk tests + 25 new domain/application/adapter/contract unit tests)
+- `npm run test:web`: **102 passing / 102** (unchanged)
+- `npm run test:ui`: **80 passing / 80** (unchanged)
+- `npm test` (aggregate): **224 passing / 224**, 0 failing, 0 skipped
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded
+- `git diff --check`: passed, no whitespace/conflict-marker errors (only benign LF→CRLF Windows notices)
+- Manual live-server smoke test (`node server/index.mjs`): confirmed AI-001 returns the full unchanged approval contract, `{}` returns the new 400, and an unknown system id returns the preserved 404.
+
+### New test files
+- `tests/riskEvaluationDomain.test.mjs` — domain unit tests (approved/review/prohibited fixtures, precedence, unknown-fact fail-closed cases, determinism, two golden architecture tests)
+- `tests/localSystemFactsAdapter.test.mjs` — adapter unit tests (known fixtures, unknown system → null)
+- `tests/riskEvaluationService.test.mjs` — application service unit tests (contract shape, SYSTEM_NOT_FOUND, audit recording)
+- `tests/riskContract.test.mjs` — request validation unit tests
+- `tests/api.test.mjs` — 5 new HTTP-level cases appended (approved fixture full contract, unknown system 404, malformed request 400, single-audit-event assertion); the 12 pre-existing cases are unmodified
+
+### Remaining P01-T04 work (not done in this slice)
+- RAG, agent-propose/resolve, approval and monitoring routes remain inline in `server/index.mjs` — not extracted into domain/application/adapter layers.
+- No formal OpenAPI/JSON-schema document was produced; the typed contract is the `.mjs` validator plus its JSDoc, consistent with the existing `.mjs` + `.d.mts` pattern used for client code — a `.d.mts` contract file for the server was not added in this slice since `tsconfig.json`/`tsconfig.test.json` do not include `server/` (server remains plain JS, unchanged from prior checkpoints).
+- No architecture decision record was written; reserved for P01-T05 per task instructions.
+- Synthetic-only demo policy continues; this slice implements no real legal/control/authorization source of record and makes no such claim.
+
+### Accepted limitations
+- The `server/` directory is still not covered by `tsc` (no `allowJs`/`checkJs`, not in `tsconfig.json` includes) — consistent with pre-existing project structure, not a regression introduced here.
+- The three synthetic fixture mappings (AI-001/002/003) remain hard demo identifiers inside the local adapter; a real facts source would require a new adapter implementing the same `getSystemRiskFacts(systemId)` port shape, not a domain change.

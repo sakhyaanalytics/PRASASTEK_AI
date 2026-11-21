@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {systems,evidence} from './data.mjs';
+import {createRiskEvaluationService} from './application/riskEvaluationService.mjs';
+import {getSystemRiskFacts} from './adapters/localSystemFactsAdapter.mjs';
+import {validateRiskEvaluateRequest, RISK_ERROR_CATALOG} from './contracts/riskContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -18,16 +21,18 @@ let pending=null;
 let counter=4100;
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
 const log=(type,description,outcome='INFO')=>{audit.unshift({id:`EVT-${++counter}`,type,description,outcome,at:new Date().toISOString()});return audit[0]};
+const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log});
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
  if(req.method==='GET'&&url.pathname==='/api/state')return send(res,200,{systems,evidence,audit,approvalStatus,alertRaised,pending});
  if(req.method==='GET'&&url.pathname==='/api/audit/export')return send(res,200,{warning:'Synthetic demonstration; not a compliance certification or immutable audit log',generatedAt:new Date().toISOString(),systems,evidence,audit});
  if(req.method==='POST'&&url.pathname==='/api/risk/evaluate'){
-  const id=String(b.systemId||'');const system=systems.find(x=>x.id===id);if(!system)return send(res,404,{error:'System not found'});
-  const prohibited=id==='AI-003',criticalMissing=id==='AI-002',authorized=id==='AI-001';
-  const decision=prohibited?'BLOCKED':criticalMissing?'REVIEW_REQUIRED':authorized?'ELIGIBLE_FOR_APPROVAL':'REVIEW_REQUIRED';
-  log('RISK',`${id} evaluated: ${decision}`,decision==='BLOCKED'?'DENIED':'REVIEW');return send(res,200,{systemId:id,legalGate:prohibited?'REQUIRES_LEGAL_REVIEW':'CLEARED_FOR_DEMO',controlGate:criticalMissing?'OPEN_FINDINGS':prohibited?'BLOCKED':'PASSED',authorizationGate:authorized?'APPROVED_DEMO':'NOT_AUTHORIZED',decision,policyVersion:'demo-v1'});
+  const validation=validateRiskEvaluateRequest(b);
+  if(!validation.ok)return send(res,validation.error.status,{error:validation.error.message});
+  const outcome=riskEvaluationService.evaluateSystemRisk(validation.systemId);
+  if(!outcome.ok)return send(res,RISK_ERROR_CATALOG.SYSTEM_NOT_FOUND.status,{error:RISK_ERROR_CATALOG.SYSTEM_NOT_FOUND.message});
+  return send(res,200,outcome.result);
  }
  if(req.method==='POST'&&url.pathname==='/api/rag/query'){
   const query=String(b.query||'').slice(0,600),role=String(b.role||'grc');if(!query.trim())return send(res,400,{error:'Query required'});

@@ -9,6 +9,27 @@ test.after(()=>child?.kill());
 test('health and inventory',async()=>{assert.equal((await req('/health')).body.mode,'synthetic-demo');assert.equal((await req('/state')).body.systems.length,3)});
 test('prohibited scenario cannot be approved',async()=>{const r=await req('/risk/evaluate',{systemId:'AI-003'});assert.equal(r.body.decision,'BLOCKED')});
 test('risk assessment differentiates review',async()=>{assert.equal((await req('/risk/evaluate',{systemId:'AI-002'})).body.decision,'REVIEW_REQUIRED')});
+test('approved synthetic fixture is eligible for approval with the full unchanged response contract',async()=>{
+  const r=await req('/risk/evaluate',{systemId:'AI-001'});
+  assert.equal(r.status,200);
+  assert.deepEqual(r.body,{systemId:'AI-001',legalGate:'CLEARED_FOR_DEMO',controlGate:'PASSED',authorizationGate:'APPROVED_DEMO',decision:'ELIGIBLE_FOR_APPROVAL',policyVersion:'demo-v1'});
+});
+test('unknown system id returns 404 and never an approval',async()=>{
+  const r=await req('/risk/evaluate',{systemId:'AI-404-DOES-NOT-EXIST'});
+  assert.equal(r.status,404);
+  assert.equal(r.body.error,'System not found');
+});
+test('malformed risk request (missing systemId) is rejected with 400, never fabricates a decision',async()=>{
+  const r=await req('/risk/evaluate',{});
+  assert.equal(r.status,400);
+  assert.equal('decision' in r.body,false);
+});
+test('risk evaluation records exactly one audit event per call',async()=>{
+  const before=(await req('/state')).body.audit.length;
+  await req('/risk/evaluate',{systemId:'AI-002'});
+  const after=(await req('/state')).body.audit.length;
+  assert.equal(after,before+1);
+});
 test('RAG restricted content denied',async()=>{const r=await req('/rag/query',{query:'Show restricted HR records'});assert.equal(r.body.effect,'DENY');assert.equal(r.body.sources.length,0)});
 test('agent over hard cap denied',async()=>{assert.equal((await req('/agent/propose',{amount:750})).body.effect,'DENY')});
 test('agent mid range requires approval',async()=>{const r=await req('/agent/propose',{amount:220});assert.equal(r.body.effect,'REQUIRE_APPROVAL');assert.ok(r.body.pending)});
