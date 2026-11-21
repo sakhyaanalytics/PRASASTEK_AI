@@ -83,3 +83,19 @@ test('evaluateSystemRisk does not throw when recordAudit is not provided', () =>
   });
   assert.doesNotThrow(() => service.evaluateSystemRisk('AI-001'));
 });
+
+test('no fabricated risk decision is produced when the audit-recording port throws (error propagates rather than resolving to a swallowed success)', () => {
+  const service = createRiskEvaluationService({
+    getSystemRiskFacts: fakeFacts({
+      'AI-001': {
+        legalApplicability: LEGAL_APPLICABILITY.PERMITTED,
+        controlStatus: CONTROL_STATUS.PASSED,
+        authorizationStatus: AUTHORIZATION_STATUS.AUTHORIZED,
+      },
+    }),
+    recordAudit: () => {
+      throw new Error('simulated audit failure');
+    },
+  });
+  assert.throws(() => service.evaluateSystemRisk('AI-001'), /simulated audit failure/);
+});

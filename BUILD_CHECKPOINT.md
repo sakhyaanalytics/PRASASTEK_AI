@@ -564,3 +564,67 @@ No entries. `MONITOR_ERROR_CATALOG` is intentionally empty — this endpoint has
   - The state/audit atomicity gaps (GAP-007, GAP-008) remain open and unresolved by design (no new transactional semantics introduced).
   - All previously-accepted synthetic-only-demo limitations (no trusted identity, no durable/signed audit ledger, in-memory-only state, no real RAG/agent/monitoring integration) remain unchanged across every slice.
 - Per this task's explicit instruction, **P01-T04-S5 does not claim P01-T04 is fully complete**, and this checkpoint does not automatically proceed to OpenAPI consolidation, P01-T05, or P01-T06.
+
+## P01-T04-S6-B — Canonical API contracts, architecture documentation, controlled implementation (2026-11-21)
+
+Approved baseline for this slice: commit `21e933dba6b3c933c8445d77815e265141d7465f` (P01-T04-S5), branch `master`, clean working tree, 439 passing tests. P01-T04-S6-A (read-only review) was reviewed and accepted but produced no commit.
+
+### Scope
+Documentation-first task: produce canonical API contract documentation, a current-state architecture reference, GAP-register reconciliation, and narrowly justified test additions only where a material, already-existing contract gap was demonstrated. No HTTP behavior, governance decision, or domain algorithm was modified.
+
+### Requirements and RN04 source availability
+The authoritative RN04 reference text was searched for again at this checkpoint (`Phase_01_Foundation_Architecture/`, `Task_Prompts/`, `RN_Reference_Prompts/`, any `RN04*` file, and a full-repo grep for "RN04"/"Ports & Adapters"/"canonical contract"/"hexagonal") and **remains unavailable** — this reconfirms GAP-000, already recorded by the P01-T01 audit. The two documents below are built from the actual `server/` source tree, the existing slice narratives in this file, and the approved `P01_T02_SCOPE_PROPOSAL.md`/`P01_T02_APPROVAL_RECORD.md`, not from canonical RN04 wording. No RN04 text is invented and full RN04 conformance is not claimed.
+
+### Documentation created
+- **[docs/architecture/API_CONTRACTS.md](docs/architecture/API_CONTRACTS.md)** — canonical reference for all nine endpoints (purpose, input/response DTOs, normalization/defaults, success/error statuses and exact error bodies, state transitions, audit side effects, authorization assumptions, synthetic limitations, source/test references), a consolidated four-category error catalog, a request/response DTO-coverage table per endpoint, and an explicit OpenAPI decision (not produced — rationale, and the criteria for when it should be).
+- **[docs/architecture/CURRENT_STATE_ARCHITECTURE.md](docs/architecture/CURRENT_STATE_ARCHITECTURE.md)** — a Mermaid layered diagram (React UI → Node HTTP Adapter → Application Services → Pure Domain Governance Rules, with the six implemented in-memory side adapters in a solid green boundary and the not-implemented future integrations — PostgreSQL/S3/Cognito/Snowflake/Bedrock/real agent execution/real telemetry — in a dashed red boundary), a five-workflow inventory table, an RN04 Ports & Adapters implementation matrix (IMPLEMENTED/PARTIAL/PLANNED per port), and an AI Governance capability-boundary table mapping the five extracted workflows to M01–M08 (CURRENT/SYNTHETIC/FUTURE/GAP per capability), including the carried-forward "evidence not connected to any decision path" capability gap from S6-A.
+
+### Endpoint coverage
+All nine routes documented and cross-verified directly against the current route declarations in `server/index.mjs` and the five contract/domain/application/adapter module sets — none invented, none omitted.
+
+### Error-catalog coverage
+Four categories distinguished: contract-level validation (3 entries), application/domain decision rejections (5 entries), shared HTTP-level parsing/transport errors (5 conditions, including the previously-undocumented "payload >8192 bytes maps to the same generic message as a JSON-parse failure" and the per-route null-body-throws-vs-tolerates distinction), and unexpected application failures (currently unreachable — disclosed, not fixed). No new stable machine-readable error code was introduced; the API still returns only `{error: "<message>"}` strings.
+
+### DTO coverage status
+Every POST endpoint's response DTO is **Complete** (typed `.d.mts` interface + runtime type guard in the matching `src/*Client.mjs`) — consistent across all five slices. No endpoint's request DTO has a compile-time type on the server (`server/` remains plain JS, outside `tsc` coverage); request validation is real and enforced but **Runtime-validated only**. `GET /api/health` and `GET /api/audit/export` are **Missing** entirely (no client module, no typed response) because no UI screen calls them through a dedicated client wrapper.
+
+### OpenAPI decision
+**Not produced.** The existing `.mjs` validator + JSDoc pattern is already the authoritative, enforced contract; no authoritative requirement confirming an OpenAPI need could be verified (RN04 text unavailable); and generating one speculatively was explicitly disallowed by this task's own instructions. Criteria for introducing OpenAPI later are documented in `API_CONTRACTS.md`.
+
+### Ports & Adapters assessment
+Nine ports classified: audit recording, approval-state persistence, and monitoring-state persistence are **IMPLEMENTED** (real injected ports with working, non-durable in-memory adapters). Repository/data lookup, evidence access, policy evaluation, and RAG retrieval are **PARTIAL** (a real injected seam exists for some but not all data, or the "adapter" is a hardcoded local fixture rather than a swappable real integration). LLM integration and external tool/action integration are **PLANNED** (no port or call exists at all). No generic port was invented solely for architectural appearance.
+
+### RN04 traceability status
+Cannot be verified against canonical RN04 text (unavailable). What is verified is the actual structural separation achieved across P01-T04-S1–S5: five pure domain modules, five application services, five contract modules, five local/in-memory adapters, each with a golden architecture test proving no HTTP/DB/network/filesystem/cloud-SDK dependency in the domain layer.
+
+### Evidence from quality gates (re-run after all P01-T04-S6-B changes)
+- `npm run lint`: 0 errors, 0 warnings (exit 0)
+- `npm run scan:secrets`: 0 findings (exit 0)
+- `npm run typecheck:test`: passed, no errors (exit 0)
+- `npm run test:api`: **260 passing / 260** (exit 0) — the 257 from P01-T04-S5 (unchanged) + 3 new unit tests (see below)
+- `npm run test:web`: **102 passing / 102** (unchanged, exit 0)
+- `npm run test:ui`: **80 passing / 80** (unchanged, exit 0)
+- `npm test` (aggregate): **442 passing / 442**, 0 failing, 0 skipped (exit 0) — baseline 439 + 3 new
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded (exit 0)
+- `git diff --check`: passed, no whitespace/conflict-marker errors (only benign LF→CRLF Windows notices)
+- `git status --short` (pre-commit): `GAP_REGISTER.md` and two test files modified, `docs/` untracked — no unexpected file changed.
+
+### New tests (narrowly justified, Phase H)
+Phase H reviewed the existing 439 tests against the task's explicit checklist. Most items (shared HTTP malformed-body handling, approval/mock-agent null-body behavior at the contract-unit level, existing response contracts, domain purity, dependency isolation, governance decision invariants, RAG denied-citation isolation, monitoring repeat-trigger behavior) were already covered and were **not** duplicated. One real, demonstrated gap was found: three of the five application services (`approvalGovernanceService`, `monitoringGovernanceService`, `ragQueryService`) already had a unit test proving no fabricated success is produced when the `recordAudit` port throws, but the other two (`riskEvaluationService`, `agentGovernanceService`) did not. Three tests were added to close exactly that gap, with no production code change:
+- `tests/riskEvaluationService.test.mjs` — one new test: a thrown `recordAudit` propagates rather than resolving to a fabricated risk decision.
+- `tests/agentGovernanceService.test.mjs` — two new tests: (1) `proposeMockAction` writes pending state *before* calling `recordAudit`, so a thrown audit port leaves a pending action already recorded with no matching audit event — the same partial-state class already tracked as GAP-007/GAP-008; (2) `resolvePendingAction` calls `recordAudit` *before* clearing pending, so a thrown audit port leaves pending **not** cleared — the inverse ordering, a different partial-state risk. Both are now recorded in `GAP_REGISTER.md` Section M as an extension of GAP-007/GAP-008's existing root cause, not a new GAP ID (checked for duplication first, per Phase G).
+
+### Outstanding architecture questions
+- Whether a future consolidation task should move `server/` into TypeScript (or `allowJs`/`checkJs`) so request DTOs can be compile-time typed, not just runtime-validated — raised but not decided here.
+- Whether the state/audit-atomicity pattern (GAP-007/GAP-008, now also confirmed in the agent-propose/resolve path) should be resolved by reordering, a compensating action, or a real transactional boundary, and whether to address all three call sites together — raised but not decided or implemented here.
+
+### Known synthetic limitations
+Unchanged from every prior P01-T04 slice: synthetic-only demo fixtures throughout; no real identity/IAM; in-memory, non-durable state everywhere; no real RAG/agent/monitoring integration; evidence records not connected to any governance decision path (newly named explicitly as a capability gap in `CURRENT_STATE_ARCHITECTURE.md`, not newly discovered — first identified in S6-A). No risk, approval, or any other governance decision behavior was changed by this task.
+
+### S6-C acceptance prerequisites
+- Independent review of `API_CONTRACTS.md` and `CURRENT_STATE_ARCHITECTURE.md` against the actual route/module code (this task asserts they are accurate as of this commit; S6-C should re-verify, not merely accept).
+- A decision on whether GAP-000 (RN04 text unavailability) blocks any further RN04-labeled work, or whether repository-evidence-based documentation (as produced here) is accepted as sufficient going forward.
+- No further action should proceed automatically to OpenAPI consolidation, P01-T05, or P01-T06 — S6-C is responsible for the final independent acceptance assessment, per this task's explicit stop condition.
+
+### P01-T04 overall status after S6-B
+P01-T04-S1 through S5 completed the extraction of all five originally-inline routes into domain/application/adapter/contract boundaries; P01-T04-S6-B adds canonical documentation and narrowly-scoped regression tests on top of that extraction. **P01-T04 (RN04 — canonical API and Ports & Adapters) is still not "fully complete" in the broader enterprise-readiness sense** — see "Remaining P01-T04 requirements" in the P01-T04-S5 section above, which is unchanged by this task except that the OpenAPI-document gap it names is now accompanied by an explicit, documented decision (see "OpenAPI decision" above) rather than being merely deferred silently. This checkpoint does not automatically proceed to OpenAPI consolidation, P01-T05, or P01-T06.

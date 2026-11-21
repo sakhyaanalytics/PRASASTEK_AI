@@ -110,6 +110,35 @@ test('does not throw when recordAudit is not provided', () => {
   assert.doesNotThrow(() => service.resolvePendingAction({ decisionId: 'DEC-X', role: 'approver', allow: true }));
 });
 
+test('proposeMockAction: a thrown audit-recording port leaves the pending state already written (same partial-state class as GAP-007/GAP-008)', () => {
+  const store = createInMemoryAgentPendingStore();
+  const service = createAgentGovernanceService({
+    getPending: store.getPending,
+    setPending: store.setPending,
+    generateDecisionId: () => 'DEC-1',
+    recordAudit: () => {
+      throw new Error('simulated audit failure');
+    },
+  });
+  assert.throws(() => service.proposeMockAction(220), /simulated audit failure/);
+  assert.deepEqual(store.getPending(), { decisionId: 'DEC-1', amount: 220, tool: 'mock_refund', status: 'PENDING' }, 'pending was already written before the audit port threw');
+});
+
+test('resolvePendingAction: a thrown audit-recording port propagates before clearing pending (inverse ordering from propose — pending is NOT cleared on this failure)', () => {
+  const { service, store } = makeService({ decisionIds: ['DEC-1'] });
+  service.proposeMockAction(220);
+  const serviceWithFailingAudit = createAgentGovernanceService({
+    getPending: store.getPending,
+    setPending: store.setPending,
+    generateDecisionId: () => 'DEC-UNUSED',
+    recordAudit: () => {
+      throw new Error('simulated audit failure');
+    },
+  });
+  assert.throws(() => serviceWithFailingAudit.resolvePendingAction({ decisionId: 'DEC-1', role: 'approver', allow: true }), /simulated audit failure/);
+  assert.notEqual(store.getPending(), null, 'pending must remain set when the audit port threw before setPending(null) ran');
+});
+
 test('proposeMockAction and resolvePendingAction never attempt a network call (no real tool execution)', () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = () => { throw new Error('must never be called'); };
