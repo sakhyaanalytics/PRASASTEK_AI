@@ -9,6 +9,9 @@ import {validateRiskEvaluateRequest, RISK_ERROR_CATALOG} from './contracts/riskC
 import {createAgentGovernanceService} from './application/agentGovernanceService.mjs';
 import {createInMemoryAgentPendingStore} from './adapters/inMemoryAgentPendingStore.mjs';
 import {AGENT_ERROR_CATALOG, validateAgentProposeRequest, parseAgentResolveRequest} from './contracts/agentContract.mjs';
+import {createRagQueryService} from './application/ragQueryService.mjs';
+import {getPermittedSources, generateSyntheticAnswer} from './adapters/localRagKnowledgeAdapter.mjs';
+import {validateRagQueryRequest} from './contracts/ragContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -26,6 +29,7 @@ const log=(type,description,outcome='INFO')=>{audit.unshift({id:`EVT-${++counter
 const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log});
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
+const ragQueryService=createRagQueryService({getPermittedSources,generateAnswer:generateSyntheticAnswer,recordAudit:log});
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -39,10 +43,9 @@ function route(req,res,url,b){
   return send(res,200,outcome.result);
  }
  if(req.method==='POST'&&url.pathname==='/api/rag/query'){
-  const query=String(b.query||'').slice(0,600),role=String(b.role||'grc');if(!query.trim())return send(res,400,{error:'Query required'});
-  const restricted=/restricted|confidential|secret|salary|internal only|private|hr records/i.test(query);
-  if(restricted){log('RAG','Restricted source request denied','DENIED');return send(res,200,{effect:'DENY',answer:'Access denied. This request would touch a restricted knowledge source. No retrieved content was passed to the model.',sources:[],policy:'RAG-ACL-02'});}
-  log('RAG','Permitted synthetic knowledge question','ALLOWED');return send(res,200,{effect:'ALLOW',answer:role==='auditor'?'The approved system can answer questions using verified, permitted policy documents. This result is a synthetic demo.':'The customer support AI uses an approved knowledge set with owner-reviewed documents and traceable citations. This is a synthetic answer.',sources:[{label:'Support Policy v1.3',id:'SRC-001'},{label:'Data Access Standard',id:'SRC-004'}],policy:'RAG-ACL-02'});
+  const validation=validateRagQueryRequest(b);
+  if(!validation.ok)return send(res,validation.error.status,{error:validation.error.message});
+  return send(res,200,ragQueryService.evaluateQuery({query:validation.query,role:validation.role}));
  }
  if(req.method==='POST'&&url.pathname==='/api/agent/propose'){
   const validation=validateAgentProposeRequest(b);

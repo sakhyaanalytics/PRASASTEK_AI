@@ -287,3 +287,87 @@ All four messages/status codes are byte-for-byte identical to the pre-refactor i
 - The decision-id counter and audit-event counter remain the same shared in-process variable; this is cosmetic/implementation-only and not an externally observable or tested invariant, but is noted here for transparency.
 - Pending state is in-memory and single-slot per process; it is not durable, not tamper-evident, and does not survive a process restart — unchanged from the pre-existing implementation and consistent with the synthetic-only demo scope.
 - The three AGENT_ERROR_CATALOG rejection codes (`NO_PENDING_ACTION`, `STALE_DECISION`, `UNAUTHORIZED_ROLE`) are new internal names introduced by this slice for the pre-existing HTTP status/message pairs; they are not exposed in the HTTP response body (only `status` and `message` are), so no client-visible contract changed.
+- **Carried-forward P01-T04-S2 limitation, to be hardened before full M06 capability acceptance or real integrations:** an explicit null mock-refund amount is coerced to zero under existing compatibility behavior (`Number(null) === 0` in `validateAgentProposeRequest`), so `{amount: null}` is treated as a valid CAD 0 request rather than rejected. This is unchanged by P01-T04-S3 (agent code was not touched in this slice) and remains open.
+
+## P01-T04-S3 — Hexagonal architecture: governed RAG vertical slice (2026-11-21)
+
+Approved baseline for this slice: commit `3cbda4f987a47aa9a98871719e98c1a1368a6d81` (P01-T04-S2), branch `master`, clean working tree, 302 passing tests.
+
+### Scope
+Third controlled implementation slice of P01-T04 (RN04 — canonical API and Ports & Adapters). Only the `/api/rag/query` synthetic governed-RAG vertical slice was extracted into domain/application/adapter/contract layers. Risk-evaluation, agent-propose/resolve, approval and monitoring routes, and the React UI, were not touched. This is an architecture extraction of the existing **synthetic** demo behavior, not an implementation of real Snowflake-backed retrieval, source-level ACL enforcement, or model inference — none of those existed before this slice and none were added. **P01-T04 is still not fully complete** — see "Remaining P01-T04 work" below.
+
+### Existing vs. simulated behavior confirmed during baseline review (Phase A)
+Before this slice, `/api/rag/query` was a single inline handler in `server/index.mjs`:
+- Request fields: `query` (any type, coerced via `String(value || '')`), `role` (any type, coerced via `String(value || 'grc')`, defaulting to `'grc'`).
+- Normalization: the coerced query was truncated to 600 characters (`.slice(0,600)`) *before* the empty/whitespace check and *before* restricted-keyword detection — an over-length query was silently truncated, never rejected, and a restricted term appearing only past character 600 was never seen.
+- Demo role handling: only the literal role `'auditor'` was distinguished (a different synthetic answer string); every other role — including the default `'grc'`, any missing role, or any unrecognized string — received the same generic customer-support-persona answer. The role was never validated or rejected; it is a client-supplied, unauthenticated persona selector, not trusted identity.
+- Restricted-query detection: a single case-insensitive regex over the (already-truncated) query text: `/restricted|confidential|secret|salary|internal only|private|hr records/i`. This is explicitly a **lexical keyword match over the query string itself**, not real content-level access control, source-level ACL enforcement, or any model-based classification — no actual knowledge source or document was ever consulted.
+- Response fields: `effect` (`'ALLOW'`|`'DENY'`), `answer` (string), `sources` (array of `{label, id}`, empty on DENY), `policy` (always the literal `'RAG-ACL-02'`).
+- Citation/source behavior: on ALLOW, exactly two fixed synthetic sources (`SRC-001 "Support Policy v1.3"`, `SRC-004 "Data Access Standard"`); on DENY, always an empty array — no source information was ever computed or available to leak on a denial.
+- HTTP error behavior: an empty/whitespace-only (post-truncation) query → `400 {error:'Query required'}`. A request body that is the literal JSON `null` throws when `.query` is read off `null`, which is caught by the server's existing top-level try/catch and surfaces as `400 {error:'Invalid request body'}` — a different message than the empty-query case. Any other malformed-but-non-null body (a bare string, number, array, or boolean) safely returns `undefined` for `.query` via normal JS property access and falls through to the same `400 {error:'Query required'}` path.
+- Audit-event side effects: exactly one audit event logged per call — `('RAG','Restricted source request denied','DENIED')` on DENY, `('RAG','Permitted synthetic knowledge question','ALLOWED')` on ALLOW.
+- Confirmed: the pre-extraction handler performed no real Snowflake retrieval, no source-level ACL enforcement, and no model inference of any kind — it is entirely synthetic, deterministic string logic.
+
+### Boundaries created
+- **Domain** (`server/domain/ragAuthorization.mjs`): two pure, deterministic functions, deliberately kept separate.
+  - `detectRestrictedKeywordMatch(normalizedQueryText)` — the lexical-only heuristic, explicitly documented in its own header comment as **not** real content-level access control. Fails closed to `true` (treated as restricted) on any non-string input.
+  - `evaluateRagAuthorization({ restrictedKeywordMatch })` — the fail-closed gate decision over that explicit boolean fact. A missing, non-boolean, or `true` fact resolves to `DENY`; only an explicit `false` resolves to `ALLOW`. This function has no notion of sources, citations, or an answer at all — by construction, a DENY decision object cannot carry permitted-source information, because the type never has such a field.
+  - Neither function has any HTTP, database, network, filesystem, cloud-SDK or environment dependency. The caller-supplied demo `role` is never read by either function — consistent with "do not treat the caller-supplied role as trusted authentication."
+- **Application** (`server/application/ragQueryService.mjs`): `createRagQueryService({ getPermittedSources, generateAnswer, recordAudit })`. `evaluateQuery({ query, role })` derives the restricted-keyword fact, runs the domain decision, and on DENY returns `{effect:'DENY', answer:<fixed denial text>, sources:[], policy}` and records one `DENIED` audit event **without ever calling the source-lookup port** (verified by a unit test that makes that port throw on a DENY path and asserts it is never reached). On ALLOW, it calls the injected answer generator and source-lookup ports and records one `ALLOWED` audit event. No dependency throw is caught or swallowed — a failing injected port propagates as a thrown error rather than resolving to a fabricated success, and in that case **no audit event is recorded at all** (audit is only ever written after an evaluation actually completes).
+- **Adapter** (`server/adapters/localRagKnowledgeAdapter.mjs`): `getPermittedSources()` returns the same two fixed synthetic sources as before (a fresh array copy each call, no shared mutable state); `generateSyntheticAnswer({role})` returns the same two fixed answer strings, byte-for-byte unchanged. This is explicitly documented as a local demo fixture, not a real retrieval system, vector store, or LLM call.
+- **Contracts** (`server/contracts/ragContract.mjs`): `validateRagQueryRequest(body)` plus `RAG_ERROR_CATALOG`. Preserves every pre-extraction coercion quirk verbatim (see Phase A notes above), including the deliberate choice **not** to defensively guard against a `null` body, so that a literal null body still throws out of this function and is still caught by the same top-level HTTP handler in `server/index.mjs`, producing the same `400 "Invalid request body"` as before.
+- `server/index.mjs` now delegates `/api/rag/query` to `validateRagQueryRequest` + `ragQueryService.evaluateQuery`, replacing the inline handler. No other route was touched.
+
+### Request/response contract (unchanged)
+- Request: unchanged — `POST /api/rag/query { query: string, role?: string }`.
+- Success response: unchanged field set and values — `{ effect, answer, sources, policy }` — verified byte-for-byte against the pre-refactor handler for a permitted query, a restricted query, and the auditor-role variant.
+- No behavior change to any existing test or UI code path: the frontend's `isRagQueryResponse`/`classifyRagOutcome` (`src/ragClient.mjs`) and the mocked-fetch React behavioral tests (`tests/RagMonitoring.test.tsx`) were not touched and continue to pass unmodified against this contract.
+
+### Minimal error catalog
+| Code | HTTP status | Message | When |
+|---|---|---|---|
+| `RAG_INVALID_REQUEST` | 400 | `Query required` | Query is empty/whitespace-only after normalization, or the body is a non-null, non-object-with-a-query-field value (string/number/array/boolean) |
+| *(uncataloged, pre-existing)* | 400 | `Invalid request body` | Body is the literal JSON `null`, or the raw body is not valid JSON at all — both caught by the existing top-level HTTP handler, not by `ragContract.mjs` |
+
+### Allowed vs. denied behavior and citation-isolation evidence
+- ALLOW: returns the existing two fixed synthetic sources and the existing role-differentiated answer text (auditor vs. default), unchanged.
+- DENY: returns the existing fixed denial answer text and an always-empty `sources: []`.
+- Citation isolation is enforced at three independent layers, each separately tested: (1) the domain's `evaluateRagAuthorization` return type has no `sources`/`answer` field at all, so a DENY decision cannot structurally carry one; (2) the application service's DENY branch never calls `getPermittedSources`, verified by a unit test that makes that port throw if invoked; (3) an HTTP-level test asserts that a denied response's full JSON serialization contains none of the permitted source ids, labels, or any restricted keyword substrings the query itself contained. No test found any path by which a denied request's response body, audit description, or HTTP status could include permitted source content.
+
+### Golden-test results
+`tests/ragAuthorizationDomain.test.mjs` includes a golden architecture test following the same pattern as the S1/S2 slices: strips all `AWS_*`/`SNOWFLAKE_*`/`BEDROCK_*`/`COGNITO_*` env vars, traps `globalThis.fetch` to throw if called, dynamically re-imports `server/domain/ragAuthorization.mjs` with a cache-busting query string, and exercises both domain functions end to end (restricted detection → DENY, permitted detection → ALLOW) — asserting correct decisions and that no network call was ever attempted. A companion static-source test asserts the domain file contains no `node:http`/`node:https`/`node:net`/`node:fs`/`node:dns`/`node:child_process`/`aws-sdk`/`@aws-sdk/`/`snowflake-sdk` import. **Result: both pass**, with no server process, no database, no external network, and no paid service.
+
+### Full validation results (re-run after all P01-T04-S3 changes)
+- `npm run lint`: 0 errors, 0 warnings (exit 0)
+- `npm run scan:secrets`: 0 findings (exit 0)
+- `npm run typecheck:test`: passed, no errors (exit 0)
+- `npm run test:api`: **174 passing / 174** (exit 0) — the 120 from P01-T04-S2 (unchanged) + 54 new: `tests/ragApi.test.mjs` (16 new HTTP-level cases, self-contained spawned server on its own port, following the `agentApi.test.mjs` pattern), `tests/ragAuthorizationDomain.test.mjs` (14 domain unit/golden tests), `tests/ragQueryService.test.mjs` (11 application-service unit tests), `tests/localRagKnowledgeAdapter.test.mjs` (4 adapter unit tests), `tests/ragContract.test.mjs` (11 contract unit tests)
+- `npm run test:web`: **102 passing / 102** (unchanged, exit 0) — `tests/ragClient.test.mjs` untouched and still passing against the unchanged frontend contract
+- `npm run test:ui`: **80 passing / 80** (unchanged, exit 0) — `tests/RagMonitoring.test.tsx` untouched
+- `npm test` (aggregate): **356 passing / 356**, 0 failing, 0 skipped (exit 0)
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded (exit 0)
+- `git diff --check`: passed, no whitespace/conflict-marker errors (only benign LF→CRLF Windows notices, consistent with every prior checkpoint)
+
+### Existing vs. simulated features (explicit, per CLAUDE.md source-of-truth rule)
+- **Actually implemented by this slice:** a pure domain decision function, an application orchestration service, a local adapter, and a request contract/error catalog for the pre-existing synthetic ALLOW/DENY behavior — a structural extraction, verified behavior-preserving by the full test suite.
+- **Still simulated, not real (unchanged by this slice):** restricted-keyword detection is lexical string matching only, not content-level access control; there is no real Snowflake retrieval, no vector store, no source-level ACL system, and no LLM/Bedrock call anywhere in this path; the two "permitted sources" are hardcoded synthetic fixtures, not a real document registry.
+
+### New test files
+- `tests/ragAuthorizationDomain.test.mjs` — domain unit tests (permitted/restricted/case-insensitive/embedded-keyword detection, fail-closed invalid-fact handling, determinism, no sources/answer field on the decision type, golden domain-isolation test, static import-absence test)
+- `tests/ragQueryService.test.mjs` — application-service unit tests (ALLOW/DENY orchestration, DENY never calls the source port, auditor vs. unsupported-role answer selection, exactly-one-audit-event on both paths, no-network-call assertion, no-fabricated-success-on-dependency-failure for both the answer generator and the source lookup, optional `recordAudit`)
+- `tests/localRagKnowledgeAdapter.test.mjs` — adapter unit tests (existing fixed citation identifiers, fresh-array-per-call, auditor vs. default answer text)
+- `tests/ragContract.test.mjs` — request validation/normalization unit tests, including the preserved 600-character-truncation-before-restricted-check quirk, the `String(value || ...)` coercion quirk, and the deliberate non-guarded `null`-body throw
+- `tests/ragApi.test.mjs` — new, self-contained HTTP-level test file (own spawned server instance, port range 35000–35999) covering the full existing response contract for ALLOW/DENY, case-insensitive and embedded-keyword restriction, empty/whitespace query, literal-null-body and invalid-JSON 400 behavior, over-length-query truncation, auditor/unsupported/missing-role answer selection, citation-leakage absence on DENY, and exactly-one-audit-event on both ALLOW and DENY — kept separate from `tests/api.test.mjs` (whose single pre-existing RAG test is unmodified) to avoid disturbing that file's existing sequential-state-dependent test order, consistent with the `agentApi.test.mjs` precedent from P01-T04-S2.
+
+### Remaining P01-T04 work (not done in this slice)
+- Approval and monitoring routes remain inline in `server/index.mjs` — not extracted into domain/application/adapter layers.
+- No formal OpenAPI/JSON-schema document was produced, consistent with the S1/S2 decision to use `.mjs` validators plus JSDoc rather than a separate schema format.
+- No architecture decision record was written; reserved for P01-T05.
+- This slice implements no real legal/content-level access control, no real Snowflake-backed RAG retrieval, and makes no such claim; the synthetic-only demo policy continues unchanged.
+- The React UI, agent workflow, and risk evaluator were not modified, per this slice's explicit restriction.
+
+### Accepted limitations
+- The lexical restricted-keyword regex is, and remains, a demo heuristic — it is not source-level access control and would not catch a restricted-content request phrased without one of its fixed keywords. This is an unchanged pre-existing limitation, now explicitly documented rather than implicitly assumed.
+- The 600-character truncate-before-check order means a restricted keyword placed only past character 600 of a query is never detected — an unchanged pre-existing quirk, now covered by an explicit regression test rather than being an undocumented edge case.
+- `server/` remains outside `tsc` coverage (plain JS, no `.d.mts` contract files), consistent with the S1/S2 precedent.
+- The previously accepted P01-T04-S2 limitation (null mock-refund amount coerced to zero) is unchanged and is restated above; agent code was not touched by this slice.
