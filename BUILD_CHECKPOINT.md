@@ -53,3 +53,28 @@
 - Branch: `master`
 - Intended commit scope: `package.json`, `package-lock.json`, `vite.config.ts`, `src/App.tsx`, the seven approved client `.mjs` modules and their `.d.mts` declarations, the approved test files and test setup, `tsconfig.test.json`, `BUILD_CHECKPOINT.md`
 - Checkpoint status: **local engineering checkpoint only** — not production acceptance, not regulatory certification, no deployment authorized, no push performed
+
+## P01-T01 canonical baseline audit (2026-11-21)
+
+A read-only P01-T01 audit was performed against this checkpoint's commit (`072b1a650a10db728368ff28fbd16250c5e7413f`). Full findings, the nine-screen inventory, and the gap list are recorded in [GAP_REGISTER.md](GAP_REGISTER.md). Key outcomes:
+- The 194/194 test count and clean production build above were independently re-executed during the audit and confirmed still current at this commit.
+- The canonical P01-T01/RN01 reference documents (`Phase_01_Foundation_Architecture/`, `Task_Prompts/`, `RN_Reference_Prompts/`) were not found in this repository, so conformance to that canonical text could not be verified — see GAP-000 in the gap register.
+- The canonical P01-T02 (MVP scope freeze: signed scope, non-goals, fixture inventory) is **not** satisfied by the "P01-T02 frontend API reliability and behavioral testing" milestone recorded above — no scope-freeze artifact exists in this repository. See GAP-001 and Section F of the gap register. Canonical P01-T02 remains open.
+
+## P01-T01-R1 — canonical audit reconciliation and final acceptance (2026-11-21)
+
+A reconciliation pass (task P01-T01-R1) finalized the above audit for acceptance. Repository state was confirmed unchanged (`HEAD` still `072b1a6`; no source, test, or dependency file modified). Full reconciliation detail is in [GAP_REGISTER.md Section I](GAP_REGISTER.md). Outcome:
+- GAP-000 (canonical reference accessibility) was re-checked against the explicit path cited by this task; the `Canonical_References` directory still does not exist on the filesystem. Disposition unchanged: documentation-access limitation only, not an application defect, and does not block P01-T01 closure on repository evidence.
+- GAP-001 (P01-T02 scope identity) reviewed: the historical `072b1a6` commit is preserved as valid API-reliability work; no scope-freeze artifact or approval exists or is claimed; canonical P01-T02 remains pending.
+- GAP-002 through GAP-006 reviewed against current source; no change to any finding.
+- **P01-T01 is ready to close on repository evidence.** Documentation-only change; no application code, tests, or dependencies were modified; nothing was staged, committed, or pushed.
+- Recommended next task: canonical P01-T02 — MVP scope freeze (signed scope, non-goals, fixture inventory).
+
+## Standing architecture decision and execution policy applied (2026-11-21)
+
+Under the delegated Senior Solution Architect decision authority, the following is now formal status:
+
+- **P01-T01: Accepted / closed on repository evidence.** GAP-000 closed administratively (documentation/reference-access process gap only; see GAP_REGISTER.md Sections I–J). GAP-001 through GAP-006 remain open/tracked as previously classified — no finding was closed by implementing new code, consistent with policy item 5 (accept synthetic-MVP limitations; do not build ahead of approved scope).
+- **P01-T02 (canonical MVP scope freeze): drafted, not approved.** `P01-T02_SCOPE_PROPOSAL.md` proposes the MVP scope, exclusions, synthetic fixture inventory, and eight-minute demo journey, built from repository-observable evidence because the canonical authoritative product documents remain inaccessible (GAP-000). This is escalated to the product owner — see GAP_REGISTER.md Section K. No signature or approval has been fabricated.
+- **P01-T03 (developer tooling): not started**, per policy item 9, pending P01-T02 scope approval.
+- Baseline commit `072b1a650a10db728368ff28fbd16250c5e7413f` preserved unchanged throughout; no git push, commit, staging, or cloud/deployment action was taken.

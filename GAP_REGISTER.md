@@ -1,0 +1,222 @@
+# PRASASTEK AI — Gap Register
+## Phase 01 Roadmap Alignment — P01-T01 Canonical Baseline Audit
+
+**Audit date:** 2026-11-21
+**Branch:** `master`
+**Baseline commit audited:** `072b1a650a10db728368ff28fbd16250c5e7413f` (HEAD at audit start, confirmed via `git rev-parse HEAD`)
+**Auditor:** Claude Code, read-only repository inspection + targeted test/build execution
+**Scope:** Evidence-based audit of the committed application only. No source, test, or dependency changes were made.
+
+---
+
+## 0. Canonical reference availability (process finding)
+
+The task instructed this audit to read:
+- `Phase_01_Foundation_Architecture/TASKS.csv`
+- `Phase_01_Foundation_Architecture/PHASE_README.md`
+- `Task_Prompts/P01-T01_Audit_existing_prototype.md`
+- `RN_Reference_Prompts/RN01_Audit_baseline_and_freeze_MVP_scope.md`
+
+**None of these files exist in this repository or anywhere else on the accessible filesystem.** A recursive search of the working tree and its parent directory found only `STEP_1_README.md`, `BUILD_CHECKPOINT.md`, and `CLAUDE.md` at the project root — no `Phase_01_Foundation_Architecture/`, `Task_Prompts/`, or `RN_Reference_Prompts/` directories are present.
+
+Consequently, this register **cannot verify repository evidence against the canonical P01-T01/RN01 text**, because that text was not retrievable. Everything below is built from (a) the repository's own code, tests, and build output, and (b) `CLAUDE.md` / `BUILD_CHECKPOINT.md` / `STEP_1_README.md`, which *are* present. Where the task asks for a canonical "definition of done," this register states what the repository evidence shows and flags the comparison as unverifiable rather than inventing canonical text. See Finding **GAP-000**.
+
+---
+
+## A. Canonical P01-T01 definition of done
+
+**Not available for verification** — see Section 0. No canonical P01-T01 task prompt or RN01 prompt text was found in the repository to compare against. This audit instead reconstructs what is *observable*: a repository containing a nine-screen React/TS + Node.js synthetic governance demo, with a committed test suite and build, and an existing `BUILD_CHECKPOINT.md` recording a prior engineering checkpoint. If a specific canonical P01-T01 acceptance checklist exists outside this repository, it should be added to the repo (e.g., under a `Phase_01_Foundation_Architecture/` directory) so future audits can verify against it directly rather than relying on restated instructions.
+
+---
+
+## B. Repository and runtime facts (verified)
+
+### Versions
+| Item | Value | Source |
+|---|---|---|
+| Frontend | React `^19.3.1`, React DOM `^19.3.1`, TypeScript `^5.8.3`, Vite `^8.3.8`, `@vitejs/plugin-react` `^6.3.0` | [package.json](package.json) |
+| Backend | Node.js `http` built-in server, no framework; `engines.node >=22.12.0` | [package.json](package.json), [server/index.mjs](server/index.mjs) |
+| Installed Node (this audit) | `v24.16.0` (satisfies `>=22.12.0`) | `node --version` |
+| npm (this audit) | `11.13.0` | `npm --version` |
+| App version string | `0.3.0` (package.json) / UI displays "v0.3" | [package.json](package.json), [src/App.tsx:111](src/App.tsx#L111) |
+| Test infra | Node built-in `node --test` (API + client-logic tests), Vitest `^5.1.1` + jsdom `^31.0.1` + Testing Library (`@testing-library/react@16.3.3`, `/dom@10.4.2`, `/jest-dom@8.0.0`, `/user-event@14.6.13`) for React behavioral tests | [package.json](package.json), [vite.config.ts](vite.config.ts) |
+
+### Automated test counts (re-executed during this audit, not merely read from the checkpoint)
+| Suite | Command | Result |
+|---|---|---|
+| Backend API | `npm run test:api` | **12 / 12 passing** |
+| Client logic | `npm run test:web` | **102 / 102 passing** |
+| React behavioral (Vitest) | `npm run test:ui` | **80 / 80 passing** (3 test files) |
+| **Aggregate** | `npm test` | **194 / 194 passing, 0 failing, 0 skipped** |
+
+This matches the count previously recorded in `BUILD_CHECKPOINT.md` (194 passing) — re-execution confirms it is still current at this commit, not merely carried forward.
+
+### Build verification (re-executed)
+- `npm run build` (`tsc --noEmit && vite build`): **passed**. TypeScript check clean; Vite emitted `dist/index.html`, `dist/assets/index-*.css` (18.34 kB), `dist/assets/index-*.js` (260.95 kB), 23 modules transformed, built in 143ms.
+- No `npm install` or dependency changes were performed; `node_modules` already present from prior setup.
+
+### Runtime dependencies
+Production: `react`, `react-dom`, `typescript`, `vite`, `@vitejs/plugin-react` (5 packages, all in `dependencies`). Dev-only: Vitest/jsdom/Testing Library stack + `@types/*` (9 packages). No backend framework dependency — `server/index.mjs` uses only Node's built-in `http`, `fs`, `path`, `url` modules. No AWS SDK or Snowflake SDK import anywhere in `src/` or `server/` (verified by inspection of all files under both directories) — consistent with the CLAUDE.md invariant that the domain core must not import AWS or Snowflake SDKs.
+
+### API endpoints (server/index.mjs, all under `/api`)
+| Method | Path | Behavior |
+|---|---|---|
+| GET | `/api/health` | Returns `{status:'ok', mode:'synthetic-demo', version, realAuthorization:false}` |
+| GET | `/api/state` | Returns in-memory `{systems, evidence, audit, approvalStatus, alertRaised, pending}` |
+| GET | `/api/audit/export` | Returns synthetic audit export with explicit non-compliance warning text |
+| POST | `/api/risk/evaluate` | Deterministic/hardcoded decision by system ID (`AI-003`→`BLOCKED`, `AI-002`→`REVIEW_REQUIRED`, `AI-001`→`ELIGIBLE_FOR_APPROVAL`) |
+| POST | `/api/rag/query` | Regex-based restricted-term detection (`restricted|confidential|secret|salary|internal only|private|hr records`) → `DENY`; otherwise canned `ALLOW` answer with 2 fixed citations |
+| POST | `/api/agent/propose` | Threshold-based mock refund decision: `>500`→DENY, `101–500`→REQUIRE_APPROVAL (sets `pending`), `≤100`→ALLOW |
+| POST | `/api/agent/resolve` | Resolves `pending` by exact `decisionId` match; rejects stale/mismatched IDs (409); requires `role==='approver'` (403 otherwise); never executes a real tool |
+| POST | `/api/approval` | Sets `approvalStatus` to `APPROVED_DEMO`/`REJECTED`; requires `role==='approver'` |
+| POST | `/api/monitor/trigger` | Sets `alertRaised=true`, logs a `MONITOR`/`REVIEW` audit event |
+
+All server state (`audit`, `approvalStatus`, `alertRaised`, `pending`, `counter`) is **process-memory only** — confirmed by inspection; no database, file, or persistence layer exists in `server/index.mjs` or `server/data.mjs`.
+
+CORS: explicit allow-list (`localhost:5173`/`127.0.0.1:5173` + `CORS_ORIGIN` env var), no wildcard — confirmed in [server/index.mjs:11-12](server/index.mjs#L11-L12) and [server/index.mjs:56-59](server/index.mjs#L56-L59). Production start is refused unless `DEMO_ONLY=true` ([server/index.mjs:8-10](server/index.mjs#L8-L10)).
+
+---
+
+## C. Nine-screen inventory (verified against `src/App.tsx:52` `NAV` array)
+
+| # | Screen ID | Label | Status | Evidence |
+|---|---|---|---|---|
+| 1 | `overview` | Overview | **Implemented (synthetic)** — KPI tiles, portfolio donut (hardcoded legend counts, not computed), activity feed, system table, guided-demo entry point | [src/App.tsx:114](src/App.tsx#L114) |
+| 2 | `systems` | AI Registry | **Implemented (synthetic), partially stubbed** — search/filter over 3 hardcoded systems works; "Register AI system" button is a stub (`inform('Registration form is planned...')`) | [src/App.tsx:115](src/App.tsx#L115) |
+| 3 | `risk` | Risk & Controls | **Implemented (synthetic)** — calls `/api/risk/evaluate`; three-gate UI driven by deterministic per-ID backend logic, not a real policy engine | [src/App.tsx:116](src/App.tsx#L116), [server/index.mjs:26-31](server/index.mjs#L26-L31) |
+| 4 | `evidence` | Evidence Vault | **Implemented (static display), stubbed actions** — 4 hardcoded evidence rows; "Inspect" and "Add evidence" are both stubs (`inform(...)`), no file scan, hashing, or upload exists | [src/App.tsx:117](src/App.tsx#L117) |
+| 5 | `approvals` | Approval Inbox | **Implemented (synthetic)** — calls `/api/approval`; enforces `approver` persona client- and server-side; single hardcoded pending item (AI-002) | [src/App.tsx:118](src/App.tsx#L118), [server/index.mjs:48-50](server/index.mjs#L48-L50) |
+| 6 | `rag` | Governed RAG | **Implemented (synthetic)** — calls `/api/rag/query`; regex keyword-based denial, no real retrieval, no Snowflake/Cortex/Bedrock connection (explicitly labeled in UI) | [src/App.tsx:119](src/App.tsx#L119), [server/index.mjs:32-37](server/index.mjs#L32-L37) |
+| 7 | `agent` | Agent Actions | **Implemented (synthetic)** — calls `/api/agent/propose` + `/api/agent/resolve`; threshold-bound mock CAD refund, approver-gated, stale-decision (HTTP 409) reconciliation handled; no real tool execution | [src/App.tsx:120](src/App.tsx#L120), [server/index.mjs:38-47](server/index.mjs#L38-L47) |
+| 8 | `monitoring` | Monitoring | **Implemented (synthetic)** — calls `/api/monitor/trigger`; two hardcoded alert rows + one conditional alert after trigger | [src/App.tsx:121](src/App.tsx#L121) |
+| 9 | `audit` | Audit Trail | **Implemented (synthetic)** — renders client + API-sourced audit events with provenance labeling (`api`/`local`/`seed`); JSON export is a client-side `Blob` download, explicitly labeled non-compliance | [src/App.tsx:122](src/App.tsx#L122) |
+
+All nine screens render and are reachable via the `NAV` sidebar and the six-scene guided walkthrough (`scenes` array, [src/App.tsx:110](src/App.tsx#L110)). This matches the nine-screen claim in [README.md:3](README.md#L3).
+
+---
+
+## D. Implemented vs. synthetic vs. partial vs. absent vs. deferred
+
+**Implemented (real client/server logic, not just UI):**
+- Typed, discriminated API outcome handling (`apiClient.mjs`) distinguishing success/http/network/parse failures, fail-closed on all non-success paths.
+- Response shape validation (type guards) in `stateClient.mjs`, `riskClient.mjs`, `agentClient.mjs`, `approvalClient.mjs`, `ragClient.mjs`, `monitorClient.mjs` before any state update.
+- Stale-decision (HTTP 409) reconciliation flow for agent resolve.
+- CORS allow-list enforcement, `DEMO_ONLY` production guard.
+- 194-test automated suite (unit + behavioral) and a clean TypeScript/Vite production build, both independently re-verified in this audit.
+
+**Synthetic/simulated (by explicit design, not a defect):**
+- All system, evidence, and audit seed data (`SYSTEMS`, `EVIDENCE`, `START_AUDIT` in `App.tsx`; `systems`, `evidence` in `server/data.mjs`).
+- Risk decisions are per-hardcoded-ID branches, not a real policy/rules engine.
+- RAG denial is a regex keyword match, not ABAC/retrieval-based.
+- Agent "refund" never calls a real payment tool (`executed:false` always returned).
+- Persona switching is UI-only role selection, not authentication (explicitly disclosed in `README.md`).
+
+**Partial implementation:**
+- "AI Registry" screen: read/search/filter works; registration (write path) is a stub.
+- "Evidence Vault": display and status badges work; ingestion/inspection (admission, hashing, malware scan) is explicitly a stub pointing at future S3 gates.
+- Guided-walkthrough modal: functional but accessibility is noted as incomplete in `BUILD_CHECKPOINT.md`.
+
+**Absent:**
+- Persistence layer (all backend state is in-process memory; restarting `server/index.mjs` resets everything).
+- Identity/authentication (Cognito or otherwise) — persona is a client-side `<select>`.
+- Real RAG retrieval (Snowflake/Cortex Search) and real model invocation (Bedrock) — UI explicitly discloses this.
+- Durable/tamper-evident audit ledger.
+- AWS deployment of any kind (no infrastructure has been provisioned; `deploy/aws/*` are plans/scripts only, not executed).
+
+**Deferred enterprise architecture (by design, documented in `README.md` / `deploy/aws/`):**
+- AWS Amplify (frontend hosting) and ECS Express Mode (API hosting) — configuration files exist (`amplify.yml`, `Dockerfile.api`, `deploy/aws/*`) but nothing has been deployed; CLAUDE.md requires explicit approval before any AWS use.
+- PostgreSQL/S3/Cognito integration.
+- Snowflake-governed RAG and Bedrock-backed model behind adapters.
+
+---
+
+## E. Verified gaps
+
+| ID | Component | Source evidence | Severity | Impact | Recommended resolution phase | Status |
+|---|---|---|---|---|---|---|
+| GAP-000 | Audit process / canonical references | `Phase_01_Foundation_Architecture/`, `Task_Prompts/`, `RN_Reference_Prompts/` not present anywhere in the repository or accessible filesystem; re-checked at the explicit path `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\Canonical_References` on 2026-11-21 — directory does not exist | **High (process)** | This audit cannot verify repository state against the canonical P01-T01/RN01 acceptance text; "definition of done" conformance is unverifiable, not confirmed. This is a reference-access limitation, **not** an application defect. | Supply the canonical reference directory if/when it becomes available; no repository action required | **Closed (administrative) — 2026-11-21, under delegated Senior Solution Architect decision authority ("resolve documentation/reference-access issues administratively"). The underlying condition (canonical text unreachable) is unchanged and is not claimed to be resolved — only the process gate is closed, because Sections B–G show repository-evidence acceptance does not depend on it. See Section I and Section J.** |
+| GAP-001 | P01-T02 scope identity | Commit `072b1a6` message: "Complete P01-T02 frontend API reliability and behavioral testing"; `BUILD_CHECKPOINT.md` milestone: "P01-T02 — Frontend API Reliability and React Behavioral Testing" | **High** | The work completed and labeled "P01-T02" is frontend reliability/testing, not an MVP scope-freeze artifact (signed scope, non-goals, fixture inventory). If the canonical P01-T02 is a scope-freeze task, this commit does not satisfy it under any reading — see Section F | Phase 01 — requires a separate, explicitly-scoped P01-T02 (or renumbering) before claiming scope freeze is done | **Open — deferred to canonical P01-T02 MVP scope-freeze task. `072b1a6` preserved as valid, separately-scoped API-reliability work; no scope-freeze document or approval exists or is claimed. Reconciled 2026-11-21, no change; see Section I.** |
+| GAP-002 | AI Registry screen | [src/App.tsx:115](src/App.tsx#L115) — `onClick={()=>inform('Registration form is planned for the connected backend')}` | Low | "Register AI system" is a UI stub with no backend endpoint; acceptable for a synthetic demo, but should not be read as a working registration workflow | Later phase (backend-connected registry) | Open (accepted for demo scope) |
+| GAP-003 | Evidence Vault screen | [src/App.tsx:108](src/App.tsx#L108), [src/App.tsx:117](src/App.tsx#L117) — "Inspect"/"Add evidence" both call `inform(...)` stubs | Low | No evidence admission, hashing, or scanning exists yet; explicitly disclosed in-UI ("Production evidence admission requires object hashing, malware inspection…") | Later phase (S3 quarantine/scan gates per CLAUDE.md) | Open (accepted for demo scope) |
+| GAP-004 | Backend persistence | [server/index.mjs:14-18](server/index.mjs#L14-L18) — `audit`, `approvalStatus`, `alertRaised`, `pending` are plain in-process variables | Medium | All governance state resets on server restart; no multi-instance consistency; not suitable beyond single-process demo | Later phase (PostgreSQL-backed state) | Open (already listed as a known limitation in `BUILD_CHECKPOINT.md`) |
+| GAP-005 | Reproducibility verification | `BUILD_CHECKPOINT.md` line 44: "Clean `npm ci` reproducibility not independently verified in a clean environment" | Low | Only `npm ci --dry-run` against existing `node_modules` has been checked; a true clean-environment install has not been verified in either the prior checkpoint or this audit | Before any CI/CD or deployment setup | Open (carried forward, not newly discovered) |
+| GAP-006 | Guided walkthrough accessibility | `BUILD_CHECKPOINT.md` line 38: "Guided-walkthrough modal accessibility incomplete" | Low | Modal (`demo` state, [src/App.tsx:126](src/App.tsx#L126)) lacks confirmed focus-trap/ARIA-dialog semantics | Later UI-polish phase | Open (carried forward, not newly discovered) |
+
+---
+
+## F. P01-T02 reconciliation (explicit)
+
+- The repository contains exactly one commit referencing "P01-T02": `072b1a6`, titled "Complete P01-T02 frontend API reliability and behavioral testing," and one corresponding `BUILD_CHECKPOINT.md` milestone of the same description.
+- The task instruction for this audit states the *original* P01-T02 scope requirement is an **MVP scope-freeze deliverable**: signed MVP scope, non-goals, and fixture inventory.
+- **No file in this repository contains a signed MVP scope document, a non-goals list, or a fixture inventory.** `git log --all` shows only three commits total (`e7e4dee` baseline, `5593a7c` dependency lock, `072b1a6` API reliability work) — none introduce such artifacts.
+- **Conclusion: the canonical P01-T02 (scope-freeze) is NOT satisfied by the existing `072b1a6` commit.** That commit addresses a different, also-legitimate engineering concern (API reliability/testing) but is not evidence of a scope freeze. Per the task instruction, canonical P01-T02 must **not** be marked complete. This register treats `072b1a6` as valid, verified work under its own stated scope, not as closure of canonical P01-T02.
+
+---
+
+## G. Accepted limitations carried forward (not new defects)
+
+Per `BUILD_CHECKPOINT.md` "Known limitations," the following are restated here for completeness and are **not** re-flagged as newly discovered:
+- Real-browser validation not performed (tests run under jsdom).
+- No durable/tamper-evident governance ledger.
+- Synthetic data and simulated persona authorization only.
+- No production RAG retrieval integration; no real agent tool execution.
+- Backend state is in-memory (also tracked as GAP-004 above because it is independently verifiable from `server/index.mjs`, not solely because the checkpoint says so).
+- Clean-environment `npm ci` reproducibility not independently verified (also tracked as GAP-005).
+- Some tests assert against mocked fetch/response doubles rather than a live backend.
+- Potential stale informational message during overlapping reconciliation.
+
+---
+
+## H. What this audit did not do
+
+- Did not modify `src/`, `server/`, `tests/`, `package.json`, or `package-lock.json`.
+- Did not install or upgrade any dependency.
+- Did not access any cloud resource or attempt any deployment.
+- Did not commit, stage, or push anything.
+- Did not fabricate canonical P01-T01/RN01 text, approvals, or test results not actually produced in this session.
+
+---
+
+## I. Reconciliation pass — P01-T01-R1 (2026-11-21)
+
+A follow-up reconciliation was performed against the authoritative Phase 01 playbook, under task P01-T01-R1, to finalize this baseline audit for acceptance. Repository state was re-checked and confirmed unchanged from the audited baseline: `git rev-parse HEAD` still returns `072b1a650a10db728368ff28fbd16250c5e7413f`, and `git status --short` shows only this register (untracked) and `BUILD_CHECKPOINT.md` (modified) — no change to `src/`, `server/`, `tests/`, or any dependency file. Because the source tree is unchanged, Sections B, C, D, E, F, and G above remain valid evidence and were not rewritten.
+
+**GAP-000 (canonical reference accessibility) — re-checked, not resolved.** This task cited an explicit canonical reference path: `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\Canonical_References`. A direct check of that path, and a recursive search of its parent directory, confirmed the `Canonical_References` directory **does not exist on the filesystem** — only the sibling `PRASASTEK_AI` repository directory is present. The finding ID, severity, and underlying evidence are preserved unchanged. Disposition: this remains an **audit-process / reference-access limitation**, not a repository or application defect, and it is **not** reclassified as resolved because the condition that opened it (canonical text being unreachable) still holds. It continues to gate only the *canonical-text conformance* comparison in Section A; it does not gate the repository-evidence findings in Sections B–G, which were independently verified directly against source, tests, and build output.
+
+**GAP-001 (P01-T02 scope identity) — reviewed, no change.** The historical commit `072b1a6` ("Complete P01-T02 frontend API reliability and behavioral testing") and its `BUILD_CHECKPOINT.md` milestone are preserved as valid, independently-verified engineering work under their own stated scope — not as evidence of a scope freeze. No signed MVP scope document, non-goals list, fixture inventory, or product-owner approval exists anywhere in this repository (`git log --all` still shows only the same three commits), and none is recorded as existing. Canonical P01-T02 (MVP scope freeze) remains **pending**, to be opened as its own explicitly-scoped task.
+
+**GAP-002 through GAP-006 — reviewed against current source and `BUILD_CHECKPOINT.md`, no change.** Because no source file changed since the original audit, each of these was re-checked only for continued accuracy, not re-derived: all five remain correctly classified as either an accepted synthetic-demo limitation (GAP-002, GAP-003: UI stubs explicitly disclosed in-app) or a genuine, already-tracked implementation gap (GAP-004: in-memory backend state; GAP-005: clean-environment `npm ci` not independently verified; GAP-006: guided-walkthrough modal accessibility). No new findings were created and no existing finding was downgraded or upgraded.
+
+**Documentation consistency check.** The nine-screen inventory (Section C), version table (Section B), and API endpoint list (Section B) were spot-checked against `src/App.tsx` and `server/index.mjs` line references cited in this register; no drift was found, consistent with the unchanged git status above. `git diff --check` was re-run and reported clean (only a benign LF→CRLF notice on `BUILD_CHECKPOINT.md`, no whitespace or conflict-marker errors).
+
+**Test evidence.** The previously-executed 194/194 result (12 backend API + 102 client logic + 80 React behavioral) from the original P01-T01 audit is cited as-is and was not re-run in this reconciliation pass, per instruction, since no source or dependency file changed that could affect it.
+
+**Disposition: P01-T01 is ready to close on repository evidence.** All repository-verifiable acceptance evidence (nine screens, versions, 194-test result, production build, API workflows, synthetic-demo invariants) is independently confirmed and consistent. The sole open item, GAP-000, is a documentation/reference-access gap in the audit process itself, not in the application, and does not block sign-off on the repository's own state. Canonical P01-T02 (MVP scope freeze) is the correct next task and remains explicitly not started.
+
+---
+
+## J. Decision log — standing architecture decision and execution policy (2026-11-21)
+
+Under the delegated Senior Solution Architect decision authority established for this project, the following were accepted automatically, each within an explicitly auto-acceptable category, with rationale recorded here for traceability:
+
+| Decision | Category | Rationale |
+|---|---|---|
+| Close GAP-000 administratively | Documentation/traceability improvement | The finding's only effect was gating canonical-text conformance (Section A); it never gated the independently-verified repository evidence in Sections B–G. Administrative closure removes a stale process blocker without claiming the missing files were found or fabricating their content. |
+| Formally accept P01-T01 on repository evidence | Accepted synthetic-MVP limitation / verified low-risk correction | Section I already established repository-evidence readiness; this makes that acceptance explicit per the policy's "complete P01-T01 documentation acceptance requirements when verified." |
+| Do not re-implement persistence, identity, real RAG/agent execution, or AWS deployment to "resolve" GAP-002–006 | Accepted synthetic-MVP limitation | Policy item 5 — accept known synthetic-only limitations without unnecessarily implementing future enterprise capabilities; these remain correctly tracked, not closed, not expanded. |
+| Draft (not approve) a P01-T02 MVP scope proposal from repository-observable evidence | Documentation improvement, explicitly bounded | Canonical authoritative product documents (business case/PRD, `TASKS.csv`, `PHASE_README.md`, RN prompts) remain inaccessible (GAP-000). Drafting a proposal from the actual implemented fixtures/screens is reversible and non-binding; see `P01-T02_SCOPE_PROPOSAL.md`. Final scope approval is escalated, not decided here (Section K). |
+| Do not begin P01-T03 | Scope control | Policy item 9 explicitly gates P01-T03 on canonical P01-T02 scope approval, which has not occurred. |
+
+No governance semantics, authorization logic, security boundary, or approved contract was altered by any decision above. No code was changed.
+
+---
+
+## K. Escalation — material product-scope decision pending product-owner authorization
+
+Per the policy's escalation rule ("fundamentally changes approved product scope") and decision-authority item 8, the following requires product-owner authorization and is **not** decided here:
+
+1. **Verified issue and impact:** The authoritative Phase 01 product documents (business case/PRD "05_Leadership_MVP", technical architecture/runbook, `TASKS.csv`, `PHASE_README.md`, RN01–RN18 prompts) are not present anywhere in the accessible filesystem. `P01-T02_SCOPE_PROPOSAL.md` was therefore drafted from repository-observable evidence only (existing synthetic fixtures, screens, and `CLAUDE.md`), not from the canonical source documents named in `CLAUDE.md`'s own source-of-truth order. There is a real risk this proposal diverges from the actual canonical P01-T02 scope.
+2. **Recommended solution:** Product owner reviews `P01-T02_SCOPE_PROPOSAL.md` against the actual master archive / canonical references and either (a) approves it as-is, (b) returns corrections, or (c) supplies the canonical documents so this register and the proposal can be re-reconciled directly against them.
+3. **Reasonable alternatives:** (a) Treat this proposal as final without product-owner review — rejected, since it risks locking in an incorrect scope freeze under an enterprise governance product; (b) block all further Phase 01 work until the canonical documents are located — rejected as disproportionate, since P01-T01 closes cleanly on repository evidence alone.
+4. **Cost/security/delivery implications:** No cost, security, or deployment impact either way — this is a documentation/scope decision only, with no code, dependency, or infrastructure change attached.
+5. **Exact decision requiring approval:** Does the product owner approve `P01-T02_SCOPE_PROPOSAL.md` (MVP scope, exclusions, synthetic fixture inventory, eight-minute demo journey) as the canonical P01-T02 scope freeze — as-is, with corrections, or deferred pending the real canonical documents?
