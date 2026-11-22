@@ -887,3 +887,72 @@ No GitHub API call was made and no repository setting was changed by this task �
 
 ### P01-T06 acceptance recommendation
 **CANDIDATE — LOCAL EVIDENCE ONLY, NOT SELF-CLOSED.** The CI workflow is implemented, locally validated end-to-end (443/443 tests, clean lint/secret-scan/typecheck/build, valid YAML), and security-reviewed against the required controls. Formal P01-T06 closure requires the five items listed above (a real push, a real hosted run, a real intentional-failure demonstration, actual branch-protection configuration, and owner sign-off) — none of which this task is authorized or able to perform without further instruction and, for the push, explicit approval.
+
+## P01-T06-CI-REMEDIATE — Hosted CI Node runtime compatibility fix (2026-11-22)
+
+**Baseline:** branch `master`, HEAD `4324e03cac35dca6b9c146ce083fc855918444de`, clean working tree. A git remote now exists (`origin` → `https://github.com/sakhyaanalytics/PRASASTEK_AI.git`, PRIVATE, owner `sakhyaanalytics`), confirmed via `gh repo view` and `gh api user`. Remote `master` confirmed identical to local HEAD (`git fetch` + `git rev-parse origin/master`) before any change.
+
+### Failed hosted run (verified)
+- Run ID `44976434240`, job `Quality gates (lint, secrets, typecheck, test, build)`, conclusion `failure`, head SHA `4324e03` (matches baseline exactly).
+- Steps `Checkout`, `Setup Node.js`, `Install dependencies (npm ci)`, `Lint`, `Scan for secrets`, `Typecheck server contracts`, `Typecheck tests` all passed. Step `Run test suite (API + client + UI)` failed; `Build` was skipped as a consequence.
+- `test:api` (261) and `test:web` (102) completed and passed inside that failing step before the crash. `test:ui` (`vitest run`) then crashed at startup with **0 of 80 tests executed** — all three suite files (`AgentApproval.test.tsx`, `RagMonitoring.test.tsx`, `App.test.tsx`) reported `Failed to start forks worker`.
+
+### Root cause — verified, not assumed
+Retrieved via `gh run view --log --job 137067284251`:
+```
+Error: [vitest-pool]: Failed to start forks worker for test files .../tests/AgentApproval.test.tsx.
+Caused by: TypeError: Cannot read properties of undefined (reading 'bind')
+  at Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:78:30
+  ...
+  at Object.<anonymous> node_modules/undici/index.js:56:15
+```
+Inspection of the installed `node_modules/undici/lib/interceptor/decompress.js` (line 78) shows:
+```js
+const { createInflate, createGunzip, createBrotliDecompress, createZstdDecompress, constants } = require('node:zlib')
+...
+zstd: createZstdDecompress.bind(null, { params: { [constants.ZSTD_d_windowLogMax]: 23 } })
+```
+This destructures `createZstdDecompress` from Node's built-in `node:zlib` and unconditionally calls `.bind()` on it at module-load time, with no feature-detection guard. `zlib.createZstdDecompress` was added to Node.js in **v22.15.0 / v23.8.0** (confirmed via Node.js documentation search, not assumed) — it does not exist in Node `22.12.0`, the version the hosted workflow was pinned to. On a Node runtime lacking that API, the destructured binding is `undefined`, so `.bind()` throws a `TypeError` the instant `undici` (a transitive dependency pulled in by `jsdom@31.0.1`, which `vitest`'s `environment: 'jsdom'` loads) is `require`d — before any test file's own code runs. This explains why the crash hit all three `.tsx` suites identically (each spins up its own forker worker, which `require`s jsdom → undici on startup) and why `test:api`/`test:web` (which never load jsdom) were unaffected.
+
+**Supporting evidence:** local Node `24.16.0` has `zlib.createZstdDecompress` as a function (verified directly: `node -e "require('zlib').createZstdDecompress"` → `function`), and the full local suite — including `test:ui` — passes end to end on that version, consistent with the hosted failure being purely a Node-version/API-availability mismatch, not a code or test defect.
+
+**Remaining uncertainty:** none material. The failure is deterministically reproducible from the installed dependency version and the documented Node API addition date; no other hypothesis (flaky test, environment-specific resource limit, network issue) is consistent with an identical `TypeError` at the identical source line across all three affected files, immediately on worker startup, every time.
+
+### Minimal remediation implemented
+`.github/workflows/ci.yml` — exactly one line changed: `node-version: "22.12.0"` → `node-version: "24.22.3"`. `24.22.3` ("Krypton") is the current Node.js 24 LTS patch release (Node.js November 2026 security release, 2026-11-11, 16 CVEs fixed), independently confirmed via Node.js's own release blog, not guessed. No other file, dependency, or workflow step was touched. `continue-on-error` was not introduced anywhere; all seven required steps (`npm ci`, lint, secret scan, server typecheck, test typecheck, `npm test`, build) remain blocking, in their original order, under the unchanged job name `Quality gates (lint, secrets, typecheck, test, build)`.
+
+### Runtime compatibility consideration — Node 22 gap identified, not silently resolved
+`package.json`'s `"engines": {"node": ">=22.12.0"}` was reviewed. This hosted failure is now concrete, reproducible evidence that the declared range is **not actually fully supported for running this project's own test suite**: any Node 22.x version below `22.15.0` (including the previously-pinned `22.12.0` itself) cannot execute `npm test` at all, because `test:ui` crashes at `require('undici')` time regardless of any test or source code change. This CI upgrade to Node 24 fixes the hosted pipeline; it does **not** establish or restore Node 22 compatibility, and `package.json`'s `engines` field was deliberately left unmodified (not silently narrowed or widened) per this task's explicit instruction. The gap — that `>=22.12.0` currently overstates actual runnable compatibility by roughly three patch releases (22.12.0–22.14.x) — is recorded as new finding **GAP-009** in `GAP_REGISTER.md`, for a future owner decision (e.g., bump `engines.node` to `>=22.15.0`, or accept Node 22 as untested/best-effort below that patch).
+
+### Security and workflow validation
+- `actionlint` is not installed in this environment and could not be fetched via `npx` in-session (no network-resolvable package found under that name); this is disclosed as a limitation rather than skipped silently. `python -c "import yaml; yaml.safe_load(...)"`-equivalent (`node` + `js-yaml`) parsing was re-run and the file parses as valid YAML — this is explicitly **not** claimed to be full GitHub Actions schema/semantic validation, consistent with this task's own instruction not to treat YAML parsing as sufficient.
+- Manual review of the diff (a single scalar value change inside an already-reviewed `with:` block) confirms no change to: `permissions` (`contents: read`, unchanged), trigger list (`pull_request`→`master`, `push`→`master`, `workflow_dispatch`, unchanged), the two SHA-pinned action references (unchanged, still pinned to commit SHAs not tags), presence of `pull_request_target` (absent, unchanged), or any `run:` step's shell interpolation of a PR-controlled value (none exist, unchanged).
+
+### Local validation results (exact, re-run after the change)
+Local environment: Node `v24.16.0`, Windows (hosted CI runs Node `24.22.3` on `ubuntu-latest`) — **local success is evidence the test suite is correct under a Node 24.x runtime generally, and is not itself proof of the hosted Linux/24.22.3 combination**; that requires the hosted run in Phase I below.
+- `npm run lint`: **0 errors, 0 warnings** (exit 0)
+- `npm run scan:secrets`: **0 findings** (exit 0)
+- `npm run typecheck:server`: passed, no errors (exit 0)
+- `npm run typecheck:test`: passed, no errors (exit 0)
+- `npm run test:api`: **261 passing / 261** (exit 0)
+- `npm run test:web`: **102 passing / 102** (exit 0)
+- `npm run test:ui`: **80 passing / 80** (exit 0) — confirms the fix path (a Node runtime with `zlib.createZstdDecompress`) does not crash
+- `npm test` (aggregate): **443 passing / 443**, 0 failing, 0 skipped — **matches the required 261/102/80/443 baseline exactly**
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`), exit 0
+- `git diff --check`: clean (only a benign LF→CRLF notice on `.github/workflows/ci.yml`, consistent with every prior Windows checkpoint; no whitespace or conflict-marker error)
+- `git status --short`: only `.github/workflows/ci.yml` modified at the point these checks were run
+
+### Files changed by this task
+- `.github/workflows/ci.yml` (one line: Node version `22.12.0` → `24.22.3`)
+- `BUILD_CHECKPOINT.md` (this entry)
+- `GAP_REGISTER.md` (new finding GAP-009 — see Section S)
+
+### What this task did not do
+- Did not upgrade Vitest, jsdom, undici, Vite, React, TypeScript, or any application dependency.
+- Did not modify any application business logic, any test file, or `package.json`/`package-lock.json`.
+- Did not disable, skip, or weaken `test:ui` or any other mandatory check; no `continue-on-error` was added anywhere.
+- Did not change `package.json`'s `engines.node` field.
+- Did not merge the pull request, push to `master`, deploy, provision any cloud resource, change GitHub billing/visibility/branch-protection settings, close P01-T06, or begin P01-T07/Phase 02.
+
+### Hosted verification status
+See Phase I below for the pull request and hosted Actions run evidence. **P01-T06 remains open; this remediation is not self-closed.**
