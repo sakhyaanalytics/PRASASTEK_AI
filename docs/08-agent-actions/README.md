@@ -51,14 +51,14 @@ identity or session behind it (see [technical-design.md §9](./technical-design.
 
 ## Related modules
 
-- [Approval Inbox](../../docs/architecture/CURRENT_STATE_ARCHITECTURE.md) — a separate human-approval
+- [Approval Inbox](../06-approval-inbox/README.md) — a separate human-approval
   workflow (`POST /api/approval`) for authorizing the AI-002 system pilot overall; distinct from,
   and not wired to, this module's per-action resolve step.
-- [Governed RAG](../architecture/API_CONTRACTS.md#7-post-apiragquery) — another demo screen showing a
+- [Governed RAG](../07-governed-rag/README.md) — another demo screen showing a
   different governance pattern (lexical ALLOW/DENY) alongside this one's threshold/approval pattern.
-- [Monitoring](../architecture/CURRENT_STATE_ARCHITECTURE.md) — the Agent Actions guided-demo scene
+- [Monitoring](../09-monitoring/README.md) — the Agent Actions guided-demo scene
   (`05`) hands off conceptually to the Monitoring scene (`06`) in the leadership walkthrough.
-- [Audit Trail](../architecture/API_CONTRACTS.md#2-get-apistate) — every propose call and every
+- [Audit Trail](../10-audit-trail/README.md) — every propose call and every
   successfully-resolved action writes one `AGENT` audit event, visible on the Audit Trail screen.
 
 ## Known limitations

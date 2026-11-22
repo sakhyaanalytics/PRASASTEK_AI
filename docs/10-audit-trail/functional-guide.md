@@ -160,8 +160,8 @@ Source: `log('AUDIT','Synthetic evidence package exported','INFO')`,
 - [Approval Inbox](../06-approval-inbox/README.md) — writes `APPROVAL` audit events on authorized outcomes only.
 - [Governed RAG](../07-governed-rag/README.md) — writes `RAG` audit events.
 - [Agent Actions](../08-agent-actions/README.md) — writes `AGENT` audit events on propose and on successful resolve.
-- Monitoring — writes `MONITOR` audit events on every trigger (no dedicated docs folder exists
-  yet; see [docs/architecture/CURRENT_STATE_ARCHITECTURE.md](../architecture/CURRENT_STATE_ARCHITECTURE.md)).
+- [Monitoring](../09-monitoring/README.md) — writes `MONITOR` audit events on every trigger; see
+  also [09-monitoring/functional-guide.md](../09-monitoring/functional-guide.md).
 
 ## 13. FAQ
 

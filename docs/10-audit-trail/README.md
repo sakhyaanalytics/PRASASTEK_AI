@@ -68,10 +68,10 @@ Every one of these writes into the shared audit ledger rendered on this screen:
   audit event (`DENIED` or `ALLOWED`).
 - [Agent Actions](../08-agent-actions/README.md) — each `/api/agent/propose` call, and each
   **successfully resolved** `/api/agent/resolve` call, writes one `AGENT` audit event.
-- Monitoring — each `/api/monitor/trigger` call writes one `MONITOR` audit event, growing
-  unbounded on repeat triggers. (No `docs/09-monitoring/README.md` exists yet in this
-  repository; see [docs/architecture/CURRENT_STATE_ARCHITECTURE.md](../architecture/CURRENT_STATE_ARCHITECTURE.md)
-  for the current description of that module.)
+- [Monitoring](../09-monitoring/README.md) — each `/api/monitor/trigger` call writes one
+  `MONITOR` audit event, growing unbounded on repeat triggers. See also
+  [09-monitoring/functional-guide.md](../09-monitoring/functional-guide.md) for the full
+  trigger workflow.
 
 ## Known limitations
 

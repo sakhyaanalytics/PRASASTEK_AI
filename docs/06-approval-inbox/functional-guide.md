@@ -1,5 +1,8 @@
 # Approval Inbox — Functional Guide
 
+> **Prerequisite:** switch the "Demo persona" picker (top-right) to **Independent Approver**
+> before Approve/Reject will have any effect — see Section 5.
+
 ## 1. Purpose and business value
 
 Approval Inbox demonstrates the human-accountability checkpoint that governance frameworks

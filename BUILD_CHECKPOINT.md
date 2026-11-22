@@ -956,3 +956,43 @@ Local environment: Node `v24.16.0`, Windows (hosted CI runs Node `24.22.3` on `u
 
 ### Hosted verification status
 See Phase I below for the pull request and hosted Actions run evidence. **P01-T06 remains open; this remediation is not self-closed.**
+
+## P01-T06-DOCS-REMEDIATE — PR #2 documentation corrections (2026-11-22)
+
+**Baseline:** branch `docs/mvp-product-help-center`, HEAD `24a170bda9f764d5fbbe8a4b1dcdd21a6432a41c` (PR #2, matching the hosted CI-green state recorded in the prior P01-T06 documentation audit), clean working tree. Targeted remediation only, per explicit task scope — not a new review, not a P01-T06 closure.
+
+### Issues corrected (7 files, documentation only)
+- **Stale cross-reference (confirmed false claim).** `docs/10-audit-trail/README.md` and `functional-guide.md` each stated "No `docs/09-monitoring/README.md` exists yet in this repository" — false; that module's `README.md` and `functional-guide.md` both exist and are complete. Both files now link to them directly.
+- **Mislabeled "Related modules" links (confirmed, newly found during this remediation — not in the prior audit's broken-link check, since the links resolved to real files, just the wrong ones).** `docs/08-agent-actions/README.md` and `functional-guide.md` labeled links "Approval Inbox," "Governed RAG," "Monitoring," and "Audit Trail" that actually pointed into `docs/architecture/CURRENT_STATE_ARCHITECTURE.md`/`API_CONTRACTS.md` instead of each module's own page. Repo-wide grep confirmed this pattern exists only in these two files. All six links now point to the correct sibling module `README.md`.
+- **Missing persona prerequisite callout.** Of the nine MVP modules, only Approval Inbox and Agent Actions gate part of their workflow to the Independent Approver persona (confirmed by grep across all ten functional guides). Both already documented this within their Section 4/5 body text, but not as an upfront, scannable prerequisite. Added one short blockquote each, directly under the title, pointing to the existing Section 5 detail — no renumbering, no new content duplicated verbatim.
+- **Misleading Node.js version guidance (GAP-009, explicitly tasked).** `docs/01-getting-started/README.md` stated only "Node.js >= 22.12.0" with no caveat, which is accurate for running the app but not for running `npm test` (any Node 22.x below `22.15.0` crashes `test:ui` — GAP-009, already recorded in `GAP_REGISTER.md` Section S, not newly discovered). `docs/11-architecture/ci-quality-gates.md` likewise didn't state which Node version CI actually uses. Both now distinguish the declared `engines.node` floor (`>=22.12.0`, for running the app) from the actually-required test floor (`>=22.15.0`) and the Node version CI pins (`24.22.3`), cross-linking to each other and to GAP-009.
+
+### Files changed
+- `docs/10-audit-trail/README.md`, `docs/10-audit-trail/functional-guide.md`
+- `docs/08-agent-actions/README.md`, `docs/08-agent-actions/functional-guide.md`
+- `docs/06-approval-inbox/functional-guide.md`
+- `docs/01-getting-started/README.md`
+- `docs/11-architecture/ci-quality-gates.md`
+- `BUILD_CHECKPOINT.md` (this entry)
+
+### What this task did not do
+- Did not modify `package.json`, any application source file, any test file, or `.github/workflows/ci.yml`.
+- Did not invent any administrative or product capability not already implemented or already documented elsewhere (ADR status labels, GAP IDs, and implementation-status labels are unchanged).
+- Did not rewrite any complete document or introduce repetitive content — all changes are either a corrected link target or a short, non-duplicative pointer/caveat.
+- Did not push, merge PR #2, close P01-T06, begin P01-T07/Phase 02, deploy, or touch `feature/enterprise-ui-modernization`.
+- Did not run GitHub Actions or incur hosted CI usage — all validation below is local.
+
+### Local validation (exact, re-run after all changes above)
+- `git diff --check`: clean (only benign LF→CRLF notices on the 6 edited `docs/*.md` files, consistent with every prior Windows checkpoint in this repository; no whitespace or conflict-marker error).
+- `git status --short`: exactly the 7 files listed above modified, nothing else.
+- `npm run scan:secrets` (`secretlint --secretlintrc .secretlintrc.json "**/*"`, covers the edited Markdown): **exit 0, 0 findings.**
+- `npm run lint` (`eslint .`): **exit 0, 0 errors, 0 warnings.**
+- All six new/corrected relative link targets confirmed to exist on disk: `docs/09-monitoring/README.md`, `docs/09-monitoring/functional-guide.md`, `docs/06-approval-inbox/README.md`, `docs/07-governed-rag/README.md`, `docs/10-audit-trail/README.md`, `docs/01-getting-started/README.md`, `docs/11-architecture/ci-quality-gates.md`.
+- `npm test` and `npm run build` were **not** re-run — no application source, test, or dependency file was touched by this task, so they are not applicable evidence for a documentation-only change; the most recent recorded results (443/443 passing, clean build) are unchanged and uncontested.
+
+### Remaining documentation gaps (not addressed by this task, out of scope)
+- No standalone "Prerequisites" subsection exists on any of the nine module functional guides beyond the two persona callouts added here — acceptable, since only those two modules have a hard prerequisite; a product-owner may still choose to standardize the subsection format later.
+- GAP-009 itself (the Node runtime floor) remains open and unresolved in code — this task only corrected the documentation describing it, per its explicit instruction not to modify `package.json`.
+
+### P01-T06-DOCS-REMEDIATE disposition
+**Documentation corrections applied and locally validated; not pushed, not merged, PR #2 not closed, P01-T06 not closed.** Awaiting product-owner review of this diff before any push.

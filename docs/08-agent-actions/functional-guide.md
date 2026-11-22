@@ -1,5 +1,9 @@
 # Agent Actions — Functional Guide
 
+> **Prerequisite:** proposing an action works from any persona; resolving (Approve/Deny) a
+> pending action requires switching the "Demo persona" picker to **Independent Approver** first
+> — see Section 5.
+
 ## 1. Purpose and business value
 
 Agent Actions demonstrates bounded agent autonomy with mandatory human oversight for a single
@@ -175,11 +179,11 @@ From the verified domain and API boundary behavior (`tests/agentAuthorizationDom
 
 ## 12. Related modules
 
-- [Approval Inbox](../architecture/CURRENT_STATE_ARCHITECTURE.md) — a separate, system-level human
+- [Approval Inbox](../06-approval-inbox/README.md) — a separate, system-level human
   approval workflow; not wired to this module's per-action resolve step.
-- [Monitoring](../architecture/CURRENT_STATE_ARCHITECTURE.md) — the next guided-demo scene after
+- [Monitoring](../09-monitoring/README.md) — the next guided-demo scene after
   Agent Actions in the leadership walkthrough.
-- [Audit Trail](../architecture/API_CONTRACTS.md#2-get-apistate) — records one `AGENT` event per
+- [Audit Trail](../10-audit-trail/README.md) — records one `AGENT` event per
   propose call and one per successful resolve.
 
 ## 13. FAQ

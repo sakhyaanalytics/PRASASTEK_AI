@@ -4,7 +4,15 @@
 
 ## What you need
 
-- Node.js **>= 22.12.0** (`package.json` → `engines.node`)
+- Node.js **>= 22.12.0** (`package.json` → `engines.node`) to run the app (`npm install`,
+  `npm run dev`/`dev:api`/`start`, `npm run build`).
+- To run the **full test suite** (`npm test`), Node **>= 22.15.0** is actually required — any
+  22.x version from `22.12.0` through `22.14.x` crashes `test:ui` at startup (`undici`'s use of
+  `zlib.createZstdDecompress`, an API only added in `22.15.0`/`23.8.0`). This is a known,
+  disclosed gap (**GAP-009**, `GAP_REGISTER.md` Section S) — `package.json`'s declared
+  `>=22.12.0` floor is accurate for running the app, but overstates what's needed to run its own
+  tests. Hosted CI pins Node **24.22.3** for exactly this reason — see
+  [11-architecture/ci-quality-gates.md](../11-architecture/ci-quality-gates.md).
 - npm (ships with Node)
 - A networked environment for the first `npm install` (package registry access)
 
