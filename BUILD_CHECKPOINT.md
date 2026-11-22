@@ -1,5 +1,70 @@
 # PRASASTEK AI — Build checkpoint
 
+## UI/UX Modernization — Enterprise design-system pass (2026-11-21, pending owner review)
+
+Not a numbered P01-Txx milestone. Requested directly as a leadership-facing visual/accessibility
+pass on top of the P01-T06 baseline (`4324e03`, `origin/master`). Branch: `feature/enterprise-ui-modernization`.
+No merge, push, or milestone closure performed — scoped per the STOP CONDITION in the originating prompt.
+
+### Implemented scope
+- Rewrote `src/polish.css` as a token-based design system (typography scale, 8px spacing scale,
+  color/status tokens, focus-ring tokens) — no new dependencies, same class names, same DOM structure
+- Retyped the type scale to the enterprise target: main heading 32px, section headings 21px, KPI
+  numbers 38px, KPI labels 15px, sidebar nav 15px, chart legends 14-15px, secondary metadata 13-14px
+  (previous scale ran 9-11px for nearly all non-heading text, body base was 13px)
+- Replaced the muted/status color palette with values verified against WCAG 2.2 AA contrast
+  (>=4.5:1 for text at its actual rendered size); several previous grays measured 2.47-3.22:1
+- Fixed a confirmed sidebar content-clipping defect: `.cc-side` was `height:100vh` with
+  `overflow-y: visible` and no scroll; on realistic short viewports (measured: 824px of nav content
+  in a 650px-tall viewport) the showcase CTA and version footer were pushed off-screen with no way
+  to reach them. Fixed with `overflow-y:auto` on the sidebar.
+- Fixed a mobile (<=770px) top-bar layout bug where the "SYNTHETIC DEMO DATA" pill wrapped to three
+  lines and visually overlapped the breadcrumb and notification icon; top bar now wraps onto its own row
+- Fixed a mobile banner text-wrap bug (`cc-banner`) where flex-wrap squeezed the heading into
+  one word per line; now stacks as a column below 770px
+- Fixed a pre-existing status-badge bug: the "Allow" policy-limit badge (Agent Actions) had no
+  matching CSS rule (only `.status.allowed` existed, not `.status.allow`) and silently rendered
+  as neutral gray instead of green; added the missing alias
+- Added accessible names to icon-only controls that previously relied on a bare glyph or `title`
+  (mobile menu toggle, monitoring-alerts bell, walkthrough-modal close button), `aria-current="page"`
+  on the active sidebar item, and `role="dialog"`/`aria-modal` on the guided-walkthrough modal
+- No changes to business logic, API contracts, authorization/fail-closed behavior, server code, or ADRs
+
+### Root-cause note on the reported "clipped main heading"
+Could not reproduce literal clipping of the page `<h1>` at 1440x900, 1366x768, 1280x800, 1024x768,
+768px, or 390px viewports (verified visually and via DOM `getBoundingClientRect`/`scrollHeight`
+measurement — the heading's box always matched its content height). The sidebar overflow defect
+above is the closest confirmed, measurable clipping bug found in the current UI and has been fixed;
+if the original report refers to something else, it was not reproducible in this audit.
+
+### Exact test results (after the above changes)
+- `npm run lint`: passed, 0 errors
+- `npm run scan:secrets`: passed, 0 findings
+- `npm run typecheck:server`: passed
+- `npm run typecheck:test`: passed
+- `npm test` (`test:api && test:web && test:ui`): **443 passing / 443**, 0 failing
+  (test:api 261, test:web 102, test:ui/vitest 80 — matches the pre-change baseline count exactly)
+- `npm run build` (`tsc --noEmit && vite build`): passed, `dist/index.html` + `dist/assets/*.css` + `dist/assets/*.js` emitted
+
+### Verification method
+Dev server (`npm run dev`) driven headlessly with Playwright/Chromium; screenshots captured at
+1440x900, 1366x768, 1280x800, 1024x768, 768px and 390px for every nav destination, before and
+after the CSS change, plus interactive passes (RAG query, agent proposal, keyboard focus order).
+
+### Outstanding design limitations
+- Dashboard panels (AI portfolio posture, RAG chat, Policy decision) still have more vertical
+  whitespace than content at desktop widths in some states; reducing this further would mean
+  changing panel content/data, which is out of scope (no fabricated metrics or new functionality)
+- No visual regression tooling wired up (screenshots were ad hoc, not stored as a baseline)
+- Real-browser validation was headless Chromium only, not cross-browser
+
+### Git branch, commit scope, and checkpoint status
+- Branch: `feature/enterprise-ui-modernization` (created from `origin/master` at `4324e03`, not from
+  the in-flight `fix/p01-t06-ci-node24` CI branch, to avoid any conflict with that remediation)
+- Commit scope: `src/polish.css`, `src/App.tsx` (accessibility attributes only), `BUILD_CHECKPOINT.md`
+- Checkpoint status: **local engineering checkpoint only** — not merged, not pushed, no milestone closed,
+  pending independent visual review and owner acceptance per the originating prompt's STOP CONDITION
+
 ## Milestone: P01-T02 — Frontend API Reliability and React Behavioral Testing
 
 ### Implemented scope
