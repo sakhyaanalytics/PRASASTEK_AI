@@ -731,3 +731,45 @@ GAP_REGISTER.md Section N added, distinguishing (per this task's explicit instru
 **Next task:** P01-T05 — Architecture Decision Records.
 
 **Status — unambiguous:** P01-T04 is closed for its approved foundation scope only. Deferred RN04 outputs (Evidence/LLM/Tool/inventory-Repository ports, the ADR) and enterprise production controls (trusted identity, durable audit, atomicity fixes, real RAG/LLM/tool integration, cloud deployment) remain outstanding obligations, allocated to future, explicitly-named-where-possible milestones per the traceability table in P01_T04_FOUNDATION_ACCEPTANCE.md Section 7. **Phase 01 is not marked complete.** P01-T05 and P01-T06 have not been started.
+
+## P01-T05 — Architecture Decision Records: proposed, owner review pending (2026-11-21)
+
+**Baseline:** branch `master`, HEAD `f76034b494ad55e2a3752e0f63c7163997dd473e` (P01-T04-CLOSE), clean working tree confirmed at task start. This task is **documentation-only** — no `server/`, `src/`, or `tests/` file, and no `package.json`/`package-lock.json`/`tsconfig*.json`, was created or modified. The 443-passing-test baseline recorded in the P01-T04-S6-D/CLOSE entries above is unchanged and was not rerun, since nothing that could affect it was touched.
+
+### Scope basis
+No dedicated P01-T05/RN05 task-prompt file exists anywhere in this repository or the accessible filesystem — a targeted search of `RN04_source_pack/`, the repository tree, and the local Downloads archive set found none. The authoritative scope for this task is therefore (a) `PHASE_README.md` (recovered in `RN04_source_pack/`): "Create ADRs for data stores, IAM, RAG ACLs, mock tool, AWS hosting and offline fallback," and (b) the more detailed, project-owner-accepted Decision 4 list in `docs/architecture/P01_T04_FOUNDATION_ACCEPTANCE.md` (data stores/persistence, IAM/trusted identity, RAG source authorization, mock-vs-real tool-execution boundaries, AWS hosting, offline fallback, state/audit atomicity, security/privacy/cost implications). No conflict was found between these sources and the task instructions.
+
+### Deliverable
+Eight ADRs plus an index, under `docs/architecture/adr/`:
+- `ADR-001-persistence-repository-ports.md`
+- `ADR-002-trusted-identity-authorization.md`
+- `ADR-003-evidence-admissibility.md`
+- `ADR-004-governed-rag-authorization.md`
+- `ADR-005-llm-integration-boundary.md`
+- `ADR-006-tool-execution-human-approval.md`
+- `ADR-007-aws-hosting-offline-cost.md`
+- `ADR-008-state-audit-atomicity.md`
+- `README.md` — ADR index, dependency sequence, unresolved cross-cutting design choices, and Phase D invariant traceability
+
+Every ADR is marked `PROPOSED — OWNER REVIEW REQUIRED`. None is an approved decision. Each distinguishes current (synthetic/in-memory/unauthenticated) state from proposed target state, names rejected alternatives with trade-offs, and ends with an explicit "Required owner or stakeholder decision" section — no recommendation is represented as accepted.
+
+### GAP-to-ADR traceability
+- ADR-001 ↔ GAP-004 (in-memory, non-durable backend state).
+- ADR-003 ↔ GAP-003 (Evidence Vault stubs; "Critical evidence relationship" gap).
+- ADR-008 ↔ GAP-007, GAP-008, and the Section M agent-workflow extension.
+- ADR-002, ADR-004, ADR-005, ADR-006, ADR-007 map to the P01-T04 Foundation Acceptance Decision 2 deferred-port dispositions (Evidence/LLM/Tool/inventory-Repository ports) and Decision 4's named topics, rather than to a dedicated pre-existing GAP ID.
+
+### What this task did not do
+- Did not approve, select, or implement any architectural option named in any ADR.
+- Did not close GAP-003, GAP-004, GAP-007, GAP-008, or the Section M extension — all remain OPEN in `GAP_REGISTER.md`.
+- Did not alter `docs/architecture/P01_T04_FOUNDATION_ACCEPTANCE.md` or any prior P01-T04 checkpoint entry.
+- Did not provision any AWS resource, select a specific database/LLM/identity vendor as final, or authorize any spend.
+- Did not begin P01-T06, Phase 02, cloud provisioning, real RAG/LLM integration, tool execution, or agent implementation.
+
+### Validation performed
+- `git status --short` reviewed before staging: only the new `docs/architecture/adr/` directory (9 files) plus this file and `GAP_REGISTER.md` changed.
+- `git diff --check` run against the staged documentation change set — reported clean (no whitespace/conflict-marker errors).
+- Cross-references between the ADR index, each ADR, `GAP_REGISTER.md`, and `P01_T04_FOUNDATION_ACCEPTANCE.md` were reviewed for consistency (GAP IDs, decision numbers, and file paths cited match the source documents).
+
+### P01-T05 acceptance recommendation
+**CANDIDATE FOR OWNER REVIEW — not self-accepted.** This task prepared the proposed ADR package per its explicit stop condition; it does not mark P01-T05 complete. Completion requires the project owner (or delegated security architect) to review and explicitly accept, reject, or request revision of each ADR's recommendation and open decision questions, per the ADR index's traceability table.
