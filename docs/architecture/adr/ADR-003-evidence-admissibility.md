@@ -1,8 +1,13 @@
 # ADR-003 — Evidence Ingestion, Admissibility & Version Binding
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** GAP-003, GAP_REGISTER.md "Critical evidence relationship" (Section N), P01-T04 Foundation Acceptance Decision 2 (Evidence port deferral)
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — introduce the Evidence Repository port and a domain-level admissibility fact now, backed by a synthetic adapter only (Option 2)
+**Implementation status:** NOT IMPLEMENTED — no Evidence port exists; GAP-003 and the "Critical evidence relationship" finding remain OPEN
 
 ## Context and business problem
 
@@ -74,3 +79,9 @@ CLAUDE.md's hard invariants state: "Unscanned, expired or quarantined evidence i
 1. Approve introducing the Evidence Repository port and domain-level admissibility fact now, with only a synthetic adapter, ahead of a full S3/scanning pipeline.
 2. Decide the fail-closed default semantics for unknown/missing evidence status (recommended: treat as inadmissible, consistent with every existing fail-closed fact in this codebase).
 3. Assign a future milestone and budget line for the real S3 ingestion/hashing/malware-scanning pipeline.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **RESOLVED.** Introducing the Evidence Repository port and admissibility fact now, with only a synthetic adapter, is approved (Option 2).
+2. **RESOLVED.** The recommended fail-closed default (unknown/missing/expired/quarantined evidence treated as inadmissible) is approved.
+3. **OUTSTANDING.** No future milestone or budget line has been assigned for the real S3 ingestion/hashing/malware-scanning pipeline; this remains unassigned and unfunded.

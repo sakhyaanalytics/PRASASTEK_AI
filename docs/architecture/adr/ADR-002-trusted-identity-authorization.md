@@ -1,8 +1,13 @@
 # ADR-002 — Trusted Identity, Authorization, RBAC & Separation of Duties
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** None assigned a dedicated GAP ID yet; documented throughout `CURRENT_STATE_ARCHITECTURE.md` ("No trusted user identity" disclosures) and `API_CONTRACTS.md` endpoint-by-endpoint "Authorization assumptions" notes; cross-referenced by GAP-007.
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — cloud-neutral "verified identity" port with a Cognito-backed adapter as the first real implementation (Option 3)
+**Implementation status:** NOT IMPLEMENTED — no identity port, JWT validation, or RBAC exists; `role` remains an unauthenticated client-supplied field
 
 ## Context and business problem
 
@@ -74,3 +79,9 @@ Every "role" check in the current system (`role === 'approver'`) is a plain, cli
 1. Approve Cognito (or a named alternative OIDC provider) as the identity provider, and the associated AWS/budget approval.
 2. Approve the cloud-neutral port-abstraction approach versus a direct Cognito-SDK dependency in the application layer.
 3. Decide whether separation-of-duties enforcement is required before or can be deferred past the first real-identity milestone.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **PARTIALLY RESOLVED / OUTSTANDING.** Cognito is accepted as the named target adapter for the identity port (architecture direction); the associated AWS/budget approval for Cognito itself is a separate spend gate under CLAUDE.md and is **NOT GRANTED** by this acceptance — remains outstanding.
+2. **RESOLVED.** The cloud-neutral port-abstraction approach (Option 3) is approved over a direct Cognito-SDK dependency in the application layer.
+3. **OUTSTANDING.** Timing of separation-of-duties enforcement relative to the first real-identity milestone has not been decided and is deferred to the milestone owner.

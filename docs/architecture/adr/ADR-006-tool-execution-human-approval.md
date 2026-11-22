@@ -1,8 +1,13 @@
 # ADR-006 — Governed Tool/Action Execution & Human Approval Boundary
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** P01-T04 Foundation Acceptance Decision 2 (Tool-execution port deferral); mock-agent limitations in `CURRENT_STATE_ARCHITECTURE.md` (workflow 2) and `API_CONTRACTS.md` endpoints 5–6
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — nonce/expiry hardening of the existing mock immediately (Option 2), with real tool execution (Option 3) treated as a separate, explicitly-gated future milestone that must not begin before ADR-002 is implemented
+**Implementation status:** NOT IMPLEMENTED — the mock remains id-bound only, with no nonce/expiry protection; no tool-execution port exists; `executed:false` is unconditional
 
 ## Context and business problem
 
@@ -69,3 +74,9 @@ CLAUDE.md's hard invariant requires the mock CAD 500 refund to remain "one-use, 
 1. Approve nonce/expiry hardening of the existing mock action as the immediate next step (Option 2), independent of any real-execution decision.
 2. Decide whether real tool execution (Option 3) is in scope for any future milestone at all, and if so, name the specific first real tool and its risk classification.
 3. Confirm that real tool execution must not begin before ADR-002 (trusted identity) is implemented and approved.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **RESOLVED.** Nonce/expiry hardening of the existing mock action (Option 2) is approved as the immediate next step, independent of any real-execution decision.
+2. **OUTSTANDING.** Whether real tool execution (Option 3) is ever in scope for any future milestone, and if so which specific first real tool and risk classification, has not been decided — no tool is named or approved.
+3. **RESOLVED.** It is confirmed that real tool execution must not begin before ADR-002 (trusted identity) is implemented and approved — this gating condition is itself part of the approved architecture direction.

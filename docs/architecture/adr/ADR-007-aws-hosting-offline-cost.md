@@ -1,8 +1,13 @@
 # ADR-007 — AWS Hosting, Network Security, Observability, Offline Fallback & Cost Controls
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only — does NOT authorize deployment or spend)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** None assigned a dedicated GAP ID; sourced from `deploy/aws/DEPLOYMENT_GUIDE.md`, `deploy/aws/SECURITY_GATES.md`, and CLAUDE.md's AWS-approval hard invariant
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — IF and when AWS deployment is separately approved, use Option 2 (deploy exactly as documented in `DEPLOYMENT_GUIDE.md`, password-protected synthetic showcase only). **This acceptance does NOT itself authorize AWS deployment, resource provisioning, or spend** — CLAUDE.md's explicit AWS-approval-and-budget gate is a distinct, separate decision not granted here.
+**Implementation status:** NOT IMPLEMENTED — no AWS resource has been provisioned; `deploy/aws/*` remain unexecuted plans
 
 ## Context and business problem
 
@@ -75,3 +80,9 @@ CLAUDE.md requires explicit approval and budget before any AWS deployment, and n
 1. Approve (or decline) AWS deployment of the synthetic showcase per the existing `DEPLOYMENT_GUIDE.md` plan, with an associated AWS budget.
 2. Approve the explicit, disclosed risk that the ECS API is reachable by anyone with its URL, for the synthetic-showcase posture only.
 3. Decide whether to scope offline-fallback behavior as a follow-on design task now or defer it until after the hosting decision is exercised at least once.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **NOT GRANTED — remains outstanding.** This acceptance approves only the architecture *direction* for the deployment plan described in `DEPLOYMENT_GUIDE.md` (Option 2); actual AWS deployment authorization and the associated AWS budget are a separate, explicit gate under CLAUDE.md and are **not** granted by this ADR acceptance.
+2. **NOT ACTIONABLE — contingent on item 1.** The disclosed ECS-reachability risk cannot be "accepted in production" until deployment itself is separately approved; recorded here only as a known characteristic of the Option 2 plan if deployment is later authorized.
+3. **OUTSTANDING.** Offline-fallback behavior scoping has not been decided — no design task has been created or scheduled.

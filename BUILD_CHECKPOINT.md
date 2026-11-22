@@ -771,5 +771,40 @@ Every ADR is marked `PROPOSED — OWNER REVIEW REQUIRED`. None is an approved de
 - `git diff --check` run against the staged documentation change set — reported clean (no whitespace/conflict-marker errors).
 - Cross-references between the ADR index, each ADR, `GAP_REGISTER.md`, and `P01_T04_FOUNDATION_ACCEPTANCE.md` were reviewed for consistency (GAP IDs, decision numbers, and file paths cited match the source documents).
 
-### P01-T05 acceptance recommendation
+### P01-T05 acceptance recommendation (superseded below)
 **CANDIDATE FOR OWNER REVIEW — not self-accepted.** This task prepared the proposed ADR package per its explicit stop condition; it does not mark P01-T05 complete. Completion requires the project owner (or delegated security architect) to review and explicitly accept, reject, or request revision of each ADR's recommendation and open decision questions, per the ADR index's traceability table.
+
+## P01-T05-APPROVE-CLOSE — Owner authorization received; eight ADRs accepted; milestone closed (2026-11-21)
+
+**Baseline:** branch `master`, HEAD `c0eee172ddd64d6ad7ca75005399ac691d34011b` at task start, clean working tree confirmed. This task is **documentation-only** — no `server/`, `src/`, or `tests/` file, and no `package.json`/`package-lock.json`/`tsconfig*.json`, was created or modified. No test suite was rerun; the 443-passing-test baseline (P01-T04-S6-D/CLOSE) is cited as historical verification evidence only, consistent with CLAUDE.md's "state exact results" rule.
+
+**Owner authorization received:** the project owner instructed "what is next step ? Take all as my approvals" on 2026-11-21, interpreted as explicit approval of the eight proposed ADR recommendations' architecture direction, subject to the verification performed in this task (Phase B of the task prompt). Full text, evidence-type distinction, and verification detail are recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md).
+
+**Eight ADRs verified and accepted:** all eight ADRs (`ADR-001` through `ADR-008`) were re-read in full and cross-checked against the seven consistency criteria named in the task prompt (identity-before-production, evidence-before-authorization, authorization-before-RAG-retrieval, deterministic-policy-independent-of-LLM, independent-approval-before-tool-execution, transactional-atomicity, deployment/cost alignment). No material architectural contradiction or unaddressed critical defect was found. Each ADR's status changed from `PROPOSED — OWNER REVIEW REQUIRED` to `ACCEPTED — OWNER APPROVED (architecture direction only)`, with approval date (2026-11-21), approval authority (project owner, conversational instruction — not a signature), approval evidence link, decision scope (architecture direction only), and implementation status (NOT IMPLEMENTED for all eight) recorded directly in each ADR file. Each ADR also gained a "Disposition of owner/stakeholder decisions" section naming exactly which of its three numbered "Required owner or stakeholder decision" items were resolved by this acceptance versus which remain outstanding (vendor selection, AWS/Cognito/Bedrock/Snowflake/RDS budget approval, specific real-tool naming, deployment authorization).
+
+**Architecture acceptance record created:** [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md) — milestone identity, owner authorization and date, verified baseline, approved eight-ADR inventory, accepted architectural directions, outstanding implementation obligations, GAP-to-ADR traceability, deployment/spending exclusions, evidence of validation, and formal closure status.
+
+**ADRs remain subject to implementation prerequisites — no port, adapter, or transactional fix exists.** The ADR index (`docs/architecture/adr/README.md`) and `GAP_REGISTER.md` (new Section Q) were updated to reflect each ADR's new status while explicitly preserving every open finding:
+- GAP-007 and GAP-008 remain **OPEN**.
+- The agent state/audit inconsistency (GAP_REGISTER.md Section M) remains **OPEN**.
+- Evidence-admissibility implementation remains outstanding (GAP-003 OPEN).
+- Trusted identity remains outstanding (no dedicated GAP ID; ADR-002 direction accepted, not implemented).
+- Durable audit/persistence remains outstanding (GAP-004 OPEN).
+- Real RAG source authorization remains outstanding (ADR-004 direction accepted, not implemented).
+- LLM and tool integrations remain deferred — ADR-005/ADR-006 directions accepted, not implemented, and not separately authorized.
+- **AWS deployment is explicitly NOT authorized by this task** — ADR-007's direction is accepted only for if/when deployment is separately approved with its own budget; this task does not grant that approval.
+
+**No executable application change was made.** No test file, package file, or dependency manifest changed.
+
+### Validation performed
+- `git branch --show-current` / `git rev-parse HEAD` / `git status --porcelain`: confirmed branch `master`, HEAD `c0eee172ddd64d6ad7ca75005399ac691d34011b`, clean working tree, matching the task's expected baseline exactly.
+- All eight ADR files, the ADR index, `P01_T04_FOUNDATION_ACCEPTANCE.md`, `GAP_REGISTER.md`, `CURRENT_STATE_ARCHITECTURE.md`, and `API_CONTRACTS.md` were read in full before any edit.
+- Every ADR recommendation was verified against the ADR's own actual file content, not the index summary alone.
+- The ADR index was cross-checked against each ADR's updated status for consistency.
+- All previously-open findings (GAP-003, GAP-004, GAP-007, GAP-008, Section M, GAP-000) were confirmed to remain open/unchanged in `GAP_REGISTER.md`.
+- `git diff --check`: clean (no whitespace/conflict-marker errors).
+- `git status --short` (pre-commit): reviewed — only the intended documentation files changed.
+- A full regression test run was not performed for this documentation-only acceptance, per the task's explicit instruction; the existing 443-test baseline is reported as historical verification, not a fresh result.
+
+### Next milestone
+**P01-T06 — CI and Quality Gates.** Not started. Phase 01 is **not** marked complete. Production readiness is **not** achieved.

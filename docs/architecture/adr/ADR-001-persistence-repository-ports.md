@@ -1,8 +1,13 @@
 # ADR-001 — Persistence, Repository Ports & Database Selection
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** GAP-004, GAP-000 (provenance), P01-T04 Foundation Acceptance Decision 2 (Repository — systems/evidence inventory port deferral)
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — PostgreSQL behind the existing injected ports (Option 2), adapter-only migration approach, no domain/application code change
+**Implementation status:** NOT IMPLEMENTED — no Postgres adapter exists; all state remains in-memory (GAP-004 unchanged, still OPEN)
 
 ## Context and business problem
 
@@ -87,3 +92,9 @@ This recommendation also resolves the deferred systems/evidence inventory Reposi
 1. Approve (or defer) AWS/budget authorization for an RDS/Aurora PostgreSQL instance.
 2. Approve the recommended "adapter-only" migration approach versus an interim SQLite step.
 3. Assign a future milestone to implement the systems/evidence inventory Repository port on the same database.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **NOT GRANTED — remains outstanding.** AWS/budget authorization for RDS/Aurora is a separate spend/deployment gate under CLAUDE.md ("No secrets, regulated customer data, or AWS deployment without explicit approval and budget") and is explicitly not covered by this architecture-direction approval.
+2. **RESOLVED.** The adapter-only migration approach (Option 2) is approved as the architecture direction; the SQLite-interim alternative is not adopted.
+3. **OUTSTANDING.** No future milestone or owner has been assigned for the systems/evidence inventory Repository port; this remains unassigned.

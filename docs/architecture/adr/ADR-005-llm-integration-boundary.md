@@ -1,8 +1,13 @@
 # ADR-005 — LLM Integration Boundary & Deterministic Policy Enforcement
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** P01-T04 Foundation Acceptance Decision 2 (LLM port deferral)
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — a narrowly-scoped, generation-only LLM port (Option 2), reusing the existing `generateAnswer` seam, with explanatory-text generation (Option 3) as an in-scope secondary extension; the LLM never sets a decision/outcome field
+**Implementation status:** NOT IMPLEMENTED — no LLM port or Bedrock integration exists; `generateAnswer` still returns two fixed strings
 
 ## Context and business problem
 
@@ -65,3 +70,9 @@ PRASASTEK AI's core design principle (CLAUDE.md, reinforced by this task's Phase
 1. Approve the "generation-only" scope boundary (LLM never sets a decision/outcome field) as a standing architectural rule, not just a current-implementation fact.
 2. Approve Bedrock as the specific model host, with associated budget, versus an alternative or continued two-fixed-string placeholder.
 3. Decide whether explanatory-text generation (Option 3) is in scope for the same milestone as RAG answer generation (Option 2) or deferred separately.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **RESOLVED.** The "generation-only" scope boundary — the LLM never sets a `decision`/`effect`/`legalGate`/`controlGate`/`authorizationGate`/`approvalStatus` field — is approved as a standing architectural rule.
+2. **PARTIALLY RESOLVED / OUTSTANDING.** Bedrock is accepted as the named target model host (architecture direction); the associated AWS/budget approval is **NOT GRANTED** by this acceptance — remains a separate, outstanding decision.
+3. **OUTSTANDING.** Whether explanatory-text generation (Option 3) is in scope for the same milestone as RAG answer generation (Option 2), or deferred separately, has not been decided.

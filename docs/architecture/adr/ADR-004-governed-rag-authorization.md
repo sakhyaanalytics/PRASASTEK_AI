@@ -1,8 +1,13 @@
 # ADR-004 — Governed RAG Source-Level Authorization & Citation Assurance
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** RAG-specific limitations in `CURRENT_STATE_ARCHITECTURE.md` (workflow 3) and `API_CONTRACTS.md` endpoint 7; P01-T04 Foundation Acceptance — RAG port reclassified IMPLEMENTED (synthetic adapter only)
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — generalize the existing fail-closed gate to a real per-source entitlement port now (Option 2), with Snowflake Cortex Search named as the target real adapter (Option 3)
+**Implementation status:** NOT IMPLEMENTED — the gate remains a lexical keyword match over query text; no entitlement port or real retrieval backend exists
 
 ## Context and business problem
 
@@ -69,3 +74,9 @@ CLAUDE.md's hard invariant states: "Unauthorized RAG chunks absent from retrieva
 1. Approve generalizing the existing keyword-fact gate to a real per-source entitlement check as the next RAG milestone.
 2. Approve (separately, with budget) Snowflake Cortex Search as the real retrieval backend, versus an alternative vector-store choice.
 3. Decide whether the 600-character truncation defect is fixed immediately or tracked as its own follow-up item.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **RESOLVED.** Generalizing the existing keyword-fact gate to a real per-source entitlement check (Option 2) is approved as the next RAG architecture milestone's direction.
+2. **PARTIALLY RESOLVED / OUTSTANDING.** Snowflake Cortex Search is accepted as the named target retrieval backend (architecture direction); the associated budget/vendor commitment is **NOT GRANTED** by this acceptance — remains a separate, outstanding decision.
+3. **OUTSTANDING.** Whether the 600-character truncation-before-detection defect is fixed immediately or tracked as a follow-up item has not been decided.

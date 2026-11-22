@@ -319,3 +319,17 @@ Eight proposed ADRs plus an index were prepared under [docs/architecture/adr/](d
 - AWS hosting, offline fallback, and cost ([ADR-007](docs/architecture/adr/ADR-007-aws-hosting-offline-cost.md)) has no dedicated prior GAP ID; this entry does not create one, since the underlying facts (unexecuted `deploy/aws/*` plans, no AWS resource provisioned) were already disclosed in Section D above.
 
 **Disposition:** This section records that the ADR-allocation obligation named in Section N/O (Decision 4) has been **acted on by drafting the proposed package**, not that the obligation is discharged — discharge requires project-owner review and an explicit accept/reject/revise decision per ADR, per the traceability table in `docs/architecture/adr/README.md`. No code, test, dependency, or configuration file was changed to produce this section or the ADR package it references.
+
+## Q. P01-T05-APPROVE-CLOSE — Owner approval of the eight ADRs' architecture direction (2026-11-21)
+
+The project owner explicitly authorized "what is next step ? Take all as my approvals" on 2026-11-21, interpreted (per the task instruction that requested this closure) as explicit approval of the eight proposed ADR recommendations under `docs/architecture/adr/`, subject to the verification recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md). All eight ADRs were re-read in full and cross-checked for consistency before acceptance; no material architectural contradiction was found. Each ADR's status changed from `PROPOSED — OWNER REVIEW REQUIRED` to `ACCEPTED — OWNER APPROVED (architecture direction only)`, with an added "Disposition of owner/stakeholder decisions" section naming exactly which vendor/budget/implementation decisions remain outstanding and NOT granted by this acceptance (most notably: ADR-007's AWS deployment and budget authorization is explicitly **not** granted).
+
+**No finding in this register is closed, reclassified, or reduced in severity by this section — architecture-direction approval is a decision about what to build next, not evidence that it has been built:**
+
+- GAP-004 (backend persistence, in-memory) — ADR-001's direction accepted. Remains **OPEN**.
+- GAP-003 (Evidence Vault stubs) and the "Critical evidence relationship" finding — ADR-003's direction accepted. Remains **OPEN**.
+- GAP-007, GAP-008, and the Section M agent-workflow extension — ADR-008's direction accepted, including the owner's explicit confirmation that all three remain OPEN until the real transactional fix is implemented and validated (not merely approved in writing). All three remain **OPEN**.
+- The four P01-T04 Decision 2 deferred-port dispositions (Evidence, LLM, Tool, inventory-Repository) remain **OWNER ACCEPTED FOR FOUNDATION DEFERRAL, NOT IMPLEMENTED** — ADR-002, ADR-004, ADR-005, and ADR-006's directions are now additionally accepted, but implementation status for all four is unchanged.
+- GAP-000 (canonical reference provenance) — unchanged; this section does not reopen or re-litigate its administrative closure (Sections I/J/N/O).
+
+**What this section does not do:** does not authorize any AWS resource, vendor contract, or spend; does not implement any port, adapter, or transactional fix; does not modify any application source, test, dependency, or configuration file; does not begin P01-T06, Phase 02, cloud provisioning, real RAG/LLM integration, tool execution, or agent implementation.

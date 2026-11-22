@@ -1,8 +1,13 @@
 # ADR-008 — State/Audit Transactional Consistency
 
-**Status:** PROPOSED — OWNER REVIEW REQUIRED
+**Status:** ACCEPTED — OWNER APPROVED (architecture direction only)
 **Phase:** P01-T05 (Architecture Decision Records)
 **Related GAP IDs:** GAP-007, GAP-008, GAP_REGISTER.md Section M (agent propose/resolve extension of the same root cause)
+**Approval date:** 2026-11-21
+**Approval authority:** Project owner — user-provided authorization ("what is next step ? Take all as my approvals")
+**Approval evidence:** Explicit owner instruction dated 2026-11-21, recorded in [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../P01_T05_ARCHITECTURE_ACCEPTANCE.md)
+**Decision scope:** Architecture direction only — real database transaction wrapping state + audit writes (Option 2), sequenced to land together with ADR-001's PostgreSQL adoption, across all three affected services
+**Implementation status:** NOT IMPLEMENTED — GAP-007, GAP-008, and the Section M extension remain OPEN; this ADR's acceptance does not resolve them (resolution requires ADR-001 first, then the validated transactional fix)
 
 ## Context and business problem
 
@@ -69,3 +74,9 @@ Phase D invariant 5 (this task) requires audit integrity and state consistency t
 1. Approve sequencing this fix to land together with ADR-001's PostgreSQL adoption, rather than attempting an interim in-memory reordering fix.
 2. Confirm that all three affected services (approval, monitoring, agent propose/resolve) must be remediated together under one implementation milestone.
 3. Approve the acceptance criterion that GAP-007/GAP-008/Section M remain OPEN until the transactional fix is validated, not closed by this ADR's existence alone.
+
+## Disposition of owner/stakeholder decisions (2026-11-21)
+
+1. **RESOLVED.** Sequencing this fix to land together with ADR-001's PostgreSQL adoption (rather than an interim in-memory reordering fix) is approved.
+2. **RESOLVED.** It is confirmed that all three affected services (approval, monitoring, agent propose/resolve) must be remediated together under one implementation milestone.
+3. **RESOLVED.** It is approved that GAP-007, GAP-008, and the Section M extension remain OPEN in `GAP_REGISTER.md` until the real transactional fix is implemented and validated — this ADR's acceptance does not itself close any of them.
