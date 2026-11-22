@@ -21,7 +21,7 @@ Source for every step below: [`src/App.tsx`](../../src/App.tsx) (`doRisk`,
 6. The route sends `200` with the response body; the frontend classifies it with
    `classifyRiskOutcome`, logs a client-side `RISK` audit row, shows a success toast, and renders
    the three gate badges (see the UI-wiring caveat in
-   [technical-design.md](./technical-design.md#known-architectural-limitations)).
+   [technical-design.md](./technical-design.md#13-known-architectural-limitations)).
 
 ```mermaid
 sequenceDiagram

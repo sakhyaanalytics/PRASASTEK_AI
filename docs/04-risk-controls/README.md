@@ -34,7 +34,7 @@ aggregate score, because each question has a different owner and a different fai
 Collapsing these into a single score would let a strong result on one gate paper over a failure
 on another. Keeping them as named, independently inspectable gates is what makes the "why was
 this blocked/held" explanation possible, and is why the gate precedence (see
-[functional-guide.md](./functional-guide.md#business-rules-and-validation)) treats a prohibited
+[functional-guide.md](./functional-guide.md#7-business-rules-and-validation)) treats a prohibited
 legal result as an outright block that no amount of passing controls or prior authorization can
 override, and treats any unknown or failing fact elsewhere as a hold rather than a silent
 approval.
@@ -91,6 +91,6 @@ a disclosed enterprise capability gap, not an oversight that was missed and left
 see `GAP_REGISTER.md`'s "Critical evidence relationship" finding and
 [`docs/architecture/CURRENT_STATE_ARCHITECTURE.md`](../architecture/CURRENT_STATE_ARCHITECTURE.md)'s
 "Governance decision rules | M02" row. See
-[technical-design.md](./technical-design.md#known-architectural-limitations) for the full list of
+[technical-design.md](./technical-design.md#13-known-architectural-limitations) for the full list of
 current limitations, including the three-hardcoded-fixture scope and the absence of a real policy
 source.

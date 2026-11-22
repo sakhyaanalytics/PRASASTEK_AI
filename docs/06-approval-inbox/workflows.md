@@ -56,7 +56,7 @@ Key points this diagram makes explicit:
   together, in that fixed order, on the authorized branch.
 - The UI's displayed error text on a 403 is the frontend's generic HTTP-failure message, not the
   backend's literal `"Independent approver role required"` string (see
-  [technical-design.md §10](./technical-design.md#error-handling)).
+  [technical-design.md §10](./technical-design.md#10-error-handling)).
 
 ## 2. GAP-007 disclosed risk scenario — status write succeeds, audit write throws
 
@@ -98,5 +98,5 @@ slice. [ADR-008](../architecture/adr/ADR-008-state-audit-atomicity.md) proposes 
 direction only, not implemented) wrapping both writes in one real database transaction once
 ADR-001's persistence work lands, which would make this exact sequence impossible by making the
 two writes atomic rather than sequential. See
-[technical-design.md §11](./technical-design.md#audit-behavior-and-the-gap-007-atomicity-issue)
+[technical-design.md §11](./technical-design.md#11-audit-behavior-and-the-gap-007-atomicity-issue)
 for the full write-up.

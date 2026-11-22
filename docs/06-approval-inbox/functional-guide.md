@@ -141,7 +141,7 @@ of anything; it only drives this screen's badge and the Overview "Awaiting revie
   `approvalError` strip and toast show "The approval request was rejected. No approval decision
   was recorded." (the UI does not surface the backend's literal `"Independent approver role
   required"` message; see
-  [technical-design.md](./technical-design.md#error-handling)). The status badge and audit trail
+  [technical-design.md](./technical-design.md#10-error-handling)). The status badge and audit trail
   are unchanged, matching the backend's guarantee that a 403 never mutates state.
 - **Network/backend unreachable:** "Could not reach the approval service. No approval decision
   was recorded."
@@ -182,7 +182,7 @@ registry or the Risk & Controls assessment.
 - **GAP-007 — approval/audit atomicity risk (open, accepted-for-deferral).** The status write and
   the audit write are two separate, non-transactional steps; if the audit write fails after the
   status write already succeeded, the status changes with no corresponding audit record. See
-  [technical-design.md](./technical-design.md#audit-behavior-and-the-gap-007-atomicity-issue) and
+  [technical-design.md](./technical-design.md#11-audit-behavior-and-the-gap-007-atomicity-issue) and
   [workflows.md](./workflows.md) for the full detail and a diagram of this specific risk.
 - **No durable or signed record.** The approval status is a single in-memory value; it resets to
   `PENDING` on every server restart and has no tamper-evidence of any kind.

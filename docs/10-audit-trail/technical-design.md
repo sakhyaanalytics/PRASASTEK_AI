@@ -11,7 +11,7 @@ it only renders what the shared `recordAudit` port already wrote, and what the c
 
 ```mermaid
 flowchart LR
-    subgraph Backend services -- fan-in via recordAudit port --
+    subgraph Backend["Backend services — fan-in via recordAudit port"]
         RISK["riskEvaluationService\n(server/index.mjs:33)"]
         AGENT["agentGovernanceService\n(server/index.mjs:35)"]
         RAG["ragQueryService\n(server/index.mjs:36)"]

@@ -54,7 +54,7 @@ This text describes the *intended* separation of duties. It is policy copy displ
 viewer, not an enforced rule: nothing in `server/` checks who proposed AI-002, who validated its
 evidence, or whether the current caller is a different principal from either — `role` is an
 unauthenticated string the client sends on every request, and any persona can be selected by
-anyone with the picker. See [technical-design.md](./technical-design.md#auth-authz-behavior) for
+anyone with the picker. See [technical-design.md](./technical-design.md#9-authauthz-behavior) for
 the precise authorization behavior.
 
 ## In this module
@@ -88,7 +88,7 @@ if the audit write throws after the status write already succeeded, the approval
 changed with no corresponding audit record. This is **open**, accepted by the project owner as a
 disclosed deferral (not fixed), with a proposed-but-not-implemented remediation direction in
 [ADR-008](../architecture/adr/ADR-008-state-audit-atomicity.md). See
-[technical-design.md](./technical-design.md#audit-behavior-and-the-gap-007-atomicity-issue) for
+[technical-design.md](./technical-design.md#11-audit-behavior-and-the-gap-007-atomicity-issue) for
 the full detail.
 
 Last verified against source: 2026-11-21.

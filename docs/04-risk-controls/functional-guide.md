@@ -41,7 +41,7 @@ is currently selected (`chosen`), not read back from the `legalGate`/`controlGat
 three registered demo systems the two happen to agree, because the hardcoded `stages` branches
 mirror the hardcoded backend fixtures exactly — but the badge values are not literally driven by
 the API response object. This is a UI wiring characteristic worth knowing before extending the
-module (see [technical-design.md](./technical-design.md#known-architectural-limitations)).
+module (see [technical-design.md](./technical-design.md#13-known-architectural-limitations)).
 
 ## 4. Navigation and UI actions
 
@@ -76,7 +76,7 @@ not itself call the API, and the button label switches to "Assessing…" and dis
 6. **Observe the audit/log side effect.** A successful call logs one `RISK` audit event
    client-side and shows a toast: `"<id> → <decision> (synthetic backend decision)"`. The backend
    also records exactly one `RISK` audit event per call (see
-   [technical-design.md](./technical-design.md#audit-behavior)).
+   [technical-design.md](./technical-design.md#11-audit-behavior)).
 
 ## 6. Field and status meanings
 
@@ -171,7 +171,7 @@ three registered systems have explicit fixture mappings).
   `GAP_REGISTER.md`'s "Critical evidence relationship" finding.
 - **UI gate badges are keyed by selected system id, not by the live API response fields** — see
   section 3 above and
-  [technical-design.md](./technical-design.md#known-architectural-limitations).
+  [technical-design.md](./technical-design.md#13-known-architectural-limitations).
 - **No authentication or authorization on the endpoint itself.** Any caller may evaluate any
   registered system id; there is no identity check.
 - **`policyVersion` is a fixed literal** (`'demo-v1'`), not a real versioned policy artifact.
@@ -199,7 +199,7 @@ Actual authorization is a separate, human decision made in the Approval Inbox.
 **Why does `AI-003` show `BLOCKED` instead of a review state?**
 Because its legal applicability fact is `PROHIBITED`, which the precedence rule blocks outright —
 its control and authorization facts are irrelevant to that outcome (see
-[technical-design.md](./technical-design.md#domain-services-and-business-rules)).
+[technical-design.md](./technical-design.md#5-domain-services-and-business-rules)).
 
 **Can I evaluate a system that is not `AI-001`/`AI-002`/`AI-003`?**
 Only if it exists in the registered systems list and the request reaches the backend; any
