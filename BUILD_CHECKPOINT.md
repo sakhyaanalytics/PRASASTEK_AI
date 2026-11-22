@@ -705,3 +705,29 @@ GAP_REGISTER.md Section N added, distinguishing (per this task's explicit instru
 
 ### P01-T04 recommendation
 **CONDITIONAL CANDIDATE**, improved from the prior S6-C assessment: the three specific gaps that produced that rating (uncompiled DTOs, unreconciled port matrix, undecided ADR allocation) are now addressed with verified evidence rather than open questions. P01-T04 closure itself still requires milestone-owner sign-off on: the four DEFERRED port dispositions, the ADR-to-P01-T05 allocation, and the pre-existing GAP-007/GAP-008/OpenAPI/synthetic-demo limitations carried forward unchanged from S5/S6-B. This is not a PASS CANDIDATE recommendation, because those owner decisions are outstanding, not because any newly-identified technical defect remains unaddressed.
+
+## P01-T04-CLOSE — FOUNDATION ACCEPTED WITH EXPLICIT DEFERRALS (2026-11-21)
+
+**Owner authorization date:** 2026-11-21. The project owner explicitly authorized "P01-T04 foundation acceptance with the six proposed dispositions" and directed this controlled, documentation-only closure, stopping before P01-T05. Full text and evidence-type distinction recorded in [docs/architecture/P01_T04_FOUNDATION_ACCEPTANCE.md](docs/architecture/P01_T04_FOUNDATION_ACCEPTANCE.md) Section 2.
+
+**Acceptance decision:** FOUNDATION ACCEPTED WITH EXPLICIT DEFERRALS — closing exactly the three CONDITIONAL CANDIDATE gaps named by the S6-D recommendation above (port-disposition sign-off, ADR allocation, carried-forward atomicity/OpenAPI/synthetic-demo limitations), by owner acceptance rather than further implementation.
+
+**Previous S6-D implementation commit:** `791758c7da92a62f688000092b9c2cd3c63459b5` (P01-T04-S6-B baseline for S6-D) → S6-D itself committed at `164a3d292862c5e8d8bd9145d2046e466d179854`, which is the accepted baseline for this closure.
+
+**S6-E independent verification baseline:** 443/443 tests passing (261 backend/API + 102 client + 80 React UI), server TypeScript check passing, test TypeScript check passing, lint passing, secret scan passing, build passing, clean git working tree — cited as previously recorded verification evidence, numerically identical to this file's own P01-T04-S6-D "Full validation results" entry above. No "S6-E" report file exists as a separate repository artifact (confirmed by a repository-wide search at this closure); this closure did not rerun the suite itself. See P01_T04_FOUNDATION_ACCEPTANCE.md Section 3 for the full distinction between locally retained and externally reported evidence.
+
+**Reference to the formal acceptance record:** [docs/architecture/P01_T04_FOUNDATION_ACCEPTANCE.md](docs/architecture/P01_T04_FOUNDATION_ACCEPTANCE.md) (new).
+
+**Requirement provenance:** this closure is built from `CLAUDE.md`, this file's own prior P01-T04 entries, `GAP_REGISTER.md`, `docs/architecture/API_CONTRACTS.md`/`CURRENT_STATE_ARCHITECTURE.md`, and the recovered, hash-verified `RN04_source_pack/` (a working-brand adaptation, not the independently authenticated pre-adaptation original — distinction preserved, not claimed away).
+
+**Six owner dispositions recorded** (full text in P01_T04_FOUNDATION_ACCEPTANCE.md Section 5): (1) the `.d.ts`+JSDoc+`allowJs`/`checkJs` TypeScript contract approach accepted, scoped to the ten named files only; (2) Evidence, LLM, Tool, and inventory-Repository port deferrals accepted — none implemented; (3) deterministic pure-domain policy architecture accepted as sufficient for this foundation; (4) ADR allocation to P01-T05 accepted — no ADR delivered; (5) the recovered, hash-verified RN04 adaptation accepted as the operative requirements source, pre-adaptation original still unverified; (6) GAP-007, GAP-008, and the agent-workflow audit/state inconsistency accepted as deferred, non-blocking, still-OPEN risks.
+
+**Remaining production blockers:** no trusted identity/authentication, no durable/tamper-evident audit ledger, no real RAG/LLM/tool integration, in-memory-only state throughout, GAP-007/GAP-008 atomicity unresolved, no ADR, no cloud deployment authorization — full list in P01_T04_FOUNDATION_ACCEPTANCE.md Sections 6–7.
+
+**Confirmation that no executable implementation changed in this closure:** verified — only `docs/architecture/P01_T04_FOUNDATION_ACCEPTANCE.md` (new), `docs/architecture/API_CONTRACTS.md`, `docs/architecture/CURRENT_STATE_ARCHITECTURE.md`, `GAP_REGISTER.md`, and this file were touched. No file under `server/`, `src/`, or `tests/`, and no `package.json`/`package-lock.json`/`tsconfig*.json`, was modified by this closure.
+
+**Closure commit hash:** recorded in this session's final execution report (captured after the Phase H commit; not back-filled into this entry per this task's explicit instruction not to create a second commit to backfill a hash).
+
+**Next task:** P01-T05 — Architecture Decision Records.
+
+**Status — unambiguous:** P01-T04 is closed for its approved foundation scope only. Deferred RN04 outputs (Evidence/LLM/Tool/inventory-Repository ports, the ADR) and enterprise production controls (trusted identity, durable audit, atomicity fixes, real RAG/LLM/tool integration, cloud deployment) remain outstanding obligations, allocated to future, explicitly-named-where-possible milestones per the traceability table in P01_T04_FOUNDATION_ACCEPTANCE.md Section 7. **Phase 01 is not marked complete.** P01-T05 and P01-T06 have not been started.
