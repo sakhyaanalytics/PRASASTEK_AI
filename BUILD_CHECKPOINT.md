@@ -808,3 +808,82 @@ Every ADR is marked `PROPOSED — OWNER REVIEW REQUIRED`. None is an approved de
 
 ### Next milestone
 **P01-T06 — CI and Quality Gates.** Not started. Phase 01 is **not** marked complete. Production readiness is **not** achieved.
+
+## P01-T06 — CI and engineering quality gates established (2026-11-21)
+
+**Baseline:** branch `master`, HEAD `d9a517b95dc2c648813eab58379b86e9ab0c2d71` (P01-T05-APPROVE-CLOSE) at task start, clean working tree confirmed. No git remote is configured in this repository (`git remote -v` returns nothing).
+
+### Authoritative requirements used
+No dedicated canonical P01-T06/RN06 source document exists in this repository or the accessible filesystem (the same GAP-000 reference-access condition already recorded for every prior task). This task's own prompt is the operative requirements source: it explicitly names `.github/workflows/`, GitHub Actions-specific controls (`contents: read` permissions, no `pull_request_target`, SHA-pinned actions), and GitHub-style branch-protection terminology (required status checks, PR review) throughout Phases B–E. That level of GitHub Actions-specific detail is treated as the explicit provider decision for this task, distinct from a repository-level approval recorded elsewhere — **no git remote exists, so this is not corroborated by an established hosted-CI history; hosted execution has not run and cannot be claimed.**
+
+### CI workflow implemented
+`.github/workflows/ci.yml` — one job (`quality-gates`) on `ubuntu-latest`:
+- **Triggers:** `pull_request` → `master`, `push` → `master`, `workflow_dispatch` (manual).
+- **Permissions:** `contents: read` only (no write, no id-token, no other scope).
+- **Actions used, SHA-pinned:** `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (`v7.0.1`), `actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1` (`v7.1.0`); both SHAs independently verified against the tag refs via `gh api repos/actions/<repo>/git/refs/tags/<tag>` in this session, not guessed.
+- **Node:** `22.12.0` (matches `package.json` `engines.node: ">=22.12.0"` exactly), `cache: npm`.
+- **Steps, in order, none with `continue-on-error`:** `npm ci` → `npm run lint` → `npm run scan:secrets` → `npm run typecheck:server` → `npm run typecheck:test` → `npm test` → `npm run build`. `npm test` runs `test:api && test:web && test:ui` once each; no suite is invoked twice.
+- **No deployment step of any kind** — the workflow only validates; it does not build a container, publish an artifact, or contact any cloud provider.
+
+### Security controls applied
+- Least-privilege `permissions: contents: read` at the workflow level (no job-level override).
+- No secrets block, no AWS/cloud credential, no environment-protected deployment target referenced anywhere in the file.
+- No `pull_request_target` trigger (PR validation runs in the PR's own untrusted context only, via `pull_request`).
+- No shell interpolation of any PR-controlled value (branch name, PR title, commit message) into a `run:` step — every `run:` line is a fixed `npm` command with no templated `${{ ... }}` expression.
+- Every third-party action reference is pinned to a commit SHA, not a mutable tag.
+- `npm ci` installs only from the committed `package-lock.json` (`lockfileVersion: 3`); no floating-version install.
+
+### Local validation results (exact)
+Re-run against the current working tree after adding the workflow file (no application/test/dependency file was touched by this task):
+- `npm run lint`: **0 errors, 0 warnings** (exit 0)
+- `npm run scan:secrets`: **0 findings** (exit 0)
+- `npm run typecheck:server` (`tsc --project tsconfig.server.json --noEmit`): passed, no errors (exit 0)
+- `npm run typecheck:test` (`tsc --project tsconfig.test.json --noEmit`): passed, no errors (exit 0)
+- `npm run test:api`: **261 passing / 261** (exit 0)
+- `npm run test:web`: **102 passing / 102** (exit 0)
+- `npm run test:ui`: **80 passing / 80** (exit 0)
+- `npm test` (aggregate): **443 passing / 443**, 0 failing, 0 skipped — **matches the 443-test baseline exactly; no test added, removed, or changed by this task**
+- `npm run build` (`tsc --noEmit && vite build`): passed, `dist/index.html` + `dist/assets/*.css` + `dist/assets/*.js` emitted (exit 0)
+- `git diff --check`: clean, no whitespace/conflict-marker errors (exit 0)
+- Workflow YAML syntax: validated by parsing `.github/workflows/ci.yml` with `python -c "import yaml; yaml.safe_load(open(...))"` — parsed without error.
+
+**LOCAL VALIDATION PASSED.** **REMOTE GITHUB ACTIONS EXECUTION NOT YET VERIFIED** — there is no git remote configured, nothing has been pushed, and no hosted workflow run exists to point to. No hosted CI result is claimed.
+
+### Files created or modified
+- `.github/workflows/ci.yml` (new)
+- `BUILD_CHECKPOINT.md` (this entry)
+- `GAP_REGISTER.md` (traceability note only — see Section R)
+
+### Branch protection recommendations (documentation only — not applied via any API)
+For the `master` branch, once a remote exists:
+- Require a pull request before merging (no direct pushes to `master`).
+- Require the status check named **`Quality gates (lint, secrets, typecheck, test, build)`** (the exact job name in `ci.yml`) to pass before merging.
+- Do not allow administrators to bypass the required check.
+- Require at least one independent code review approval before merging (consistent with CLAUDE.md's "self-approval denied" / independent-authorization invariant applied to engineering review).
+- Keep `master` marked as a protected branch.
+No GitHub API call was made and no repository setting was changed by this task — these are recommendations only, to be applied manually by a repository administrator once GitHub hosting is established.
+
+### Remaining CI limitations
+- No git remote is configured; the workflow has never executed on GitHub's infrastructure. Everything above is local-environment evidence only.
+- No caching beyond `setup-node`'s built-in `npm` cache was added; no build-artifact caching, since none is needed for a validate-only workflow.
+- No status-check-to-branch-protection wiring exists yet — Phase E above is a recommendation, not a configured setting.
+- Windows-only local validation was performed in this session (this repository's prior checkpoints have also only ever validated on Windows); the workflow itself runs on `ubuntu-latest`, so first hosted execution is also the first validation of this codebase's checks on Linux — a platform difference not previously exercised.
+- Secret-scanning and lint remain working-tree/point-in-time checks (unchanged pre-existing limitation, see P01-T03 above); CI running them on every PR raises their effective frequency but does not change their scanning depth.
+
+### Evidence required for formal P01-T06 acceptance
+1. A git remote (GitHub repository) configured and this branch/commit pushed to it.
+2. At least one actual hosted Actions run completing with a visible pass/fail result for the `quality-gates` job, linkable by run URL or ID.
+3. A deliberately-broken check (e.g., a temporary lint violation) shown to fail that same hosted job, confirming the gate is not silently skipped or soft-failing.
+4. Branch protection actually configured on `master` in GitHub's repository settings (not merely recommended here), naming the exact required check above.
+5. Project-owner/repository-administrator sign-off that the recommended branch-protection settings were applied as documented.
+
+### What this task did not do
+- Did not push any commit, branch, or tag to any remote.
+- Did not call the GitHub API to enable branch protection or any repository setting.
+- Did not provision any cloud resource, deploy any artifact, or modify any `deploy/aws/*` file.
+- Did not modify any `src/`, `server/`, or `tests/` file, and did not change `package.json`/`package-lock.json`.
+- Did not modify any P01-T04 or P01-T05 acceptance record.
+- Did not mark hosted CI as verified, did not close P01-T06, and did not begin P01-T07 or Phase 02.
+
+### P01-T06 acceptance recommendation
+**CANDIDATE — LOCAL EVIDENCE ONLY, NOT SELF-CLOSED.** The CI workflow is implemented, locally validated end-to-end (443/443 tests, clean lint/secret-scan/typecheck/build, valid YAML), and security-reviewed against the required controls. Formal P01-T06 closure requires the five items listed above (a real push, a real hosted run, a real intentional-failure demonstration, actual branch-protection configuration, and owner sign-off) — none of which this task is authorized or able to perform without further instruction and, for the push, explicit approval.

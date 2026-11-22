@@ -333,3 +333,11 @@ The project owner explicitly authorized "what is next step ? Take all as my appr
 - GAP-000 (canonical reference provenance) — unchanged; this section does not reopen or re-litigate its administrative closure (Sections I/J/N/O).
 
 **What this section does not do:** does not authorize any AWS resource, vendor contract, or spend; does not implement any port, adapter, or transactional fix; does not modify any application source, test, dependency, or configuration file; does not begin P01-T06, Phase 02, cloud provisioning, real RAG/LLM integration, tool execution, or agent implementation.
+
+## R. P01-T06 — CI workflow added; no existing finding closed (2026-11-21)
+
+`.github/workflows/ci.yml` was added, running `npm run lint`, `npm run scan:secrets`, `npm run typecheck:server`, `npm run typecheck:test`, `npm test`, and `npm run build` on every PR to and push to `master`. Full detail is in `BUILD_CHECKPOINT.md`'s P01-T06 entry.
+
+- **GAP-005 (reproducibility verification)** — relevant but **not closed**. The workflow runs `npm ci` against the committed lockfile on a clean `ubuntu-latest` runner on every PR, which is exactly the kind of clean-environment install GAP-005 asks for — but only once it actually executes on GitHub's infrastructure. No git remote exists and no hosted run has occurred, so this remains **OPEN**; it will only be resolvable with the hosted-execution evidence named in `BUILD_CHECKPOINT.md`'s "Evidence required for formal P01-T06 acceptance" list.
+- **No other open finding** (GAP-000 through GAP-008, or the Section M/O agent-workflow extension) is affected, closed, or reclassified by adding a CI workflow — none of them are testable by a lint/typecheck/build/secret-scan gate; they require code-level transactional, persistence, or identity changes not performed by this task.
+- No new finding ID was opened for "no hosted CI run exists yet" — this is tracked as an explicit, named limitation and acceptance precondition in `BUILD_CHECKPOINT.md` rather than a GAP ID, since it is expected to close naturally once the remote/push/branch-protection steps occur, not through further code or architecture work.
