@@ -957,6 +957,77 @@ Local environment: Node `v24.16.0`, Windows (hosted CI runs Node `24.22.3` on `u
 ### Hosted verification status
 See Phase I below for the pull request and hosted Actions run evidence. **P01-T06 remains open; this remediation is not self-closed.**
 
+## GAP-009 — Node.js runtime compatibility remediation (2026-11-26)
+
+**Baseline:** `origin/master` HEAD `a5dff50248ba68404c87778ab0edcd38fc475675` (PR #2 merge, matches the task's expected commit exactly), clean working tree. Isolated worktree created at `PRASASTEK_AI_gap009_worktree` on new branch `fix/gap-009-node-engine-floor`, cut directly from verified `origin/master`. `feature/enterprise-ui-modernization` and `docs/mvp-product-help-center` were not touched. The pre-existing local/remote branch `fix/p01-t06-ci-node24` was reviewed and confirmed already merged into `master` (as `e155f57`) — unrelated to this task's remaining work, not reused or altered.
+
+### Scope
+Narrowly scoped engineering-quality correction of GAP-009 (first recorded in `GAP_REGISTER.md` Section S during P01-T06-CI-REMEDIATE, 2026-11-22): `package.json`'s declared `engines.node` (`>=22.12.0`) overstated what was actually needed to run the project's own test suite. This task closes that gap by evidence, not by assumption.
+
+### Root-cause re-verification (not merely re-cited)
+The existing GAP-009 record already identified the cause: `undici` (pulled in transitively by `jsdom@31.0.1`, loaded by `vitest`'s `jsdom` environment) unconditionally destructures and `.bind()`s `zlib.createZstdDecompress` at module-load time; that API was added to Node.js only in `v22.15.0`/`v23.8.0`. This task independently re-confirmed the exact version boundary rather than trusting the prior citation at face value:
+- Downloaded official portable Windows binaries for Node `v22.14.0` and `v22.15.0` directly from `nodejs.org` into an isolated scratch directory (no system install, no PATH change).
+- `node -e "console.log(typeof require('zlib').createZstdDecompress)"` → **`undefined`** on `v22.14.0`, **`function`** on `v22.15.0` — confirms the API boundary lands exactly where the existing finding claimed, one patch release below the previously-pinned CI floor.
+
+### Approach selection — A vs. B, decided on evidence
+Both options from the task were evaluated:
+- **Option A — raise the Node 22 minimum** to a version demonstrated to support all required APIs.
+- **Option B — standardize on Node 24 LTS.**
+
+Per the task's explicit caution not to assume Node 24.22.3 compatibility extends to every earlier Node 24 release, Option B would have required demonstrating a specific Node 24 floor (e.g. `24.0.0`) rather than inferring one — and no Node 24 version-management tooling or earlier-24.x binary was fetched or tested in this session, so that claim could not be made with the same directness as Option A. Option A was selected as **the smallest defensible correction supported by direct evidence**: using the same portable-binary technique, Node `v22.15.0` was proven, by actually running every mandatory quality gate against it (not just the one failing API), to fully support this project:
+- `npm run lint` — 0 errors, 0 warnings
+- `npm run scan:secrets` — 0 findings
+- `npm run typecheck:server` — passed
+- `npm run typecheck:test` — passed
+- `npm test` (`test:api` 261 + `test:web` 102 + `test:ui` 80) — **443 passing / 443**, 0 failing
+- `npm run build` — `tsc --noEmit` clean, Vite build succeeded
+
+This is direct, executed evidence for the exact version chosen (`22.15.0`), not an inference from a different, higher version (`24.22.3`) — satisfying the task's evidentiary bar without repeating the reasoning error it explicitly warned against.
+
+### Implementation
+- `package.json`: `engines.node` raised from `>=22.12.0` to `>=22.15.0`.
+- `package-lock.json`: regenerated via `npm install` (Node `v24.16.0`) to resync the root package's `engines` metadata to match. **Diff is exactly one line** (`"node": ">=22.12.0"` → `">=22.15.0"`) — confirmed via `git diff package-lock.json`; no dependency version changed, no package added or removed.
+- `docs/01-getting-started/README.md`: collapsed the previous two-tier guidance ("app needs 22.12.0, tests actually need 22.15.0") into a single accurate floor (`>=22.15.0`), since the two are now the same number; cross-references GAP-009 as resolved.
+- `docs/11-architecture/ci-quality-gates.md`: updated the GAP-009 section to past-tense "resolved," corrected the cited declared floor from `22.12.0` to `22.15.0`, and clarified that CI's `24.22.3` pin is retained because it is already tested and passing, not because it is still working around an open gap.
+- `README.md` (root, AWS Amplify/ECS deployment variant): corrected the "Requires Node.js 22.12+" local-development line to `22.15+`, with a GAP-009 cross-reference. The historical "Key changes from v0.2" changelog entry documenting the original `>=22.12` relaxation decision was deliberately left as-is — it is a historical record of a past decision, not live version guidance, and rewriting it would misrepresent what was decided at that point in time.
+- `CLAUDE.md`: "Target stack" line's `Node.js >=22.12 backend` corrected to `>=22.15` to keep the project's own checked-in source-of-truth consistent with the corrected `package.json`. No ADR covers the Node engine version (reviewed all eight ADRs under `docs/architecture/adr/` — none addresses it), so this is a factual correction, not a reopened architecture decision.
+- `.github/workflows/ci.yml`: **not modified**, per explicit task restriction. Its Node `24.22.3` pin remains unchanged and was already independently valid both before and after this fix.
+
+### Full validation results (worktree `PRASASTEK_AI_gap009_worktree`, branch `fix/gap-009-node-engine-floor`)
+Local environment for this validation pass: Node `v24.16.0` (no version-manager tooling available locally; the `22.15.0` evidence above was gathered via a separately downloaded portable binary, not the environment default).
+- `npm ci`: 250 packages added, 251 audited, **0 vulnerabilities**
+- `npm run lint`: **0 errors, 0 warnings** (exit 0)
+- `npm run scan:secrets`: **0 findings** (exit 0)
+- `npm run typecheck:server`: passed, no errors (exit 0)
+- `npm run typecheck:test`: passed, no errors (exit 0)
+- `npm run test:api`: **261 passing / 261** (exit 0)
+- `npm run test:web`: **102 passing / 102** (exit 0)
+- `npm run test:ui`: **80 passing / 80** (exit 0)
+- `npm test` (aggregate): **443 passing / 443**, 0 failing, 0 skipped — matches the required baseline exactly
+- `npm run build`: passed — `tsc --noEmit` clean, Vite build succeeded (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`), exit 0
+- `git diff --check`: clean, no output (no whitespace or conflict-marker errors)
+
+The same 443/443 result, plus lint/secrets/both typechecks/build, was **also independently re-confirmed directly on Node `v22.15.0`** (the portable binary described above) before any source file was changed — see "Approach selection" above.
+
+### Files changed by this task
+`package.json`, `package-lock.json`, `docs/01-getting-started/README.md`, `docs/11-architecture/ci-quality-gates.md`, `README.md`, `CLAUDE.md`, `BUILD_CHECKPOINT.md` (this entry), `GAP_REGISTER.md` (GAP-009 disposition update). `.github/workflows/ci.yml` was read for consistency-checking but not modified.
+
+### What this task did not do
+- Did not modify `.github/workflows/ci.yml`, GitHub Actions budgets, or GitHub billing/visibility settings.
+- Did not update any dependency version (`npm install`/`npm ci` touched only the lockfile's `engines` metadata — verified by diff).
+- Did not change any application feature, API contract, governance/authorization logic, or test content.
+- Did not touch `feature/enterprise-ui-modernization` or the documentation branch.
+- Did not close P01-T06 or begin P01-T07/Phase 02.
+- Did not push to any remote or merge into `master`.
+
+### GAP-009 disposition
+**RESOLVED.** The declared `engines.node` floor now accurately reflects the minimum Node version demonstrated — by direct execution of the full quality-gate pipeline, not inference — to run this project's application and its complete test suite. See `GAP_REGISTER.md` Section T for the formal register disposition (Section S's original finding is preserved unchanged, per instruction not to erase prior findings).
+
+### Remaining P01-T06 blockers (unchanged, carried forward, not addressed by this task)
+Per `GAP_REGISTER.md` Section R: no hosted CI run exists against a git remote with branch protection configured, and formal P01-T06 acceptance still requires a real push, a real hosted run, a real intentional-failure demonstration, actual branch-protection configuration, and owner sign-off. This task performed none of those and does not claim to.
+
+**Awaiting product-owner approval before pushing `fix/gap-009-node-engine-floor` or merging it into `master`.**
+
 ## P01-T06-DOCS-REMEDIATE — PR #2 documentation corrections (2026-11-22)
 
 **Baseline:** branch `docs/mvp-product-help-center`, HEAD `24a170bda9f764d5fbbe8a4b1dcdd21a6432a41c` (PR #2, matching the hosted CI-green state recorded in the prior P01-T06 documentation audit), clean working tree. Targeted remediation only, per explicit task scope — not a new review, not a P01-T06 closure.

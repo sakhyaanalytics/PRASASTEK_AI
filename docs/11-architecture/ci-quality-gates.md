@@ -6,8 +6,9 @@
 
 One job, `quality-gates`, on `ubuntu-latest`, using Node **`24.22.3`** (`actions/setup-node`'s
 `node-version`), triggered on `pull_request`→`master`, `push`→`master`, and manual
-`workflow_dispatch`. This is deliberately newer than `package.json`'s declared `engines.node`
-floor (`>=22.12.0`) — see **GAP-009** below for why.
+`workflow_dispatch`. This is newer than `package.json`'s declared `engines.node` floor
+(`>=22.15.0`) but both are now independently capable of running the full suite — see
+**GAP-009** below for the history of why CI was pinned above the then-declared floor.
 
 ```mermaid
 flowchart LR
@@ -51,15 +52,18 @@ These counts are a point-in-time snapshot from the cited checkpoint, not re-veri
 - **Hosted GitHub Actions execution:** at the time the workflow was authored (`BUILD_CHECKPOINT.md`'s P01-T06 entry), no git remote existed and no hosted run had ever occurred. A GitHub remote (`https://github.com/sakhyaanalytics/PRASASTEK_AI`, private) now exists as of this documentation effort — but this documentation task did not check or confirm any hosted Actions run result, and no such confirmation should be inferred from this page.
 - **Branch protection on `master`:** documented as a *recommendation* in `BUILD_CHECKPOINT.md` (required status check named `Quality gates (lint, secrets, typecheck, test, build)`, no admin bypass, independent review required) — not confirmed as actually configured in GitHub's repository settings.
 
-## GAP-009 — declared engine minimum vs. actual runnable floor
+## GAP-009 — declared engine minimum vs. actual runnable floor (resolved)
 
-`package.json`'s `engines.node` field (`>=22.12.0`) is accurate for *running* the app, but not
-for running `npm test`: any Node 22.x below `22.15.0` crashes `test:ui` at startup (`undici`'s
-unconditional use of `zlib.createZstdDecompress`, added to Node only in `22.15.0`/`23.8.0`). CI
-works around this by pinning Node `24.22.3`, which does not resolve the gap, only routes around
-it for the hosted pipeline. `package.json` was deliberately left unmodified pending an owner
-decision — see `GAP_REGISTER.md` Section S for the full root-cause record. Locally, use Node
-`>=22.15.0` (or any Node 24.x, matching CI) to run the full suite without hitting this issue.
+`package.json`'s `engines.node` field previously declared `>=22.12.0`, which was accurate for
+*running* the app but not for running `npm test`: any Node 22.x below `22.15.0` crashed `test:ui`
+at startup (`undici`'s unconditional use of `zlib.createZstdDecompress`, added to Node only in
+`22.15.0`/`23.8.0`). CI originally worked around this by pinning Node `24.22.3`, which routed
+around the gap for the hosted pipeline without resolving the underlying declaration. The
+GAP-009 remediation task raised `engines.node` to `>=22.15.0` — the exact version demonstrated,
+by directly running the full local quality-gate pipeline on that version, to support the API the
+test suite needs — closing the gap between declared and actual compatibility. CI's Node
+`24.22.3` pin is left unchanged (already tested, already passing) rather than lowered to match.
+See `GAP_REGISTER.md` Section S/T for the full root-cause record and resolution evidence.
 
 ## Related
 - [01-getting-started](../01-getting-started/README.md) — local Node version guidance reflecting this same gap
@@ -67,4 +71,4 @@ decision — see `GAP_REGISTER.md` Section S for the full root-cause record. Loc
 - [docs/architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md](../architecture/P01_T05_ARCHITECTURE_ACCEPTANCE.md) and `GAP_REGISTER.md` Section R
 
 ---
-*Last verified against source: 2026-11-21.*
+*Last verified against source: 2026-11-26.*

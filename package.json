@@ -19,7 +19,7 @@
     "test": "npm run test:api && npm run test:web && npm run test:ui"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.15.0"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^6.3.0",
