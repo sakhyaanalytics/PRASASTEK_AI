@@ -4,14 +4,14 @@
 
 ## What you need
 
-- Node.js **>= 22.12.0** (`package.json` → `engines.node`) to run the app (`npm install`,
-  `npm run dev`/`dev:api`/`start`, `npm run build`).
-- To run the **full test suite** (`npm test`), Node **>= 22.15.0** is actually required — any
-  22.x version from `22.12.0` through `22.14.x` crashes `test:ui` at startup (`undici`'s use of
-  `zlib.createZstdDecompress`, an API only added in `22.15.0`/`23.8.0`). This is a known,
-  disclosed gap (**GAP-009**, `GAP_REGISTER.md` Section S) — `package.json`'s declared
-  `>=22.12.0` floor is accurate for running the app, but overstates what's needed to run its own
-  tests. Hosted CI pins Node **24.22.3** for exactly this reason — see
+- Node.js **>= 22.15.0** (`package.json` → `engines.node`) to run the app *and* its full test
+  suite. Any Node 22.x below `22.15.0` (including the previously-declared `22.12.0` floor)
+  crashes `test:ui` at startup — `undici` (pulled in transitively by `jsdom`) unconditionally
+  calls `zlib.createZstdDecompress`, an API only added to Node in `22.15.0`/`23.8.0`. This was
+  tracked as **GAP-009** (`GAP_REGISTER.md` Section S/T) and resolved by raising the declared
+  floor to the version demonstrated to support it — verified by running the full quality-gate
+  pipeline (lint, secret scan, both typechecks, all 443 tests, build) directly on Node `22.15.0`.
+  Hosted CI pins Node **24.22.3** (also unaffected) — see
   [11-architecture/ci-quality-gates.md](../11-architecture/ci-quality-gates.md).
 - npm (ships with Node)
 - A networked environment for the first `npm install` (package registry access)
@@ -67,4 +67,4 @@ See [15-engineering-operations](../15-engineering-operations/README.md) for what
 Every screen, every decision, and every "approval" in this application operates on **synthetic, hardcoded demonstration data** and **unauthenticated, client-selected personas**. Nothing here should be presented as, or mistaken for, a real compliance determination, a real authorization, or a real financial transaction. Every module's documentation in this Help Center repeats this distinction explicitly because it is the single most important thing for a new reader to internalize before using the product.
 
 ---
-*Last verified against source: 2026-11-21.*
+*Last verified against source: 2026-11-26.*

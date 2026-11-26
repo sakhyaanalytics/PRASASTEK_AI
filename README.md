@@ -13,7 +13,7 @@ Deployment-ready **source and configuration** for the existing nine-screen React
 
 ## Local development
 
-Requires Node.js 22.12+; package versions taken from the previous prototype. Run in a networked environment:
+Requires Node.js 22.15+ (see GAP-009, `GAP_REGISTER.md`); package versions taken from the previous prototype. Run in a networked environment:
 
 ```bash
 npm install

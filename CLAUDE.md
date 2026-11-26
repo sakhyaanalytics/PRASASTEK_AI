@@ -9,7 +9,7 @@
 4. Actual repository code and executed tests; do not invent implementation status.
 
 ## Target stack
-React + TypeScript + Vite frontend; Node.js >=22.12 backend; cloud-neutral domain; AWS Amplify frontend and ECS API only after approval; PostgreSQL/S3/Cognito, Snowflake governed RAG and Bedrock behind adapters.
+React + TypeScript + Vite frontend; Node.js >=22.15 backend; cloud-neutral domain; AWS Amplify frontend and ECS API only after approval; PostgreSQL/S3/Cognito, Snowflake governed RAG and Bedrock behind adapters.
 
 ## Hard safety and correctness invariants
 - Synthetic-only demo until real identity, security, privacy and cloud approvals.
