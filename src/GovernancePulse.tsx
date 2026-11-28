@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {apiRequest} from './apiClient.mjs';
 import type {ApiOutcome} from './apiClient.d.mts';
+import ScrollRegion from './ScrollRegion';
 import {classifyStateOutcome} from './stateClient.mjs';
 import type {StateResponse, SystemRecord} from './stateClient.d.mts';
 import {
@@ -27,6 +28,12 @@ interface PulseProps {
   onReturn?: () => void;
   initialFilters?: PulseFilters;
   onFiltersChange?: (filters: PulseFilters) => void;
+  // QUICKWIN-03: system-detail context, so App can return the user to the same system detail
+  // after following a contextual link to Risk & Controls or the Evidence Vault.
+  initialSelectedId?: string | null;
+  onSelectionChange?: (systemId: string | null) => void;
+  onOpenRisk?: (systemId: string) => void;
+  onOpenEvidence?: (systemId: string) => void;
 }
 
 const REQUEST_TIMEOUT_MS = 10000;
@@ -76,7 +83,7 @@ function BarChart({title, rows, unit, onSelect, active}: {title: string; rows: C
   </ul>;
 }
 
-export default function GovernancePulse({assessment = null, onReturn, initialFilters = DEFAULT_PULSE_FILTERS, onFiltersChange}: PulseProps = {}) {
+export default function GovernancePulse({assessment = null, onReturn, initialFilters = DEFAULT_PULSE_FILTERS, onFiltersChange, initialSelectedId = null, onSelectionChange, onOpenRisk, onOpenEvidence}: PulseProps = {}) {
   const [data, setData] = useState<StateResponse | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -87,7 +94,7 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
   const [search, setSearch] = useState(initialFilters.search);
   const [risk, setRisk] = useState(initialFilters.risk);
   const [status, setStatus] = useState(initialFilters.status);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
   const requestId = useRef(0);
   const mounted = useRef(true);
   const returnFocus = useRef<string | null>(null);
@@ -97,6 +104,8 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
   const assessFocused = useRef(false);
   const filtersCallback = useRef(onFiltersChange);
   useEffect(() => { filtersCallback.current = onFiltersChange; });
+  const selectionCallback = useRef(onSelectionChange);
+  useEffect(() => { selectionCallback.current = onSelectionChange; });
 
   // Only the latest request may update state; stale/unmounted responses are discarded.
   const fetchAll = useCallback(() => {
@@ -127,10 +136,13 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
     return () => { mounted.current = false; };
   }, [fetchAll, apply]);
 
+  // `hasData` lets a detail view restored on mount (initialSelectedId) receive focus once records load.
+  const hasData = data !== null;
   useEffect(() => {
     if (selectedId) detailRef.current?.focus();
     else if (returnFocus.current) { document.getElementById(returnFocus.current)?.focus(); returnFocus.current = null; }
-  }, [selectedId]);
+  }, [selectedId, hasData]);
+  useEffect(() => { selectionCallback.current?.(selectedId); }, [selectedId]);
 
   // Report filter changes so the parent can restore them when the user navigates back here.
   useEffect(() => { filtersCallback.current?.({search, risk, status}); }, [search, risk, status]);
@@ -173,7 +185,7 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
 
   const healthLabel = health === null ? 'Unknown' : health.state === 'connected' ? 'Connected' : 'Unavailable';
   const header = <div className="cc-heading">
-    <div><div className="cc-eyebrow">◉ AI GOVERNANCE · OVERVIEW</div><h1>AI Governance Pulse</h1><p>Portfolio risk, governance status and evidence across registered AI systems — computed from the records the governance API returns.</p></div>
+    <div><div className="cc-eyebrow">◉ AI GOVERNANCE · OPERATIONAL DETAIL</div><h1>AI Governance Pulse</h1><p>Portfolio risk, governance status and evidence across registered AI systems — computed from the records the governance API returns.</p></div>
     <div className="cc-actions pulse-meta">
       <span className={'pulse-source ' + source.kind} title={source.detail}>{source.kind === 'demo' ? '● ' : '⚠ '}{source.label}</span>
       <span className="pulse-updated">Last updated <b>{clock(refreshedAt)}</b></span>
@@ -207,11 +219,12 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
             <div><dt>Recorded evidence completion</dt><dd>{selected.evidence}% <small>(value recorded on the system record)</small></dd></div>
             <div><dt>Open findings</dt><dd>Not available <small>(no findings records in API)</small></dd></div>
           </dl>
+          {onOpenRisk && <div className="pulse-detail-actions"><button className="cc-btn primary" onClick={() => onOpenRisk(selected.id)}>Open in Risk &amp; Controls →</button><small>Review the three governance gates and run a deterministic assessment for this system.</small></div>}
           <div className="pulse-detail-body">
             <h3>Attention reasons</h3>
             {reasons.length ? <ul className="pulse-reasons">{reasons.map(r => <li key={r}>{r}</li>)}</ul> : <p className="pulse-fine">No attention reasons in the current records.</p>}
-            <h3>Evidence records ({recs.length})</h3>
-            {recs.length ? <div className="cc-table-scroll"><table className="cc-table"><thead><tr><th>EVIDENCE</th><th>CONTROL</th><th>TYPE</th><th>RECORDED STATUS</th></tr></thead><tbody>{recs.map(e => <tr key={e.id}><td><b>{e.name}</b><small>{e.id}</small></td><td>{e.control}</td><td>{e.type}</td><td><Pill value={e.status}/></td></tr>)}</tbody></table></div> : <p className="pulse-fine">No evidence records are linked to this system.</p>}
+            <div className="pulse-detail-subhead"><h3>Evidence records ({recs.length})</h3>{onOpenEvidence && recs.length > 0 && <button className="cc-btn text" onClick={() => onOpenEvidence(selected.id)}>Open in Evidence Vault →</button>}</div>
+            {recs.length ? <ScrollRegion label={`Evidence records for ${selected.name}`}><table className="cc-table"><thead><tr><th>EVIDENCE</th><th>CONTROL</th><th>TYPE</th><th>RECORDED STATUS</th></tr></thead><tbody>{recs.map(e => <tr key={e.id}><td><b>{e.name}</b><small>{e.id}</small></td><td>{e.control}</td><td>{e.type}</td><td><Pill value={e.status}/></td></tr>)}</tbody></table></ScrollRegion> : <p className="pulse-fine">No evidence records are linked to this system.</p>}
           </div>
         </section>}
     </div>;
@@ -283,13 +296,13 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
       </div>
       {systems.length === 0 ? <div className="cc-empty">No AI systems are registered yet</div>
         : visible.length === 0 ? <div className="cc-empty">No systems match these filters</div>
-        : <div className="cc-table-scroll"><table className="cc-table"><thead><tr><th>AI SYSTEM</th><th>OWNER</th><th>RISK LEVEL</th><th>GOVERNANCE STATUS</th><th>EVIDENCE</th><th>ACTION</th></tr></thead>
+        : <ScrollRegion label="AI systems portfolio table"><table className="cc-table"><thead><tr><th>AI SYSTEM</th><th>OWNER</th><th>RISK LEVEL</th><th>GOVERNANCE STATUS</th><th>EVIDENCE</th><th>ACTION</th></tr></thead>
           <tbody>{visible.map(s => {
             const recs = evidence.filter(e => e.system === s.id);
             const ok = recs.filter(e => e.status.toLowerCase() === 'verified').length;
             const bid = 'pulse-open-' + slug(s.id);
             return <tr key={s.id}><td><b>{s.name}</b><small>{s.id} · {s.type}</small></td><td>{s.owner.trim() || 'Not assigned'}</td><td><Pill value={riskOf(s)}/></td><td><Pill value={statusOf(s)}/></td><td>{ok} of {recs.length} verified<small>{s.evidence}% completion recorded</small></td><td><button id={bid} className="cc-btn text" onClick={() => open(s, bid)} aria-label={`View details for ${s.name}`}>View details →</button></td></tr>;
-          })}</tbody></table></div>}
+          })}</tbody></table></ScrollRegion>}
       <p className="pulse-fine pulse-table-note">Findings and last-updated timestamps are not recorded on AI system records in the current API, so those columns are not shown.</p>
     </section>
   </div>;

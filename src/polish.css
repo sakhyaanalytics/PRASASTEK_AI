@@ -555,3 +555,16 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .pulse-tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--status-info-bg);color:var(--status-info-text);font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold)}
 .cc-risk-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);justify-content:space-between}
 .cc-risk-confirm .cc-btn{flex:none}
+
+/* QUICKWIN-03: unified navigation and table affordances (existing tokens only; no new visual theme). */
+.cc-crumb .cc-crumb-mid{font-style:normal;color:var(--ink-muted);white-space:nowrap}
+.cc-scroll-hint{margin:0;padding:var(--sp-2) var(--sp-4) 0;text-align:right;color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+/* Edge shadows show more columns exist beyond the visible area (background-attachment:local technique). */
+.cc-table-scroll.is-overflowing{background:linear-gradient(to right,#fff 30%,rgba(255,255,255,0)) left center/40px 100% no-repeat local,linear-gradient(to left,#fff 30%,rgba(255,255,255,0)) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(16,34,61,.18),rgba(16,34,61,0)) left center/14px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(16,34,61,.18),rgba(16,34,61,0)) right center/14px 100% no-repeat scroll}
+.cc-table-scroll.is-overflowing .cc-table th{background:transparent}
+.pulse-detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);padding:0 var(--sp-4) var(--sp-2)}
+.pulse-detail-actions small{color:var(--ink-muted);font-size:var(--fs-meta)}
+.pulse-detail-subhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+/* Keep the top bar on one line on tablet/phone: drop the middle crumb, keep the current page. */
+.cc-top .cc-crumb{flex:1 1 0}
+@media(max-width:1030px){.cc-crumb .cc-crumb-mid,.cc-crumb .cc-crumb-mid+span{display:none}}

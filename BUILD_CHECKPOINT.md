@@ -1,5 +1,20 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-03 — Unified governance UX (2026-11-28, committed locally after review; 495/495 tests)
+
+Branch `feature/quickwin-03-unified-governance-ux` (worktree `PRASASTEK_AI_qw03_worktree`) from QUICKWIN-02 `d9c5119`.
+- Overview: "Evidence coverage 81%" (illustrative) replaced by "Evidence verified", computed from evidence records
+  (verified/total) with source label (synthetic demo API / browser fallback); portfolio ring and legend computed from
+  recorded system statuses (was a hardcoded 1/1/1 illustrative mix); "Live governance activity" renamed "Recent";
+  header action "Open Governance Pulse →". Uses existing pulseMetrics helpers; no governance rule changed.
+- Navigation: Pulse system detail → "Open in Risk & Controls →" (system preselected) and "Open in Evidence Vault →"
+  (vault scoped to the system, "Show all evidence"); both offer "← Back to <system> details" restoring the detail with
+  focus. Breadcrumb shows the system on Pulse detail. Primary (sidebar) navigation clears contextual state.
+- UI: removed redundant risk success toast (persistent role=status confirmation remains); table action "Review →"
+  renamed "Assess risk →" (it runs an assessment) with per-row accessible names; internal links use → not ↗;
+  wide tables get a scroll cue, edge shadows and a focusable labelled region only when overflowing (ScrollRegion).
+- No server change. Existing App tests updated only for the renamed action and removed toast.
+
 ## QUICKWIN-02 — Risk assessment → Governance Pulse linkage (2026-11-28, approved for local commit)
 
 Branch `feature/quickwin-02-risk-pulse-sync` (worktree `PRASASTEK_AI_qw02_worktree`) from QUICKWIN-01 `c3bf1bd`.

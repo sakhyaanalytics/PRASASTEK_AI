@@ -335,15 +335,18 @@ describe('Risk assessment', () => {
     await screen.findByRole('status');
 
     const user = userEvent.setup();
-    await user.click(screen.getAllByRole('button', { name: /Review →/ })[0]);
+    await user.click(screen.getAllByRole('button', { name: /^Assess risk for / })[0]);
 
     expect(
       await screen.findByRole('heading', { name: /Three independent governance gates/i }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(
-      await screen.findByText(/AI-001 → APPROVED \(synthetic backend decision\)/i),
-    ).toBeInTheDocument();
+    // QUICKWIN-03: the backend-confirmed decision is announced once, by the persistent
+    // role="status" confirmation on Risk & Controls; the redundant toast was removed.
+    const confirmation = (await screen.findByText(/Assessment recorded for/)).closest('[role="status"]');
+    expect(confirmation).toHaveTextContent(/AI-001\): APPROVED/);
+    expect(screen.queryByText(/synthetic backend decision/i)).not.toBeInTheDocument();
+    expect(document.querySelector('.cc-toast')).toBeNull();
   });
 
   const failureScenarios: Array<{
@@ -394,10 +397,11 @@ describe('Risk assessment', () => {
       await screen.findByRole('status');
 
       const user = userEvent.setup();
-      await user.click(screen.getAllByRole('button', { name: /Review →/ })[0]);
+      await user.click(screen.getAllByRole('button', { name: /^Assess risk for / })[0]);
 
       expect(await screen.findByRole('alert')).toHaveTextContent(expectedMessage);
       expect(screen.queryByText(/synthetic backend decision/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Assessment recorded for/)).not.toBeInTheDocument();
     },
   );
 
@@ -417,12 +421,12 @@ describe('Risk assessment', () => {
     await screen.findByRole('status');
 
     const user = userEvent.setup();
-    const reviewButtons = screen.getAllByRole('button', { name: /Review →/ });
+    const reviewButtons = screen.getAllByRole('button', { name: /^Assess risk for / });
     await user.click(reviewButtons[0]);
 
     expect(await screen.findByRole('button', { name: /Assessing…/ })).toBeDisabled();
     screen
-      .getAllByRole('button', { name: /Review →|Assessing…/ })
+      .getAllByRole('button', { name: /^Assess risk for |Assessing…/ })
       .forEach((btn) => expect(btn).toBeDisabled());
 
     resolveRisk(jsonResponse(200, riskResponse('APPROVED')));
@@ -449,7 +453,7 @@ describe('Risk assessment', () => {
     render(<App />);
     await screen.findByRole('status');
 
-    const reviewButton = screen.getAllByRole('button', { name: /Review →/ })[0];
+    const reviewButton = screen.getAllByRole('button', { name: /^Assess risk for / })[0];
 
     // Dispatch two clicks within a single synchronous act() batch to simulate a rapid
     // duplicate submission that arrives before React can commit the first click's
