@@ -1,5 +1,5 @@
 import type { ApiOutcome } from './apiClient.d.mts';
-import type { SystemRecord, EvidenceRecord } from './stateClient.d.mts';
+import type { SystemRecord, EvidenceRecord, AuditRecord } from './stateClient.d.mts';
 
 export interface CountRow { label: string; count: number }
 
@@ -60,3 +60,11 @@ export function classifyHealthOutcome(outcome: ApiOutcome<unknown>, now?: Date):
 
 export interface DataSource { kind: 'demo' | 'unverified'; label: string; detail: string }
 export function detectDataSource(health: { mode: string | null } | null): DataSource;
+
+export const RISK_DECISIONS: readonly string[];
+export function parseRiskEvent(record: Partial<AuditRecord> | null | undefined): { systemId: string; decision: string } | null;
+export function eventSystemId(record: Partial<AuditRecord> | null | undefined, systems: readonly SystemRecord[]): string | null;
+export function findAssessmentEvent(
+  audit: readonly AuditRecord[] | null | undefined,
+  assessment: { systemId: string; decision: string } | null | undefined,
+): AuditRecord | null;

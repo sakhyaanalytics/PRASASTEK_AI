@@ -195,3 +195,47 @@ export function detectDataSource(health) {
   }
   return { kind: 'unverified', label: 'SOURCE UNVERIFIED', detail: 'Backend did not declare its data mode; treat records as unverified, not live.' };
 }
+
+/**
+ * QUICKWIN-02 — risk-assessment events.
+ *
+ * POST /api/risk/evaluate records exactly one in-memory audit event of type 'RISK' with the
+ * server-generated description `<systemId> evaluated: <DECISION>` (server/application/
+ * riskEvaluationService.mjs). The event has no structured systemId field and the response carries
+ * no event id, so association is derived ONLY from that exact server format, and only for a
+ * system id present in the latest /api/state records. Anything else yields null (no invented link).
+ */
+export const RISK_DECISIONS = ['BLOCKED', 'REVIEW_REQUIRED', 'ELIGIBLE_FOR_APPROVAL'];
+const RISK_EVENT_PATTERN = /^(\S+) evaluated: (BLOCKED|REVIEW_REQUIRED|ELIGIBLE_FOR_APPROVAL)$/;
+
+/** @returns {{systemId: string, decision: string} | null} */
+export function parseRiskEvent(record) {
+  if (!record || record.type !== 'RISK' || typeof record.description !== 'string') return null;
+  const m = RISK_EVENT_PATTERN.exec(record.description);
+  return m ? { systemId: m[1], decision: m[2] } : null;
+}
+
+/** System id an audit record reliably refers to, or null when no known system can be proven. */
+export function eventSystemId(record, systems) {
+  const parsed = parseRiskEvent(record);
+  if (!parsed) return null;
+  return uniqueSystems(systems).some((s) => s.id === parsed.systemId) ? parsed.systemId : null;
+}
+
+/**
+ * The newest ledger event matching a backend-confirmed assessment (same system and decision).
+ * Returns null when the latest records contain no such event — callers must then say so rather
+ * than display a substitute.
+ * @param {ReadonlyArray<{id: string, type: string, description: string, outcome: string, at: string}>} audit
+ * @param {{systemId: string, decision: string} | null | undefined} assessment
+ */
+export function findAssessmentEvent(audit, assessment) {
+  if (!assessment || !Array.isArray(audit)) return null;
+  const matches = audit.filter((a) => {
+    const p = parseRiskEvent(a);
+    return p !== null && p.systemId === assessment.systemId && p.decision === assessment.decision;
+  });
+  if (!matches.length) return null;
+  // The server ledger is newest-first; a stable sort by timestamp keeps that order for ties.
+  return [...matches].sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+}

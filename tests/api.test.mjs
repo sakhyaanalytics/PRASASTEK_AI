@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {parseRiskEvent, findAssessmentEvent} from '../src/pulseMetrics.mjs';
 const port=33000+Math.floor(Math.random()*1000);
 let child;
 async function req(path,data){const r=await fetch(`http://127.0.0.1:${port}/api${path}`,{method:data?'POST':'GET',headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});return {status:r.status,body:await r.json()}}
@@ -46,4 +47,24 @@ test('allowed local browser origin gets correct CORS header',async()=>{
   const r=await fetch(`http://127.0.0.1:${port}/api/health`,{headers:{Origin:'http://localhost:5173'}});
   assert.equal(r.status,200);
   assert.equal(r.headers.get('access-control-allow-origin'),'http://localhost:5173');
+});
+
+test('QUICKWIN-02: a risk assessment event is returned by /api/state, names the system, and leaves system records unchanged',async()=>{
+  const before=(await req('/state')).body;
+  const r=await req('/risk/evaluate',{systemId:'AI-002'});
+  assert.equal(r.status,200);
+  const after=(await req('/state')).body;
+  assert.equal(after.audit.length,before.audit.length+1);
+  const newest=after.audit[0];
+  assert.equal(newest.type,'RISK');
+  assert.deepEqual(parseRiskEvent(newest),{systemId:'AI-002',decision:r.body.decision});
+  assert.equal(findAssessmentEvent(after.audit,{systemId:'AI-002',decision:r.body.decision})?.id,newest.id);
+  assert.deepEqual(after.systems,before.systems,'assessment does not mutate risk tier or status');
+  assert.deepEqual(after.evidence,before.evidence,'assessment does not mutate evidence');
+});
+test('QUICKWIN-02: a rejected risk assessment records no RISK event',async()=>{
+  const before=(await req('/state')).body.audit.length;
+  assert.equal((await req('/risk/evaluate',{systemId:'AI-404-DOES-NOT-EXIST'})).status,404);
+  assert.equal((await req('/risk/evaluate',{})).status,400);
+  assert.equal((await req('/state')).body.audit.length,before);
 });

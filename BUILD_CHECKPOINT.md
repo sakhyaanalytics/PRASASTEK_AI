@@ -1,5 +1,16 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-02 — Risk assessment → Governance Pulse linkage (2026-11-28, approved for local commit)
+
+Branch `feature/quickwin-02-risk-pulse-sync` (worktree `PRASASTEK_AI_qw02_worktree`) from QUICKWIN-01 `c3bf1bd`.
+- Risk & Controls shows a persistent confirmation (system, decision, policy) with "View in Governance Pulse";
+  cleared at the start of each run and on failure. Pulse re-fetches `/api/state`, shows the matching
+  `RISK` ledger event, links events to systems only via the exact server format `<id> evaluated: <DECISION>`
+  and only for IDs in the latest records, and offers "Back to Risk & Controls". Pulse filters persist across navigation.
+- No server change. `/api/risk/evaluate` writes one in-memory audit event and never mutates systems/evidence.
+- Gates: test:api 263/263, test:web 119/119, test:ui 102/102 (5 files), typecheck:test, typecheck:server,
+  lint, build, scan:secrets, `git diff --check` all exit 0. Browser (Chrome headless, 1440x900 + 820x1180): 28/28 checks pass.
+
 ## QUICKWIN-01 — AI Governance Pulse Dashboard (2026-11-28, approved for local commit)
 
 Branch `feature/quickwin-01-governance-pulse` (worktree `PRASASTEK_AI_qw01_worktree`), based on

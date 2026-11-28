@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   uniqueSystems, riskOf, riskDistribution, statusDistribution, evidenceSummary, controlCoverage,
   referencedControls, findingsSummary, attentionList, filterSystems, classifyHealthOutcome, detectDataSource,
+  parseRiskEvent, eventSystemId, findAssessmentEvent,
 } from '../src/pulseMetrics.mjs';
 import { systems as serverSystems, evidence as serverEvidence } from '../server/data.mjs';
 
@@ -126,4 +127,40 @@ test('data source is DEMO only when the backend declares a synthetic mode', () =
   assert.equal(detectDataSource({ mode: null }).kind, 'unverified');
   assert.equal(detectDataSource(null).kind, 'unverified');
   assert.notEqual(detectDataSource({ mode: 'production' }).label, 'LIVE DATA');
+});
+
+// --- QUICKWIN-02: risk-assessment event association -------------------------------------------
+const riskEvt = (id, description, at, type = 'RISK') => ({ id, type, description, outcome: 'REVIEW', at });
+
+test('parseRiskEvent accepts only the exact server-generated RISK event format', () => {
+  assert.deepEqual(parseRiskEvent(riskEvt('E1', 'AI-002 evaluated: REVIEW_REQUIRED', 't')), { systemId: 'AI-002', decision: 'REVIEW_REQUIRED' });
+  assert.deepEqual(parseRiskEvent(riskEvt('E2', 'AI-003 evaluated: BLOCKED', 't')), { systemId: 'AI-003', decision: 'BLOCKED' });
+  assert.equal(parseRiskEvent(riskEvt('E3', 'AI-002 evaluated: APPROVED', 't')), null, 'unknown decision value');
+  assert.equal(parseRiskEvent(riskEvt('E4', 'AI-002 assessed: REVIEW_REQUIRED', 't')), null, 'client-local wording is not a server event');
+  assert.equal(parseRiskEvent(riskEvt('E5', 'AI-002 evaluated: REVIEW_REQUIRED', 't', 'AUTHZ')), null, 'non-RISK type');
+  assert.equal(parseRiskEvent(riskEvt('E6', 'prefix AI-002 evaluated: BLOCKED', 't')), null, 'anchored match only');
+  assert.equal(parseRiskEvent(riskEvt('E7', 'AI-002 evaluated: BLOCKED <script>', 't')), null);
+  assert.equal(parseRiskEvent(null), null);
+  assert.equal(parseRiskEvent({ type: 'RISK', description: 42 }), null);
+});
+
+test('eventSystemId links an event only to a system present in the latest records', () => {
+  const list = [sys('AI-001', 'Medium', 'Approved'), sys('AI-002', 'High', 'Review')];
+  assert.equal(eventSystemId(riskEvt('E1', 'AI-002 evaluated: REVIEW_REQUIRED', 't'), list), 'AI-002');
+  assert.equal(eventSystemId(riskEvt('E2', 'AI-009 evaluated: BLOCKED', 't'), list), null, 'unknown system: no invented association');
+  assert.equal(eventSystemId({ id: 'E3', type: 'AUTHZ', description: 'Restricted RAG source access denied', outcome: 'DENIED', at: 't' }, list), null);
+});
+
+test('findAssessmentEvent returns the newest event matching system and decision, or null', () => {
+  const audit = [
+    riskEvt('EVT-4103', 'AI-002 evaluated: REVIEW_REQUIRED', '2026-11-28T10:03:00.000Z'),
+    riskEvt('EVT-4102', 'AI-003 evaluated: BLOCKED', '2026-11-28T10:02:00.000Z'),
+    riskEvt('EVT-4101', 'AI-002 evaluated: REVIEW_REQUIRED', '2026-11-28T10:01:00.000Z'),
+  ];
+  assert.equal(findAssessmentEvent(audit, { systemId: 'AI-002', decision: 'REVIEW_REQUIRED' })?.id, 'EVT-4103');
+  assert.equal(findAssessmentEvent([...audit].reverse(), { systemId: 'AI-002', decision: 'REVIEW_REQUIRED' })?.id, 'EVT-4103', 'order-independent');
+  assert.equal(findAssessmentEvent(audit, { systemId: 'AI-002', decision: 'BLOCKED' }), null, 'decision must match');
+  assert.equal(findAssessmentEvent(audit, { systemId: 'AI-001', decision: 'ELIGIBLE_FOR_APPROVAL' }), null, 'no event, no substitute');
+  assert.equal(findAssessmentEvent(audit, null), null);
+  assert.equal(findAssessmentEvent(undefined, { systemId: 'AI-002', decision: 'REVIEW_REQUIRED' }), null);
 });

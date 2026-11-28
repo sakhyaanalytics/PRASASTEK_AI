@@ -4,8 +4,8 @@ import type {ApiOutcome} from './apiClient.d.mts';
 import {classifyStateOutcome} from './stateClient.mjs';
 import type {StateResponse, SystemRecord} from './stateClient.d.mts';
 import {
-  attentionList, classifyHealthOutcome, controlCoverage, detectDataSource, evidenceSummary, filterSystems,
-  findingsSummary, referencedControls, riskDistribution, riskOf, statusDistribution, statusOf, uniqueSystems,
+  attentionList, classifyHealthOutcome, controlCoverage, detectDataSource, eventSystemId, evidenceSummary, filterSystems,
+  findAssessmentEvent, findingsSummary, referencedControls, riskDistribution, riskOf, statusDistribution, statusOf, uniqueSystems,
 } from './pulseMetrics.mjs';
 import type {CountRow, HealthState} from './pulseMetrics.d.mts';
 
@@ -13,6 +13,21 @@ import type {CountRow, HealthState} from './pulseMetrics.d.mts';
 // GET /api/state endpoints. Every figure is computed by src/pulseMetrics.mjs from records the
 // backend returned; nothing is hardcoded and there is no local fallback inventory on this screen.
 // All record values are rendered as React text nodes (never as HTML).
+//
+// QUICKWIN-02: when opened after a backend-confirmed risk assessment, the page re-fetches
+// /api/state (it remounts on navigation), locates the matching RISK event in the returned ledger
+// and links it to the AI system only when that association is provable (see pulseMetrics.mjs).
+
+/** A risk assessment the backend confirmed (validated /risk/evaluate response), passed from App. */
+export interface AssessmentContext { systemId: string; systemName: string | null; decision: string; policyVersion: string }
+export interface PulseFilters { search: string; risk: string; status: string }
+const DEFAULT_PULSE_FILTERS: PulseFilters = {search: '', risk: 'All', status: 'All'};
+interface PulseProps {
+  assessment?: AssessmentContext | null;
+  onReturn?: () => void;
+  initialFilters?: PulseFilters;
+  onFiltersChange?: (filters: PulseFilters) => void;
+}
 
 const REQUEST_TIMEOUT_MS = 10000;
 const timed = <T,>(p: Promise<ApiOutcome<T>>): Promise<ApiOutcome<T>> => {
@@ -31,8 +46,8 @@ const slug = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 function tone(label: string) {
   const k = slug(label);
   if (['critical', 'blocked', 'expired', 'denied', 'rejected', 'failed'].includes(k)) return 'bad';
-  if (['high', 'review', 'pending', 'hold'].includes(k)) return 'warn';
-  if (['medium'].includes(k)) return 'info';
+  if (['high', 'review', 'pending', 'hold', 'review-required'].includes(k)) return 'warn';
+  if (['medium', 'eligible-for-approval'].includes(k)) return 'info';
   if (['low', 'approved', 'verified', 'allowed', 'connected'].includes(k)) return 'ok';
   return 'neutral';
 }
@@ -61,7 +76,7 @@ function BarChart({title, rows, unit, onSelect, active}: {title: string; rows: C
   </ul>;
 }
 
-export default function GovernancePulse() {
+export default function GovernancePulse({assessment = null, onReturn, initialFilters = DEFAULT_PULSE_FILTERS, onFiltersChange}: PulseProps = {}) {
   const [data, setData] = useState<StateResponse | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -69,15 +84,19 @@ export default function GovernancePulse() {
   const [lastHealthy, setLastHealthy] = useState<string | null>(null);
   const [refreshedAt, setRefreshedAt] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [search, setSearch] = useState('');
-  const [risk, setRisk] = useState('All');
-  const [status, setStatus] = useState('All');
+  const [search, setSearch] = useState(initialFilters.search);
+  const [risk, setRisk] = useState(initialFilters.risk);
+  const [status, setStatus] = useState(initialFilters.status);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const requestId = useRef(0);
   const mounted = useRef(true);
   const returnFocus = useRef<string | null>(null);
   const tableRef = useRef<HTMLHeadingElement>(null);
   const detailRef = useRef<HTMLHeadingElement>(null);
+  const assessRef = useRef<HTMLHeadingElement>(null);
+  const assessFocused = useRef(false);
+  const filtersCallback = useRef(onFiltersChange);
+  useEffect(() => { filtersCallback.current = onFiltersChange; });
 
   // Only the latest request may update state; stale/unmounted responses are discarded.
   const fetchAll = useCallback(() => {
@@ -113,6 +132,14 @@ export default function GovernancePulse() {
     else if (returnFocus.current) { document.getElementById(returnFocus.current)?.focus(); returnFocus.current = null; }
   }, [selectedId]);
 
+  // Report filter changes so the parent can restore them when the user navigates back here.
+  useEffect(() => { filtersCallback.current?.({search, risk, status}); }, [search, risk, status]);
+
+  // On arrival from an assessment, move keyboard focus to the assessment summary once data is shown.
+  useEffect(() => {
+    if (assessment && data && !selectedId && !assessFocused.current) { assessFocused.current = true; assessRef.current?.focus(); }
+  }, [assessment, data, selectedId]);
+
   function refresh() {
     if (refreshing) return;
     setRefreshing(true);
@@ -130,6 +157,8 @@ export default function GovernancePulse() {
   const attention = useMemo(() => attentionList(systems, evidence), [systems, evidence]);
   const visible = useMemo(() => filterSystems(systems, {search, risk, status}), [systems, search, risk, status]);
   const activity = useMemo(() => [...(data?.audit ?? [])].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6), [data]);
+  const assessed = useMemo(() => findAssessmentEvent(data?.audit ?? [], assessment), [data, assessment]);
+  const assessedSystem = assessment ? systems.find(s => s.id === assessment.systemId) ?? null : null;
   const source = detectDataSource(health);
   const filtered = search !== '' || risk !== 'All' || status !== 'All';
   const severe = risks.filter(r => r.label === 'Critical' || r.label === 'High').reduce((n, r) => n + r.count, 0);
@@ -193,6 +222,20 @@ export default function GovernancePulse() {
     {phase === 'loading' && <div className="cc-sr" role="status">Refreshing governance records…</div>}
     <div className="pulse-demo-note"><b>{source.label}</b> {source.detail}. These records are not live cloud, compliance or organizational governance data.</div>
 
+    {assessment && <section className="cc-panel pulse-assessment" aria-labelledby="pulse-assessment-title">
+      <div className="cc-panel-head"><div><h2 id="pulse-assessment-title" ref={assessRef} tabIndex={-1}>Latest risk assessment</h2><p>Deterministic assessment run from Risk &amp; Controls (policy {assessment.policyVersion}).</p></div>
+        {onReturn && <button className="cc-btn subtle" onClick={onReturn}>← Back to Risk &amp; Controls</button>}</div>
+      <div className="pulse-assessment-body">
+        {assessed
+          ? <div className="pulse-assessment-event"><div className="cc-grow"><b>{assessed.description}</b><small>Recorded in API ledger as {assessed.id} · {stamp(assessed.at)}</small></div><Pill value={assessment.decision}/></div>
+          : <p role="status">The backend confirmed this assessment ({assessment.systemId}: {assessment.decision}), but no matching event is present in the latest API records. Select Refresh to check again.</p>}
+        {assessedSystem
+          ? <p className="pulse-assessment-system">AI system: <button id="pulse-assess-open" className="pulse-link" onClick={() => open(assessedSystem, 'pulse-assess-open')}>{assessedSystem.name} ({assessedSystem.id}) →</button> · Recorded risk <Pill value={riskOf(assessedSystem)}/> · Status <Pill value={statusOf(assessedSystem)}/></p>
+          : <p className="pulse-fine">AI system {assessment.systemId} is not present in the latest registry records, so it cannot be linked.</p>}
+        <p className="pulse-fine">The assessment endpoint records an event in the local API's in-memory ledger (cleared when the API restarts). It does not write to AI system records; risk and status shown here are the latest values returned by the API.</p>
+      </div>
+    </section>}
+
     <div className="pulse-kpis" aria-busy={phase === 'loading'}>
       <article className="cc-kpi pulse-kpi"><div className="cc-kpi-top"><span>Registered AI systems</span><span className="cc-kpi-symbol blue" aria-hidden="true">▦</span></div><strong>{systems.length}</strong><small>Unique records in the AI registry</small><button className="cc-btn text pulse-kpi-link" onClick={() => showTable()}>View systems →</button></article>
       <article className="cc-kpi pulse-kpi"><div className="cc-kpi-top"><span>Risk posture</span><span className="cc-kpi-symbol rose" aria-hidden="true">⬡</span></div><strong>{severe}</strong><small>Critical or High risk</small>
@@ -217,7 +260,15 @@ export default function GovernancePulse() {
           : <div className="cc-empty">No systems currently meet an attention condition</div>}
       </section>
       <section className="cc-panel"><div className="cc-panel-head"><div><strong>Recent governance activity</strong><p>Latest events from the local API's in-memory synthetic event ledger. Not continuous monitoring.</p></div></div>
-        {activity.length ? <ul className="pulse-activity">{activity.map((a, i) => <li key={a.id + '-' + i}><div className="cc-grow"><b>{a.description}</b><small>{a.id} · {a.type} · {stamp(a.at)}</small></div><Pill value={a.outcome === 'DENIED' ? 'Denied' : a.outcome === 'ALLOWED' ? 'Allowed' : a.outcome === 'REVIEW' ? 'Review' : 'Info'}/></li>)}</ul>
+        {activity.length ? <ul className="pulse-activity">{activity.map((a, i) => {
+          const sid = eventSystemId(a, systems);
+          const sys = sid ? systems.find(s => s.id === sid) ?? null : null;
+          const bid = 'pulse-act-open-' + i;
+          const mine = assessed !== null && a.id === assessed.id;
+          return <li key={a.id + '-' + i} className={mine ? 'pulse-activity-mine' : undefined}><div className="cc-grow"><b>{a.description}</b><small>{a.id} · {a.type} · {stamp(a.at)}</small>
+            {(mine || sys) && <div className="pulse-activity-tags">{mine && <span className="pulse-tag">Your latest assessment</span>}{sys && <button id={bid} className="pulse-link" onClick={() => open(sys, bid)} aria-label={`View details for ${sys.name} (related to event ${a.id})`}>View {sys.name} →</button>}</div>}</div>
+            <Pill value={a.outcome === 'DENIED' ? 'Denied' : a.outcome === 'ALLOWED' ? 'Allowed' : a.outcome === 'REVIEW' ? 'Review' : 'Info'}/></li>;
+        })}</ul>
           : <div className="cc-empty">No activity records returned by the API</div>}
       </section>
     </div>
