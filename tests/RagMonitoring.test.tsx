@@ -115,6 +115,11 @@ function sendButton() {
   return screen.getByRole('button', { name: /Send ↗|Sending…/ });
 }
 
+/** QUICKWIN-05: the Monitoring screen's Source health value for the material-change alert. */
+function materialChangeAlertState() {
+  return screen.getByText('Material-change alert', { selector: 'dt' }).nextElementSibling as HTMLElement;
+}
+
 function monitorButton() {
   return screen.getByRole('button', { name: /Simulate model change|Simulating…/ });
 }
@@ -429,7 +434,8 @@ describe('Monitoring trigger (/monitor/trigger)', () => {
     await user.click(monitorButton());
 
     expect(await screen.findByText('Material AI configuration change detected')).toBeInTheDocument();
-    expect(screen.getByText('03')).toBeInTheDocument();
+    // QUICKWIN-05: the hardcoded "03 Open signals" KPI was replaced; assert the backend-confirmed alert state instead.
+    expect(materialChangeAlertState()).toHaveTextContent(/^Raised$/);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -450,7 +456,8 @@ describe('Monitoring trigger (/monitor/trigger)', () => {
       /Could not reach the monitoring service\. No alert was raised\./i,
     );
     expect(screen.queryByText('Material AI configuration change detected')).not.toBeInTheDocument();
-    expect(screen.getByText('02')).toBeInTheDocument();
+    // QUICKWIN-05: the hardcoded "02 Open signals" KPI was replaced; assert no alert is reported as raised.
+    expect(materialChangeAlertState()).not.toHaveTextContent(/^Raised$/);
   });
 
   const monitorHttpFailures = [401, 403, 409, 500];
@@ -495,7 +502,8 @@ describe('Monitoring trigger (/monitor/trigger)', () => {
       /The monitoring service returned an unexpected response\. No alert was raised\./i,
     );
     expect(screen.queryByText('Material AI configuration change detected')).not.toBeInTheDocument();
-    expect(screen.getByText('02')).toBeInTheDocument();
+    // QUICKWIN-05: the hardcoded "02 Open signals" KPI was replaced; assert no alert is reported as raised.
+    expect(materialChangeAlertState()).not.toHaveTextContent(/^Raised$/);
   });
 
   it('fails closed when the response body is not valid JSON', async () => {

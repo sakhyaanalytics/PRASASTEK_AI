@@ -1,0 +1,182 @@
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {apiRequest} from './apiClient.mjs';
+import type {ApiOutcome} from './apiClient.d.mts';
+import ScrollRegion from './ScrollRegion';
+import {classifyAuditSourceLabel, classifyStateOutcome} from './stateClient.mjs';
+import type {StateResponse} from './stateClient.d.mts';
+import {classifyHealthOutcome, detectDataSource, uniqueSystems} from './pulseMetrics.mjs';
+import type {HealthState} from './pulseMetrics.d.mts';
+import {buildGovernanceSignals, DEFAULT_SIGNAL_FILTERS, filterSignals, signalSummary, SIGNAL_CLASSES} from './monitoringSignals.mjs';
+import type {GovernanceSignal, SignalFilters} from './monitoringSignals.d.mts';
+
+// QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
+// GET /api/state endpoints (same fetch/refresh pattern as the Governance Pulse). Signals are
+// derived demonstration observations over recorded evidence statuses and in-memory ledger
+// events (rules in src/monitoringSignals.mjs); nothing here is production monitoring, threat
+// detection or compliance verification. Record values are rendered as React text, never HTML.
+
+const KIND_LABEL: Record<string, string> = {evidence: 'Evidence status', assessment: 'Risk assessment event'};
+const REQUEST_TIMEOUT_MS = 10000;
+const timed = <T,>(p: Promise<ApiOutcome<T>>): Promise<ApiOutcome<T>> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<ApiOutcome<T>>(resolve => {
+    timer = setTimeout(() => resolve({ok: false, kind: 'network', error: 'Request timed out'}), REQUEST_TIMEOUT_MS);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+};
+const clock = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString('en-CA', {hour: '2-digit', minute: '2-digit', second: '2-digit'}) : null);
+const stamp = (iso: string) => new Date(iso).toLocaleString('en-CA', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+const domId = (key: string) => 'mon-act-' + key.replace(/[^A-Za-z0-9_-]/g, '-');
+function stateError(outcome: ApiOutcome<unknown>) {
+  if (outcome.kind === 'network') return 'The demo API could not be reached.';
+  if (outcome.kind === 'http') return `The demo API rejected the request (HTTP ${outcome.status}).`;
+  if (outcome.kind === 'parse') return 'The demo API returned a response that could not be read.';
+  return 'The demo API returned records in an unexpected shape, so they were not used.';
+}
+
+export default function GovernanceMonitoring({alertRaised, refreshToken, filters, onFiltersChange, restoreFocusId, onFocusRestored, onInspectEvidence, onOpenSystem, onOpenAudit, badge}: {
+  /** Backend-confirmed material-change alert state held by App (from /api/state or /monitor/trigger). */
+  alertRaised: boolean;
+  /** Incremented by App after a backend-confirmed monitor trigger so the ledger is re-read. */
+  refreshToken: number;
+  filters: SignalFilters;
+  onFiltersChange: (f: SignalFilters) => void;
+  restoreFocusId: string | null;
+  onFocusRestored: () => void;
+  onInspectEvidence: (evidenceId: string, returnFocusId: string) => void;
+  onOpenSystem: (systemId: string, returnFocusId: string) => void;
+  onOpenAudit: () => void;
+  badge: (value: string) => ReactNode;
+}) {
+  const [data, setData] = useState<StateResponse | null>(null);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [error, setError] = useState('');
+  const [health, setHealth] = useState<HealthState | null>(null);
+  const [lastHealthy, setLastHealthy] = useState<string | null>(null);
+  const [refreshedAt, setRefreshedAt] = useState<string | null>(null);
+  const requestId = useRef(0);
+  const mounted = useRef(true);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Only the latest request may update state; stale or unmounted responses are discarded.
+  const fetchAll = useCallback(() => {
+    const id = ++requestId.current;
+    return Promise.all([timed(apiRequest('/health')), timed(apiRequest('/state'))]).then(([h, s]) => {
+      if (!mounted.current || id !== requestId.current) return;
+      const hs = classifyHealthOutcome(h);
+      setHealth(hs);
+      if (hs.state === 'connected') setLastHealthy(hs.checkedAt);
+      const st = classifyStateOutcome(s);
+      if (st.source === 'api') { setData(st.state); setError(''); setPhase('ready'); setRefreshedAt(new Date().toISOString()); }
+      else { setError(stateError(s)); setPhase('error'); }
+    });
+  }, []);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => { fetchAll(); }, [fetchAll, refreshToken]);
+  function refresh() { setPhase('loading'); fetchAll(); }
+
+  const systems = useMemo(() => uniqueSystems(data?.systems ?? []), [data]);
+  const sysName = useCallback((id: string) => systems.find(s => s.id === id)?.name ?? null, [systems]);
+  const signals = useMemo(() => buildGovernanceSignals({evidence: data?.evidence, audit: data?.audit, systems: data?.systems}), [data]);
+  const visible = useMemo(() => filterSignals(signals, filters, sysName), [signals, filters, sysName]);
+  const summary = signalSummary(signals, data?.evidence);
+  const activity = useMemo(() => [...(data?.audit ?? [])].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8), [data]);
+  const changeRaised = alertRaised || data?.alertRaised === true;
+  const changeEvent = activity.find(a => a.type === 'MONITOR') ?? null;
+  const source = detectDataSource(health);
+  const filtered = filters.search !== '' || filters.classification !== 'All' || filters.kind !== 'All';
+  const set = (patch: Partial<SignalFilters>) => onFiltersChange({...filters, ...patch});
+
+  // Restore focus to the action the user left from, once records are shown again.
+  useEffect(() => {
+    if (!restoreFocusId || phase === 'loading') return;
+    const el = document.getElementById(restoreFocusId);
+    if (el) el.focus(); else headingRef.current?.focus();
+    onFocusRestored();
+  }, [restoreFocusId, phase, onFocusRestored]);
+
+  const healthLabel = health === null ? 'Not yet checked' : health.state === 'connected' ? 'Connected' : 'Unavailable';
+  const pad2 = (n: number) => n.toString().padStart(2, '0');
+
+  function systemCell(s: GovernanceSignal) {
+    if (s.systemId) return <>{sysName(s.systemId)}<small>{s.systemId}</small></>;
+    if (s.rawSystemId) return <>{s.rawSystemId}<small>Not in the loaded AI registry</small></>;
+    return <span className="mon-muted">Not identified in the record</span>;
+  }
+  function action(s: GovernanceSignal) {
+    const id = domId(s.key);
+    if (s.kind === 'evidence') {
+      return s.recordId
+        ? <button id={id} className="cc-btn text" onClick={() => onInspectEvidence(s.recordId as string, id)} aria-label={`Inspect evidence ${s.recordId}`}>Inspect evidence →</button>
+        : <span className="mon-muted">No evidence ID recorded</span>;
+    }
+    return s.systemId
+      ? <button id={id} className="cc-btn text" onClick={() => onOpenSystem(s.systemId as string, id)} aria-label={`View AI system ${sysName(s.systemId)} (${s.systemId}) for event ${s.recordId ?? 'without ID'}`}>View AI system →</button>
+      : <span className="mon-muted">No registered system to open</span>;
+  }
+
+  return <div className="mon">
+    <div className="cc-info-strip mon-provenance"><span className="pulse-source demo">● SYNTHETIC DEMO</span><span>Signals are <b>derived demonstration observations</b> over recorded fixture statuses and in-memory ledger events from the local demo API. This is not production monitoring, runtime threat detection or compliance verification.</span></div>
+
+    <div className="mon-toolbar">
+      <span className="pulse-updated">Last successful refresh <b>{clock(refreshedAt) ?? 'none yet'}</b></span>
+      <button className="cc-btn subtle" onClick={refresh} disabled={phase === 'loading'}>{phase === 'loading' ? 'Refreshing…' : '↻ Refresh monitoring data'}</button>
+    </div>
+    {phase === 'error' && <div className="cc-info-strip pulse-warn" role="status">⚠ {data ? `Refresh failed: ${error} Showing records last retrieved at ${clock(refreshedAt)}` : `Governance records unavailable: ${error} No signals are shown because none could be derived.`}</div>}
+
+    <div className="cc-mini-kpi mon-summary" aria-label="Governance summary">
+      <span><strong>{data ? pad2(summary.evidenceSignals) : '—'}</strong> Evidence records needing review{data && <small>{`of ${summary.evidenceTotal} evidence records (recorded status not Verified)`}</small>}</span>
+      <span><strong>{data ? pad2(summary.assessmentEvents) : '—'}</strong> Risk assessment events{data && <small>in the in-memory API ledger</small>}</span>
+      <span><strong className={'mon-health ' + healthLabel.toLowerCase().replace(/\s+/g, '-')}>{healthLabel}</strong> API status</span>
+      <span><strong>{clock(refreshedAt) ?? '—'}</strong> Last successful refresh</span>
+    </div>
+
+    <section className="cc-panel" aria-labelledby="mon-signals-title">
+      <div className="cc-panel-head"><div><h2 id="mon-signals-title" ref={headingRef} tabIndex={-1} className="mon-h">Governance signals</h2><p>Derived from evidence statuses and risk-assessment events · {data ? `${visible.length} of ${signals.length} signals shown` : 'no records loaded'}</p></div></div>
+      <div className="cc-toolrow mon-filters">
+        <input aria-label="Search governance signals" placeholder="⌕  Search by ID, system or status…" value={filters.search} onChange={e => set({search: e.target.value})}/>
+        <select aria-label="Filter signals by classification" value={filters.classification} onChange={e => set({classification: e.target.value})}>{['All', ...SIGNAL_CLASSES].map(c => <option key={c} value={c}>{c === 'All' ? 'All classifications' : c}</option>)}</select>
+        <select aria-label="Filter signals by source type" value={filters.kind} onChange={e => set({kind: e.target.value})}><option value="All">All source types</option><option value="evidence">Evidence status</option><option value="assessment">Risk assessment event</option></select>
+        {filtered && <button className="cc-btn subtle" onClick={() => onFiltersChange(DEFAULT_SIGNAL_FILTERS)}>Clear filters</button>}
+      </div>
+      {changeRaised && <div className="cc-alert mon-change"><span className="cc-alert-dot amber"/><div><b>Material AI configuration change detected</b><small>Alert raised by the simulated “Simulate model change” trigger (demo API) · prior authorization requires reassessment · {changeEvent ? `ledger event ${changeEvent.id}` : 'no matching ledger event loaded'}</small></div>{badge('Review')}<button className="cc-btn text" onClick={onOpenAudit}>View audit trail →</button></div>}
+      {!data ? <div className="cc-empty">{phase === 'loading' ? 'Loading governance records…' : 'No signals: governance records could not be loaded from the demo API.'}</div>
+        : !signals.length ? <div className="cc-empty">No signals: every loaded evidence record is recorded as Verified and the ledger holds no risk-assessment events.</div>
+        : !visible.length ? <div className="cc-empty">No signals match these filters</div>
+        : <ScrollRegion label="Governance signals table"><table className="cc-table mon-table"><thead><tr><th>DERIVED SIGNAL</th><th>AI SYSTEM</th><th>SOURCE</th><th>RECORDED VALUE</th><th>OBSERVED</th><th><span className="cc-sr">Action</span></th></tr></thead><tbody>
+          {visible.map(s => <tr key={s.key}>
+            <td><div className="mon-signal">{badge(s.classification)}<b>{s.title}</b><small>{s.recordId ?? 'No record ID'} · {s.detail}</small></div></td>
+            <td><div className="mon-cell">{systemCell(s)}</div></td>
+            <td><div className="mon-cell">{KIND_LABEL[s.kind]}<small>{s.source}</small></div></td>
+            <td><code className="mon-recorded">{s.recordedStatus}</code></td>
+            <td>{s.observedAt ? stamp(s.observedAt) : <span className="mon-muted">Not recorded</span>}</td>
+            <td>{action(s)}</td>
+          </tr>)}
+        </tbody></table></ScrollRegion>}
+      <details className="mon-rules"><summary>How signals are classified</summary><ul>
+        <li>Evidence recorded as <b>Expired</b> → Needs Attention; <b>Review</b> → Review; <b>Verified</b> → no signal; blank or any other value → Unknown (shown verbatim).</li>
+        <li>Risk-assessment events: <b>BLOCKED</b> → Needs Attention; <b>REVIEW_REQUIRED</b> → Review; <b>ELIGIBLE_FOR_APPROVAL</b> → Information; unrecognized format → Unknown.</li>
+        <li>The classification is a display label derived by these rules. The recorded value is the fixture or ledger value itself; it is not proof that a file was inspected or that a risk was confirmed. Evidence records carry no timestamps.</li>
+      </ul></details>
+    </section>
+
+    <div className="cc-two-col">
+      <section className="cc-panel" aria-labelledby="mon-activity-title">
+        <div className="cc-panel-head"><div><h2 id="mon-activity-title" className="mon-h">Recent activity</h2><p>Newest events in the in-memory demo API ledger · synthetic · cleared when the API restarts</p></div><button className="cc-btn text" onClick={onOpenAudit}>Full audit trail →</button></div>
+        {!data ? <div className="cc-empty">Ledger unavailable</div> : !activity.length ? <div className="cc-empty">The ledger holds no events</div>
+          : <div className="cc-activity-list">{activity.map((a, i) => <div className="cc-activity" key={a.id + '-' + i}><div className="cc-grow"><b>{a.description}</b><small>{a.id} · {a.type} · {Number.isNaN(new Date(a.at).getTime()) ? 'Time not recorded' : stamp(a.at)} · {classifyAuditSourceLabel('api')}</small></div>{badge(a.outcome === 'DENIED' ? 'Denied' : a.outcome === 'ALLOWED' ? 'Allowed' : a.outcome === 'REVIEW' ? 'Review' : 'Info')}</div>)}</div>}
+      </section>
+      <section className="cc-panel" aria-labelledby="mon-health-title">
+        <div className="cc-panel-head"><div><h2 id="mon-health-title" className="mon-h">Source health</h2><p>Local application API only</p></div></div>
+        <dl className="pulse-facts mon-health-facts">
+          <div><dt>API status</dt><dd>{healthLabel}<small>GET /api/health</small></dd></div>
+          <div><dt>Last successful health check</dt><dd>{clock(lastHealthy) ?? 'None in this session'}</dd></div>
+          <div><dt>Data source</dt><dd>{health?.state === 'connected' ? source.detail : 'Not identified (API not reachable)'}</dd></div>
+          <div><dt>API version</dt><dd>{health?.version ?? 'Not reported'}</dd></div>
+          <div><dt>Material-change alert</dt><dd>{changeRaised ? 'Raised' : data ? 'Not raised' : 'Unknown — state not loaded'}</dd></div>
+          <div><dt>External platforms</dt><dd>None connected<small>No AWS, GCP, Snowflake or other external source is connected in this build</small></dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>;
+}

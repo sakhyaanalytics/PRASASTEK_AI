@@ -573,3 +573,30 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .ev-detail .ev-muted{color:var(--ink-muted);font-weight:var(--fw-regular)}
 .ev-detail .ev-note{padding:0 var(--sp-4);margin:0 0 var(--sp-3)}
 .pulse-state h2{font-size:var(--fs-section-heading);margin:0 0 var(--sp-2)}
+
+/* QUICKWIN-05: Governance Monitoring (reuses panels, mini KPIs, tables, toolrow and facts grid). */
+.status.needs-attention{background:var(--status-bad-bg);color:var(--status-bad-text)}
+.status.information{background:var(--status-info-bg);color:var(--status-info-text)}
+.mon-provenance{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.mon-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-3);flex-wrap:wrap;margin:0 0 var(--sp-3)}
+.mon-summary small{display:block;margin-top:4px;font-size:var(--fs-meta-sm)}
+.mon-health.connected{color:var(--status-ok-text)}
+.mon-health.unavailable{color:var(--status-bad-text)}
+.mon-h{font-size:var(--fs-body);font-weight:var(--fw-black);margin:0;color:var(--ink-900)}
+.mon-h:focus-visible{outline:2px solid var(--brand,#0c6859);outline-offset:2px}
+.mon-filters{padding:0 var(--sp-4)}
+.mon-table td{vertical-align:top}
+/* Contain the visually hidden "Action" header so it cannot widen the page at tablet width. */
+.mon .cc-table-scroll{position:relative}
+.mon-signal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:220px}
+.mon-signal small,.mon-cell small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm);overflow-wrap:anywhere}
+.mon-cell{min-width:140px}
+.mon-recorded{font-size:var(--fs-meta-sm);background:var(--bg-panel-alt);padding:2px 6px;border-radius:var(--radius-sm);white-space:nowrap}
+.mon-muted{color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+.mon-change{margin:0 var(--sp-4) var(--sp-3)}
+.mon-change .cc-btn{margin-left:var(--sp-2)}
+.mon-rules{margin:var(--sp-3) var(--sp-4) var(--sp-4);font-size:var(--fs-meta);color:var(--ink-muted)}
+.mon-rules summary{cursor:pointer;font-weight:var(--fw-bold);color:var(--ink-700)}
+.mon-rules ul{margin:var(--sp-2) 0 0;padding-left:var(--sp-4)}
+.mon-health-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.mon-health-facts{grid-template-columns:1fr}}

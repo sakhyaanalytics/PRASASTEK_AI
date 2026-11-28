@@ -1,5 +1,23 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-05 — Governance monitoring and signals (2026-11-28, committed locally after gate re-run; 533/533 tests)
+
+Branch `feature/quickwin-05-governance-monitoring` (worktree `PRASASTEK_AI_qw05_worktree`) from QUICKWIN-04 `d305f59`.
+- Monitoring page: hardcoded KPIs ("Open signals", "Control finding", "Live incidents", "100% trace coverage") and static
+  alert rows replaced by `src/GovernanceMonitoring.tsx` over GET /api/health + /api/state (Pulse fetch/refresh pattern).
+- Derived signals (`src/monitoringSignals.mjs`, deterministic rules documented in the file): evidence recorded
+  Expired → Needs Attention, Review → Review, blank/other → Unknown, Verified → none; RISK ledger events BLOCKED →
+  Needs Attention, REVIEW_REQUIRED → Review, ELIGIBLE_FOR_APPROVAL → Information, unparseable → Unknown. Systems linked
+  only when the ID is in the loaded registry. Evidence has no timestamps → "Not recorded".
+- Journeys: signal → Evidence detail → "Back to Monitoring"/Escape; assessment event → Pulse system detail → "Back to
+  Monitoring"; filters and focus restored (in-memory UI state; lost on full reload). Top-bar bell no longer shows a
+  fabricated 2/3 count. Material-change alert row kept (backend-confirmed only).
+- RagMonitoring.test.tsx: 3 assertions on the fabricated "02/03" KPI replaced by assertions on the recorded alert state.
+- No server or /api contract change. Tests: 263 api + 130 web + 140 ui = 533 pass (11 + 15 new).
+- Browser-verified (headless Chrome): desktop 1440 + tablet 820 (no horizontal overflow), journeys, refresh, API-down.
+- Local integrated run needs `CORS_ORIGIN=http://localhost:<PORT>`: the server rejects same-origin POSTs otherwise
+  (pre-existing; GETs unaffected).
+
 ## QUICKWIN-04 — Evidence inspection and traceability (2026-11-28, committed locally after gate re-run; 507/507 tests)
 
 Branch `feature/quickwin-04-evidence-inspection` (worktree `PRASASTEK_AI_qw04_worktree`) from QUICKWIN-03 `a95d8a6`.
