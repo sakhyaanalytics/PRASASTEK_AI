@@ -1,5 +1,19 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-04 — Evidence inspection and traceability (2026-11-28, committed locally after gate re-run; 507/507 tests)
+
+Branch `feature/quickwin-04-evidence-inspection` (worktree `PRASASTEK_AI_qw04_worktree`) from QUICKWIN-03 `a95d8a6`.
+- Evidence Vault "Inspect" (was a toast) opens a read-only detail view (`src/EvidenceDetail.tsx`, reusing the Pulse
+  detail panel/facts grid): evidence ID, artifact name, recorded type, AI system (name+ID when the ID is in the loaded
+  registry; raw ID and "no registered AI system" otherwise, never linked), recorded status, related control, record
+  source. Dates, artifact origin and file are shown as not recorded/not available; the status is explicitly not a
+  claim of independent content verification. No preview, download or integrity data.
+- Navigation: Pulse detail → Open in Evidence Vault → Inspect → "Back to <system> details"; Vault → Inspect →
+  "Back to Evidence Vault" (or Escape) keeps the system scope, counts and focus on the originating Inspect button.
+  Unknown/vanished evidence IDs show "Evidence record not found". Breadcrumb shows the evidence ID.
+- No server or /api/state contract change; no risk, status or decision logic changed.
+- Tests: 263 api + 119 web + 125 ui = 507 pass (12 new in tests/EvidenceInspection.test.tsx).
+
 ## QUICKWIN-03 — Unified governance UX (2026-11-28, committed locally after review; 495/495 tests)
 
 Branch `feature/quickwin-03-unified-governance-ux` (worktree `PRASASTEK_AI_qw03_worktree`) from QUICKWIN-02 `d9c5119`.

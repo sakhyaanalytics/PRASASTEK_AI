@@ -568,3 +568,8 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 /* Keep the top bar on one line on tablet/phone: drop the middle crumb, keep the current page. */
 .cc-top .cc-crumb{flex:1 1 0}
 @media(max-width:1030px){.cc-crumb .cc-crumb-mid,.cc-crumb .cc-crumb-mid+span{display:none}}
+
+/* QUICKWIN-04: evidence record detail (reuses the Pulse detail panel and facts grid). */
+.ev-detail .ev-muted{color:var(--ink-muted);font-weight:var(--fw-regular)}
+.ev-detail .ev-note{padding:0 var(--sp-4);margin:0 0 var(--sp-3)}
+.pulse-state h2{font-size:var(--fs-section-heading);margin:0 0 var(--sp-2)}
