@@ -1,5 +1,31 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-01 — AI Governance Pulse Dashboard (2026-11-28, approved for local commit)
+
+Branch `feature/quickwin-01-governance-pulse` (worktree `PRASASTEK_AI_qw01_worktree`), based on
+`10e77e4`. Local commit only — no push, merge or PR.
+
+### Implemented scope
+- New read-only `AI Governance Pulse` page (`src/GovernancePulse.tsx`, nav id `pulse`, deep link `/#pulse`)
+  over the existing `GET /api/health` and `GET /api/state` endpoints; no new API endpoints.
+- Pure KPI selectors in `src/pulseMetrics.mjs` (+ `.d.mts`): risk/status distribution, evidence
+  summary, attention list, filtering, health/data-source classification. Selectors never default a
+  missing risk to a tier, never compute a percentage without a defensible denominator, and report
+  `not-assessed` / `available:false` for control coverage, findings and evidence freshness because
+  the current API has no such records.
+- Data-source label is `DEMO DATA` only when the backend declares a synthetic mode; otherwise
+  `SOURCE UNVERIFIED`. No local fallback inventory on this screen.
+- Scoped CSS additions in `src/polish.css`; `src/App.tsx` adds the nav entry and hash deep link only.
+- No changes to server code, domain logic, authorization/fail-closed behavior, or existing pages.
+
+### Exact gate results (Node v24.16.0)
+- `npm run test:api` exit 0 — 261/261 pass
+- `npm run test:web` exit 0 — 116/116 pass (includes new `tests/pulseMetrics.test.mjs`)
+- `npm run test:ui` exit 0 — 4 files, 92/92 pass (includes new `tests/GovernancePulse.test.tsx`)
+- `npm run typecheck:test` exit 0; `npm run typecheck:server` exit 0
+- `npm run lint` exit 0; `npm run build` exit 0; `npm run scan:secrets` exit 0
+- `git diff --check` exit 0
+
 ## UI/UX Modernization — Enterprise design-system pass (2026-11-21, pending owner review)
 
 Not a numbered P01-Txx milestone. Requested directly as a leadership-facing visual/accessibility
