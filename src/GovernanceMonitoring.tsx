@@ -8,6 +8,8 @@ import {classifyHealthOutcome, detectDataSource, uniqueSystems} from './pulseMet
 import type {HealthState} from './pulseMetrics.d.mts';
 import {buildGovernanceSignals, DEFAULT_SIGNAL_FILTERS, filterSignals, signalSummary, SIGNAL_CLASSES} from './monitoringSignals.mjs';
 import type {GovernanceSignal, SignalFilters} from './monitoringSignals.d.mts';
+import {classifyConnectorStatusOutcome, connectorStatusText} from './technicalEvidenceClient.mjs';
+import type {ConnectorStatus} from './technicalEvidenceClient.d.mts';
 
 // QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
 // GET /api/state endpoints (same fetch/refresh pattern as the Governance Pulse). Signals are
@@ -54,6 +56,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   const [health, setHealth] = useState<HealthState | null>(null);
   const [lastHealthy, setLastHealthy] = useState<string | null>(null);
   const [refreshedAt, setRefreshedAt] = useState<string | null>(null);
+  // QUICKWIN-06: GitHub connector operational status (status only; never turned into a signal).
+  const [connector, setConnector] = useState<ConnectorStatus | null>(null);
   const requestId = useRef(0);
   const mounted = useRef(true);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -61,8 +65,10 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   // Only the latest request may update state; stale or unmounted responses are discarded.
   const fetchAll = useCallback(() => {
     const id = ++requestId.current;
-    return Promise.all([timed(apiRequest('/health')), timed(apiRequest('/state'))]).then(([h, s]) => {
+    return Promise.all([timed(apiRequest('/health')), timed(apiRequest('/state')), timed(apiRequest('/technical-evidence/github/status'))]).then(([h, s, g]) => {
       if (!mounted.current || id !== requestId.current) return;
+      const gs = classifyConnectorStatusOutcome(g);
+      setConnector(gs.ok ? gs.result : null);
       const hs = classifyHealthOutcome(h);
       setHealth(hs);
       if (hs.state === 'connected') setLastHealthy(hs.checkedAt);
@@ -174,7 +180,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
           <div><dt>Data source</dt><dd>{health?.state === 'connected' ? source.detail : 'Not identified (API not reachable)'}</dd></div>
           <div><dt>API version</dt><dd>{health?.version ?? 'Not reported'}</dd></div>
           <div><dt>Material-change alert</dt><dd>{changeRaised ? 'Raised' : data ? 'Not raised' : 'Unknown — state not loaded'}</dd></div>
-          <div><dt>External platforms</dt><dd>None connected<small>No AWS, GCP, Snowflake or other external source is connected in this build</small></dd></div>
+          <div><dt>GitHub connector</dt><dd>{connector ? `${connector.configured ? 'Configured' : 'Not configured'} · ${connector.mode === 'live' ? 'authorized live' : connector.mode === 'fixture' ? 'synthetic fixture' : 'disabled'} · ${connectorStatusText(connector.status)}` : 'Status not available'}<small>{connector ? `${connector.repository} · last success ${clock(connector.lastSuccessfulFetchAt) ?? 'none'} · last failure ${clock(connector.lastFailedFetchAt) ?? 'none'}` : 'GET /api/technical-evidence/github/status did not return a valid status'}</small></dd></div>
+          <div><dt>External platforms</dt><dd>{connector?.mode === 'live' ? 'GitHub (read-only, one approved repository)' : 'None connected'}<small>{connector?.mode === 'live' ? 'No AWS, GCP, Snowflake or other external source is connected' : 'GitHub metadata, if shown, is a synthetic fixture. No AWS, GCP, Snowflake or other external source is connected in this build'}</small></dd></div>
         </dl>
       </section>
     </div>

@@ -1,5 +1,32 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-06 — Connected governance evidence via GitHub (2026-11-28, committed locally; 592/592 tests)
+
+Branch `feature/quickwin-06-connected-governance-evidence` (worktree `PRASASTEK_AI_qw06_worktree`) from QUICKWIN-05 `61c3b87`.
+- Read-only GitHub metadata connector for ONE approved repository (`sakhyaanalytics/PRASASTEK_AI`): repository,
+  default branch, latest default-branch commit, latest default-branch Actions run, commit association, observation
+  time, connector status. Adapter/executor adapted from EXT-01 `47cdbf5` (`gh api` GET argv, execFile, timeout,
+  sanitized error classification); EXT-01 itself not merged.
+- CI provenance correction: the first draft read the newest commit and the newest workflow run across ALL branches
+  with no relationship check. Now the verified default branch is read first (validated by `isSafeBranchName`); commit
+  (`commits?sha=<branch>`) and run (`actions/runs?branch=<branch>`) are read for that branch only, never unscoped. The
+  run `head_sha`/`head_branch` is compared with the commit: `commitAssociation` = MATCH | DIFFERENT_COMMIT |
+  NOT_VERIFIABLE | NO_RUN. No verified default branch => no commit/run read. UI shows default branch, association
+  pill and a warning when the workflow result does not verify the displayed latest commit. Fixture scenarios:
+  complete (match), different-commit, no-workflow-runs, provider-unavailable.
+- Fixture adapter is the default. Live mode needs GITHUB_EVIDENCE_MODE=live + GITHUB_EVIDENCE_REPO=<approved> +
+  GITHUB_EVIDENCE_LIVE_AUTHORIZED=true (ambient gh/token never sufficient) and is served to loopback clients only.
+  Loopback restriction is exposure control, NOT enterprise authentication (no verified identity in this demo).
+  GITHUB LIVE CONNECTIVITY: NOT EXECUTED (not authorized).
+- API: GET /api/technical-evidence/github?systemId=… and /github/status. Demo association AI-002 → approved repo is a
+  server-code constant (in memory). No risk/status/evidence/Pulse calculation change. A passing CI run is never
+  presented as governance approval, security certification or compliance assurance.
+- UI: Connected Technical Evidence panel in the Pulse system detail (inspect drill-down, refresh, empty/failure
+  states); GitHub connector status in Monitoring Source health (no signals created from it).
+- Tests: 301 api + 134 web + 157 ui = 592 pass (575 baseline + 17 provenance). typecheck (app/server/test), lint,
+  build, secretlint: exit 0. Browser-verified (fixture mode, real server on 127.0.0.1:3106) desktop 1440 + tablet 820:
+  62/62 checks; evidence in `QW06_verification_evidence/` (outside repo).
+
 ## QUICKWIN-05 — Governance monitoring and signals (2026-11-28, committed locally after gate re-run; 533/533 tests)
 
 Branch `feature/quickwin-05-governance-monitoring` (worktree `PRASASTEK_AI_qw05_worktree`) from QUICKWIN-04 `d305f59`.

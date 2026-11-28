@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {apiRequest} from './apiClient.mjs';
 import type {ApiOutcome} from './apiClient.d.mts';
 import ScrollRegion from './ScrollRegion';
@@ -34,6 +34,8 @@ interface PulseProps {
   onSelectionChange?: (systemId: string | null) => void;
   onOpenRisk?: (systemId: string) => void;
   onOpenEvidence?: (systemId: string) => void;
+  // QUICKWIN-06: extra read-only content for the open system detail (Connected Technical Evidence).
+  detailExtras?: (system: SystemRecord) => ReactNode;
 }
 
 const REQUEST_TIMEOUT_MS = 10000;
@@ -83,7 +85,7 @@ function BarChart({title, rows, unit, onSelect, active}: {title: string; rows: C
   </ul>;
 }
 
-export default function GovernancePulse({assessment = null, onReturn, initialFilters = DEFAULT_PULSE_FILTERS, onFiltersChange, initialSelectedId = null, onSelectionChange, onOpenRisk, onOpenEvidence}: PulseProps = {}) {
+export default function GovernancePulse({assessment = null, onReturn, initialFilters = DEFAULT_PULSE_FILTERS, onFiltersChange, initialSelectedId = null, onSelectionChange, onOpenRisk, onOpenEvidence, detailExtras}: PulseProps = {}) {
   const [data, setData] = useState<StateResponse | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -225,6 +227,7 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
             {reasons.length ? <ul className="pulse-reasons">{reasons.map(r => <li key={r}>{r}</li>)}</ul> : <p className="pulse-fine">No attention reasons in the current records.</p>}
             <div className="pulse-detail-subhead"><h3>Evidence records ({recs.length})</h3>{onOpenEvidence && recs.length > 0 && <button className="cc-btn text" onClick={() => onOpenEvidence(selected.id)}>Open in Evidence Vault →</button>}</div>
             {recs.length ? <ScrollRegion label={`Evidence records for ${selected.name}`}><table className="cc-table"><thead><tr><th>EVIDENCE</th><th>CONTROL</th><th>TYPE</th><th>RECORDED STATUS</th></tr></thead><tbody>{recs.map(e => <tr key={e.id}><td><b>{e.name}</b><small>{e.id}</small></td><td>{e.control}</td><td>{e.type}</td><td><Pill value={e.status}/></td></tr>)}</tbody></table></ScrollRegion> : <p className="pulse-fine">No evidence records are linked to this system.</p>}
+            {detailExtras?.(selected)}
           </div>
         </section>}
     </div>;

@@ -18,6 +18,12 @@ import {APPROVAL_ERROR_CATALOG, parseApprovalRequest} from './contracts/approval
 import {createMonitoringGovernanceService} from './application/monitoringGovernanceService.mjs';
 import {createInMemoryAlertStateStore} from './adapters/inMemoryAlertStateStore.mjs';
 import {validateMonitorTriggerRequest} from './contracts/monitorContract.mjs';
+import {createTechnicalEvidenceService} from './application/technicalEvidenceService.mjs';
+import {resolveGithubEvidenceConfig, isLoopbackAddress, DEMO_REPOSITORY_ASSOCIATIONS, ASSOCIATION_BASIS} from './adapters/githubEvidenceConfig.mjs';
+import {createFixtureGithubAdapter} from './adapters/fixtureGithubAdapter.mjs';
+import {createGithubReadOnlyAdapter} from './adapters/githubReadOnlyAdapter.mjs';
+import {createGithubCliExecutor} from './adapters/githubCliExecutor.mjs';
+import {validateTechnicalEvidenceQuery, TECHNICAL_EVIDENCE_ERROR_CATALOG} from './contracts/technicalEvidenceContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -38,6 +44,11 @@ const approvalStatusStore=createInMemoryApprovalStatusStore('PENDING');
 const approvalGovernanceService=createApprovalGovernanceService({getApprovalStatus:approvalStatusStore.getApprovalStatus,setApprovalStatus:approvalStatusStore.setApprovalStatus,recordAudit:log});
 const alertStateStore=createInMemoryAlertStateStore(false);
 const monitoringGovernanceService=createMonitoringGovernanceService({getAlertRaised:alertStateStore.getAlertRaised,setAlertRaised:alertStateStore.setAlertRaised,recordAudit:log});
+// QUICKWIN-06: read-only GitHub technical metadata. Fixture adapter by default; the live gh-CLI
+// adapter is constructed only after explicit live authorization (githubEvidenceConfig.mjs).
+const githubEvidenceConfig=resolveGithubEvidenceConfig(process.env);
+const githubMetadataAdapter=githubEvidenceConfig.mode==='fixture'?createFixtureGithubAdapter({scenario:githubEvidenceConfig.scenario}):githubEvidenceConfig.mode==='live'?createGithubReadOnlyAdapter({executeGhCommand:createGithubCliExecutor()}):null;
+const technicalEvidenceService=createTechnicalEvidenceService({config:githubEvidenceConfig,adapter:githubMetadataAdapter,systemExists:id=>systems.some(s=>s.id===id),associations:DEMO_REPOSITORY_ASSOCIATIONS,associationBasis:ASSOCIATION_BASIS});
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -71,6 +82,13 @@ function route(req,res,url,b){
   const outcome=approvalGovernanceService.submitApprovalReview(approvalRequest);
   if(!outcome.ok){const err=APPROVAL_ERROR_CATALOG[outcome.rejection];return send(res,err.status,{error:err.message});}
   return send(res,200,outcome.result);
+ }
+ if(req.method==='GET'&&(url.pathname==='/api/technical-evidence/github'||url.pathname==='/api/technical-evidence/github/status')){
+  // Live (possibly private) metadata is never served to non-loopback clients: this demo has no verified identity.
+  if(githubEvidenceConfig.mode==='live'&&!isLoopbackAddress(req.socket.remoteAddress)){const e=TECHNICAL_EVIDENCE_ERROR_CATALOG.LIVE_RESTRICTED;return send(res,e.status,{error:e.message})}
+  if(url.pathname.endsWith('/status'))return send(res,200,technicalEvidenceService.getConnectorStatus());
+  const v=validateTechnicalEvidenceQuery(url.searchParams);if(!v.ok)return send(res,v.error.status,{error:v.error.message});
+  return technicalEvidenceService.getSystemTechnicalEvidence(v.systemId).then(o=>{if(!o.ok){const e=TECHNICAL_EVIDENCE_ERROR_CATALOG.UNKNOWN_SYSTEM;return send(res,e.status,{error:e.message})}return send(res,200,o.result)}).catch(()=>send(res,502,{error:'Technical evidence could not be retrieved.'}));
  }
  if(req.method==='POST'&&url.pathname==='/api/monitor/trigger'){validateMonitorTriggerRequest(b);return send(res,200,monitoringGovernanceService.triggerMonitoringReview());}
  return send(res,404,{error:'API route not found'});

@@ -600,3 +600,22 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .mon-rules ul{margin:var(--sp-2) 0 0;padding-left:var(--sp-4)}
 .mon-health-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:600px){.mon-health-facts{grid-template-columns:1fr}}
+
+/* QUICKWIN-06: Connected Technical Evidence (Pulse system detail) — reuses facts grid, pills, strips. */
+.te-panel{margin-top:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid var(--border)}
+.te-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+.te-head h3{margin:0;font-size:var(--fs-body);color:var(--ink-900)}
+.te-head h3:focus-visible{outline:2px solid #0c6859;outline-offset:2px}
+.te-head .pulse-fine{margin:4px 0 0}
+.te-head-actions{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.te-facts dd{overflow-wrap:anywhere}
+.te-facts code,.te-sha{font-size:var(--fs-meta-sm);background:var(--bg-panel-alt);padding:1px 5px;border-radius:var(--radius-sm)}
+.te-run{font-weight:var(--fw-bold)}
+.te-notice{margin-top:var(--sp-3)}
+.te-empty{margin:0}
+.status.succeeded{background:var(--status-ok-bg);color:var(--status-ok-text)}
+.status.failed,.status.cancelled{background:var(--status-bad-bg);color:var(--status-bad-text)}
+.status.in-progress,.status.action-required{background:var(--status-warn-bg);color:var(--status-warn-text)}
+/* Commit association: "same commit" is informational (never an approval colour). */
+.status.assoc-match,.status.assoc-none{background:var(--status-info-bg);color:var(--status-info-text)}
+.status.assoc-different,.status.assoc-unverifiable{background:var(--status-warn-bg);color:var(--status-warn-text)}

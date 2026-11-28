@@ -20,6 +20,12 @@
     "server/application/agentGovernanceService.mjs",
     "server/application/ragQueryService.mjs",
     "server/application/approvalGovernanceService.mjs",
-    "server/application/monitoringGovernanceService.mjs"
+    "server/application/monitoringGovernanceService.mjs",
+    "server/contracts/technicalEvidenceContract.mjs",
+    "server/application/technicalEvidenceService.mjs",
+    "server/adapters/githubEvidenceConfig.mjs",
+    "server/adapters/githubReadOnlyAdapter.mjs",
+    "server/adapters/fixtureGithubAdapter.mjs",
+    "server/adapters/githubCliExecutor.mjs"
   ]
 }
