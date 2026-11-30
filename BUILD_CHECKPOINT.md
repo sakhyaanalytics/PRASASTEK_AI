@@ -1,5 +1,34 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-07 — Persistent Local Governance History (2026-11-29, SQLite revision 2026-11-30; final acceptance 2026-11-30, committed locally, not pushed; 630/630 tests)
+
+Branch `feature/quickwin-07-persistent-governance-history` (worktree `PRASASTEK_AI_qw07_worktree`) from QUICKWIN-06 `0c4fa9b`.
+- Each successful POST /api/risk/evaluate writes one structured `risk.assessment.completed` record (eventId `gae_<uuid>`,
+  sequence, aiSystemId, decision, policyVersion, server UTC recordedAt, source `synthetic-demonstration`,
+  actorSubject null / actorVerification `unverified`) BEFORE the in-memory ledger entry; a failed durable write fails
+  closed (503, no decision returned, no ledger entry). Decision algorithm, registry fixtures and evidence unchanged.
+- Storage: local SQLite via built-in `node:sqlite` (no new dependency) behind the narrow store interface
+  (append/list/status/close): STRICT table `assessment_events`, AUTOINCREMENT sequence, UNIQUE event_id, CHECK on
+  decision and actor_subject IS NULL, WAL + synchronous=FULL, parameterized SQL only. Default
+  `<repo>/.local-data/governance-assessment-history.sqlite` (gitignored, plus *.sqlite-wal/-shm/-journal);
+  GOVERNANCE_HISTORY_PATH must be a `.sqlite` file inside `.local-data` or the OS temp dir. Node 22.12 (engine floor/CI)
+  needs `--experimental-sqlite`, so `start`, `dev:api`, `test:api` and test-spawned servers pass it; if `node:sqlite`
+  cannot load, only history is disabled (assessments fail closed with 503). Supersedes the earlier JSONL adapter.
+  Not tamper-proof, immutable or audit-certified.
+- API: GET /api/governance/assessment-history?systemId&limit(1-50)&before (loopback clients + existing origin check;
+  not enterprise authentication). Risk response gains additive `assessmentEventId`; in-memory RISK ledger entries carry
+  the same id, which the UI uses to avoid showing one assessment twice.
+- UI: event id on Risk & Controls; Persistent Local Governance History panel in the Pulse and Monitoring with
+  open-system navigation (Monitoring return + focus restore). Monitoring signals still derive only from the ledger.
+- Tests: 327 api + 140 web + 163 ui = 630 pass (592 baseline + 38). typecheck (app/server/test), lint, build,
+  secretlint, git diff --check: exit 0. Browser-verified with a real backend stop/restart (127.0.0.1:3071, desktop
+  1440 + tablet 820); evidence in `QW07_verification_evidence/sqlite-run/` (outside repo;
+  32/32 checks, hard kill via taskkill /F then restart on the same database file).
+- Final acceptance (2026-11-30T23:44Z, Node 24.16.0 local): gates re-run against the final code with saved logs and
+  exit codes in `QW07_verification_evidence/final-acceptance/` (outside repo): test:api 327/327, test:web 140/140,
+  test:ui 163/163, tsc app/server/test, lint, build, secretlint, git diff --check all exit 0. No source changed after the
+  saved browser run. NOT executed locally: Node 22.12.0 engine-floor run (no local binary; CI pins 22.12.0).
+
 ## QUICKWIN-06 — Connected governance evidence via GitHub (2026-11-28, committed locally; 592/592 tests)
 
 Branch `feature/quickwin-06-connected-governance-evidence` (worktree `PRASASTEK_AI_qw06_worktree`) from QUICKWIN-05 `61c3b87`.

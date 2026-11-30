@@ -9,6 +9,9 @@ import {
   findAssessmentEvent, findingsSummary, referencedControls, riskDistribution, riskOf, statusDistribution, statusOf, uniqueSystems,
 } from './pulseMetrics.mjs';
 import type {CountRow, HealthState} from './pulseMetrics.d.mts';
+import AssessmentHistory from './AssessmentHistory';
+import {useAssessmentHistory} from './useAssessmentHistory';
+import {IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
 
 // QUICKWIN-01 — AI Governance Pulse. Read-only view over the existing GET /api/health and
 // GET /api/state endpoints. Every figure is computed by src/pulseMetrics.mjs from records the
@@ -20,7 +23,8 @@ import type {CountRow, HealthState} from './pulseMetrics.d.mts';
 // and links it to the AI system only when that association is provable (see pulseMetrics.mjs).
 
 /** A risk assessment the backend confirmed (validated /risk/evaluate response), passed from App. */
-export interface AssessmentContext { systemId: string; systemName: string | null; decision: string; policyVersion: string }
+// QUICKWIN-07: assessmentEventId is the persisted history record id reported by the backend, if any.
+export interface AssessmentContext { systemId: string; systemName: string | null; decision: string; policyVersion: string; assessmentEventId?: string | null }
 export interface PulseFilters { search: string; risk: string; status: string }
 const DEFAULT_PULSE_FILTERS: PulseFilters = {search: '', risk: 'All', status: 'All'};
 interface PulseProps {
@@ -97,6 +101,7 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
   const [risk, setRisk] = useState(initialFilters.risk);
   const [status, setStatus] = useState(initialFilters.status);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
+  const [history, reloadHistory] = useAssessmentHistory();
   const requestId = useRef(0);
   const mounted = useRef(true);
   const returnFocus = useRef<string | null>(null);
@@ -159,6 +164,7 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
     setRefreshing(true);
     setPhase('loading');
     fetchAll().then(apply);
+    reloadHistory();
   }
 
   const systems = useMemo(() => uniqueSystems(data?.systems ?? []), [data]);
@@ -170,7 +176,9 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
   const findings = findingsSummary(undefined); // /api/state exposes no findings entity
   const attention = useMemo(() => attentionList(systems, evidence), [systems, evidence]);
   const visible = useMemo(() => filterSystems(systems, {search, risk, status}), [systems, search, risk, status]);
-  const activity = useMemo(() => [...(data?.audit ?? [])].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6), [data]);
+  // QUICKWIN-07: ledger entries already shown as persisted records are not listed a second time.
+  const persisted = useMemo(() => history.result?.records ?? [], [history]);
+  const activity = useMemo(() => withoutPersistedDuplicates([...(data?.audit ?? [])], persisted).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6), [data, persisted]);
   const assessed = useMemo(() => findAssessmentEvent(data?.audit ?? [], assessment), [data, assessment]);
   const assessedSystem = assessment ? systems.find(s => s.id === assessment.systemId) ?? null : null;
   const source = detectDataSource(health);
@@ -243,12 +251,12 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
         {onReturn && <button className="cc-btn subtle" onClick={onReturn}>← Back to Risk &amp; Controls</button>}</div>
       <div className="pulse-assessment-body">
         {assessed
-          ? <div className="pulse-assessment-event"><div className="cc-grow"><b>{assessed.description}</b><small>Recorded in API ledger as {assessed.id} · {stamp(assessed.at)}</small></div><Pill value={assessment.decision}/></div>
+          ? <div className="pulse-assessment-event"><div className="cc-grow"><b>{assessed.description}</b><small>Recorded in API ledger as {assessed.id} · {stamp(assessed.at)}{assessment.assessmentEventId ? <> · persisted as <code>{assessment.assessmentEventId}</code></> : null}</small></div><Pill value={assessment.decision}/></div>
           : <p role="status">The backend confirmed this assessment ({assessment.systemId}: {assessment.decision}), but no matching event is present in the latest API records. Select Refresh to check again.</p>}
         {assessedSystem
           ? <p className="pulse-assessment-system">AI system: <button id="pulse-assess-open" className="pulse-link" onClick={() => open(assessedSystem, 'pulse-assess-open')}>{assessedSystem.name} ({assessedSystem.id}) →</button> · Recorded risk <Pill value={riskOf(assessedSystem)}/> · Status <Pill value={statusOf(assessedSystem)}/></p>
           : <p className="pulse-fine">AI system {assessment.systemId} is not present in the latest registry records, so it cannot be linked.</p>}
-        <p className="pulse-fine">The assessment endpoint records an event in the local API's in-memory ledger (cleared when the API restarts). It does not write to AI system records; risk and status shown here are the latest values returned by the API.</p>
+        <p className="pulse-fine">The assessment endpoint writes a structured record to the Persistent Local Governance History (retained across API restarts) and an event to the in-memory ledger (cleared when the API restarts). It does not write to AI system records; risk and status shown here are the latest values returned by the API.</p>
       </div>
     </section>}
 
@@ -275,7 +283,7 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
             <div className="pulse-reason-chips">{a.reasons.map(r => <span key={r}>{r}</span>)}</div></div><Pill value={a.risk}/></li>)}</ul>
           : <div className="cc-empty">No systems currently meet an attention condition</div>}
       </section>
-      <section className="cc-panel"><div className="cc-panel-head"><div><strong>Recent governance activity</strong><p>Latest events from the local API's in-memory synthetic event ledger. Not continuous monitoring.</p></div></div>
+      <section className="cc-panel"><div className="cc-panel-head"><div><strong>Recent governance activity</strong><p>Latest events from the local API's in-memory synthetic event ledger ({IN_MEMORY_SOURCE_LABEL}). Assessments already listed in the persistent history below are not repeated. Not continuous monitoring.</p></div></div>
         {activity.length ? <ul className="pulse-activity">{activity.map((a, i) => {
           const sid = eventSystemId(a, systems);
           const sys = sid ? systems.find(s => s.id === sid) ?? null : null;
@@ -288,6 +296,10 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
           : <div className="cc-empty">No activity records returned by the API</div>}
       </section>
     </div>
+
+    <AssessmentHistory history={history} idPrefix="pulse-hist" systemName={id => systems.find(s => s.id === id)?.name ?? null}
+      onOpenSystem={(id, bid) => { const s = systems.find(x => x.id === id); if (s) open(s, bid); }}
+      highlightEventId={assessment?.assessmentEventId ?? null} badge={v => <Pill value={v}/>}/>
 
     <section className="cc-panel pulse-table-panel" aria-labelledby="pulse-table-title">
       <div className="cc-panel-head"><div><h2 id="pulse-table-title" ref={tableRef} tabIndex={-1}>AI systems portfolio</h2><p>Showing {visible.length} of {systems.length} systems</p></div></div>

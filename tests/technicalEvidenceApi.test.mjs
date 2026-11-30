@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
+import { tempHistoryEnv } from './helpers/tempHistory.mjs';
 
 // QUICKWIN-06 — HTTP behaviour of /api/technical-evidence/github against the real server process.
 // Live mode is only ever started to inspect configuration and exposure control: these tests never
@@ -11,7 +12,7 @@ const CLEAN = { GITHUB_EVIDENCE_MODE: '', GITHUB_EVIDENCE_REPO: '', GITHUB_EVIDE
 const servers = [];
 async function start(env) {
   const port = 34000 + Math.floor(Math.random() * 1500);
-  const child = spawn(process.execPath, ['server/index.mjs'], { env: { ...process.env, ...CLEAN, ...env, PORT: String(port) } });
+  const child = spawn(process.execPath, ['--experimental-sqlite', 'server/index.mjs'], { env: { ...process.env, ...CLEAN, GOVERNANCE_HISTORY_PATH: tempHistoryEnv().GOVERNANCE_HISTORY_PATH, ...env, PORT: String(port) } });
   servers.push(child);
   const base = `http://127.0.0.1:${port}/api`;
   for (let i = 0; i < 80; i++) { try { if ((await fetch(base + '/health')).ok) return base; } catch { /* starting */ } await new Promise((r) => setTimeout(r, 60)); }

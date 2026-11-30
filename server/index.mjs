@@ -24,6 +24,9 @@ import {createFixtureGithubAdapter} from './adapters/fixtureGithubAdapter.mjs';
 import {createGithubReadOnlyAdapter} from './adapters/githubReadOnlyAdapter.mjs';
 import {createGithubCliExecutor} from './adapters/githubCliExecutor.mjs';
 import {validateTechnicalEvidenceQuery, TECHNICAL_EVIDENCE_ERROR_CATALOG} from './contracts/technicalEvidenceContract.mjs';
+import {randomUUID} from 'node:crypto';
+import {buildAssessmentEvent, validateHistoryQuery, HISTORY_ERROR_CATALOG, PROVENANCE} from './contracts/assessmentHistoryContract.mjs';
+import {resolveAssessmentHistoryPath, prepareHistoryLocation} from './adapters/assessmentHistoryConfig.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -35,8 +38,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audit = [{id:'EVT-4001',type:'AUTHZ',description:'Restricted RAG source access denied',outcome:'DENIED',at:new Date().toISOString()}, {id:'EVT-4002',type:'REGISTRY',description:'Customer Support RAG registered',outcome:'INFO',at:new Date().toISOString()}];
 let counter=4100;
 const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
-const log=(type,description,outcome='INFO')=>{audit.unshift({id:`EVT-${++counter}`,type,description,outcome,at:new Date().toISOString()});return audit[0]};
-const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log});
+// In-memory ledger (non-durable, cleared on restart). `extra` only ever carries the persisted
+// assessmentEventId so clients can avoid showing one assessment twice.
+const log=(type,description,outcome='INFO',extra)=>{audit.unshift({id:`EVT-${++counter}`,type,description,outcome,at:new Date().toISOString(),...(extra?{assessmentEventId:extra.assessmentEventId}:{})});return audit[0]};
+// QUICKWIN-07: Persistent Local Governance History (structured risk-assessment events only).
+// If the configured location is refused or unusable the store is unavailable and assessments fail closed.
+// The SQLite adapter is loaded dynamically: if `node:sqlite` is unavailable (e.g. Node 22.12 started
+// without --experimental-sqlite) only assessment history is disabled; the rest of the API still starts.
+const historyStore=await (async()=>{const loc=resolveAssessmentHistoryPath(process.env,{root:ROOT});if(!loc.ok){console.error('Assessment history disabled:',loc.reason);return null}let createStore;try{({createSqliteAssessmentHistoryStore:createStore}=await import('./adapters/sqliteAssessmentHistoryStore.mjs'))}catch{console.error('Assessment history disabled: node:sqlite is unavailable (start Node with --experimental-sqlite).');return null}try{const store=createStore({filePath:prepareHistoryLocation(loc)});if(!store.status().available)console.error('Assessment history disabled: storage could not be opened.');return store}catch{console.error('Assessment history disabled: storage location could not be prepared.');return null}})();
+const recordAssessment=input=>{if(!historyStore)throw new Error('history unavailable');return historyStore.append(buildAssessmentEvent(input,{generateUuid:randomUUID,now:()=>new Date()}))};
+const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log,recordAssessment});
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
 const ragQueryService=createRagQueryService({getPermittedSources,generateAnswer:generateSyntheticAnswer,recordAudit:log});
@@ -58,8 +69,19 @@ function route(req,res,url,b){
   const validation=validateRiskEvaluateRequest(b);
   if(!validation.ok)return send(res,validation.error.status,{error:validation.error.message});
   const outcome=riskEvaluationService.evaluateSystemRisk(validation.systemId);
+  if(!outcome.ok&&outcome.errorCode==='HISTORY_WRITE_FAILED')return send(res,HISTORY_ERROR_CATALOG.WRITE_FAILED.status,{error:HISTORY_ERROR_CATALOG.WRITE_FAILED.message});
   if(!outcome.ok)return send(res,RISK_ERROR_CATALOG.SYSTEM_NOT_FOUND.status,{error:RISK_ERROR_CATALOG.SYSTEM_NOT_FOUND.message});
   return send(res,200,outcome.result);
+ }
+ if(req.method==='GET'&&url.pathname==='/api/governance/assessment-history'){
+  // No verified identity in this build: read access is limited to loopback clients (plus the global origin check).
+  if(!isLoopbackAddress(req.socket.remoteAddress))return send(res,HISTORY_ERROR_CATALOG.LOCAL_ONLY.status,{error:HISTORY_ERROR_CATALOG.LOCAL_ONLY.message});
+  const v=validateHistoryQuery(url.searchParams,id=>systems.some(s=>s.id===id));
+  if(!v.ok)return send(res,v.error.status,{error:v.error.message});
+  const st=historyStore?historyStore.status():null;
+  if(!historyStore||!st||!st.available)return send(res,HISTORY_ERROR_CATALOG.UNAVAILABLE.status,{error:HISTORY_ERROR_CATALOG.UNAVAILABLE.message});
+  let page;try{page=historyStore.list({systemId:v.systemId,limit:v.limit,before:v.before})}catch{return send(res,HISTORY_ERROR_CATALOG.UNAVAILABLE.status,{error:HISTORY_ERROR_CATALOG.UNAVAILABLE.message})}
+  return send(res,200,{records:page.records,page:{limit:v.limit,returned:page.records.length,total:page.total,nextBefore:page.nextBefore},filter:{systemId:v.systemId},provenance:PROVENANCE,integrity:{unreadableRecords:st.unreadableRecords}});
  }
  if(req.method==='POST'&&url.pathname==='/api/rag/query'){
   const validation=validateRagQueryRequest(b);

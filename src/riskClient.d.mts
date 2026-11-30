@@ -7,6 +7,8 @@ export interface RiskEvaluationResponse {
   authorizationGate: string;
   decision: string;
   policyVersion: string;
+  /** QUICKWIN-07: id of the Persistent Local Governance History record, when one was written. */
+  assessmentEventId?: string;
 }
 
 export type RiskOutcome =

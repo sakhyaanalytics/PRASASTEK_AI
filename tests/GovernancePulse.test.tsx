@@ -98,7 +98,8 @@ describe('AI Governance Pulse', () => {
     fetchMock.mockImplementation(async () => { throw new TypeError('Failed to fetch'); });
     await userEvent.setup().click(screen.getByRole('button', { name: /Refresh/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Refresh failed/);
-    expect(fetchMock.mock.calls.length).toBe(before + 2);
+    // QUICKWIN-07: refresh re-reads health, state and the persistent assessment history — nothing else.
+    expect(fetchMock.mock.calls.slice(before).map(([u]) => String(u).replace(/^.*\/api/, '/api').replace(/\?.*$/, '')).sort()).toEqual(['/api/governance/assessment-history', '/api/health', '/api/state']);
     expect(screen.getByText('Unavailable')).toBeInTheDocument();
     expect(screen.getByText('Claims Decision Agent', { selector: 'td b' })).toBeInTheDocument();
   });

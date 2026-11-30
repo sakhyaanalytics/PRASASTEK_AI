@@ -619,3 +619,14 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 /* Commit association: "same commit" is informational (never an approval colour). */
 .status.assoc-match,.status.assoc-none{background:var(--status-info-bg);color:var(--status-info-text)}
 .status.assoc-different,.status.assoc-unverifiable{background:var(--status-warn-bg);color:var(--status-warn-text)}
+
+/* QUICKWIN-07: Persistent Local Governance History (existing tokens only). */
+.qw7-history .cc-panel-head{flex-wrap:wrap;gap:var(--sp-2)}
+.qw7-list{list-style:none;margin:0;padding:0 var(--sp-4)}
+.qw7-list li{display:flex;align-items:flex-start;gap:var(--sp-3);padding:12px 0;border-bottom:1px solid #f0f3f6}
+.qw7-list li:last-child{border-bottom:0}
+.qw7-list li.qw7-mine{background:#f6f9fc;margin:0 calc(-1 * var(--sp-2));padding-left:var(--sp-2);padding-right:var(--sp-2);border-radius:6px}
+.qw7-list b{display:block;color:var(--ink-700);font-size:var(--fs-body-sm);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.qw7-list small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm);margin-top:2px;overflow-wrap:anywhere}
+.qw7-history>.pulse-fine,.qw7-history>.cc-info-strip,.qw7-history>.cc-empty{margin-left:var(--sp-4);margin-right:var(--sp-4)}
+.qw7-event-id{overflow-wrap:anywhere}

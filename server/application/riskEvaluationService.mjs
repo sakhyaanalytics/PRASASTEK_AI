@@ -14,13 +14,16 @@ export const RISK_EVALUATION_POLICY_VERSION = 'demo-v1';
 /**
  * @param {object} deps
  * @param {(systemId: string) => ({ system: object, facts: import('../domain/riskEvaluation.mjs').RiskFacts } | null)} deps.getSystemRiskFacts
- * @param {(type: string, description: string, outcome?: string) => unknown} [deps.recordAudit]
+ * @param {(type: string, description: string, outcome?: string, extra?: { assessmentEventId: string }) => unknown} [deps.recordAudit]
+ * @param {(input: { aiSystemId: string, decision: string, policyVersion: string }) => { eventId: string }} [deps.recordAssessment]
+ *   QUICKWIN-07: durable structured history port. Called before the in-memory ledger entry; if it
+ *   throws, the evaluation fails closed (no success, no ledger entry).
  */
-export function createRiskEvaluationService({ getSystemRiskFacts, recordAudit }) {
+export function createRiskEvaluationService({ getSystemRiskFacts, recordAudit, recordAssessment }) {
   return {
     /**
      * @param {string} systemId
-     * @returns {{ ok: true, result: import('../contracts/apiContracts.d.ts').RiskEvaluateResponse } | { ok: false, errorCode: 'SYSTEM_NOT_FOUND' }}
+     * @returns {{ ok: true, result: import('../contracts/apiContracts.d.ts').RiskEvaluateResponse } | { ok: false, errorCode: 'SYSTEM_NOT_FOUND' | 'HISTORY_WRITE_FAILED' }}
      */
     evaluateSystemRisk(systemId) {
       const lookup = getSystemRiskFacts(systemId);
@@ -29,8 +32,17 @@ export function createRiskEvaluationService({ getSystemRiskFacts, recordAudit })
       }
 
       const decision = evaluateRisk(lookup.facts);
+      let persisted = null;
+      if (recordAssessment) {
+        try {
+          persisted = recordAssessment({ aiSystemId: systemId, decision: decision.decision, policyVersion: RISK_EVALUATION_POLICY_VERSION });
+        } catch {
+          return { ok: false, errorCode: 'HISTORY_WRITE_FAILED' };
+        }
+      }
       const auditOutcome = decision.decision === RISK_DECISION.BLOCKED ? 'DENIED' : 'REVIEW';
-      recordAudit?.('RISK', `${systemId} evaluated: ${decision.decision}`, auditOutcome);
+      if (persisted) recordAudit?.('RISK', `${systemId} evaluated: ${decision.decision}`, auditOutcome, { assessmentEventId: persisted.eventId });
+      else recordAudit?.('RISK', `${systemId} evaluated: ${decision.decision}`, auditOutcome);
 
       return {
         ok: true,
@@ -41,6 +53,8 @@ export function createRiskEvaluationService({ getSystemRiskFacts, recordAudit })
           authorizationGate: decision.authorizationGate,
           decision: decision.decision,
           policyVersion: RISK_EVALUATION_POLICY_VERSION,
+          // QUICKWIN-07: additive field; present only when a durable history record was written.
+          ...(persisted ? { assessmentEventId: persisted.eventId } : {}),
         },
       };
     },

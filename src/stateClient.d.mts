@@ -27,6 +27,8 @@ export interface AuditRecord {
   description: string;
   outcome: string;
   at: string;
+  /** QUICKWIN-07: server-written link from an in-memory RISK entry to its persisted history record. */
+  assessmentEventId?: string;
 }
 
 export interface PendingRecord {

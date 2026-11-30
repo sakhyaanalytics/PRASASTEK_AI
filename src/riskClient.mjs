@@ -21,7 +21,9 @@ export function isRiskEvaluationResponse(value) {
     && typeof v.controlGate === 'string'
     && typeof v.authorizationGate === 'string'
     && typeof v.decision === 'string'
-    && typeof v.policyVersion === 'string';
+    && typeof v.policyVersion === 'string'
+    // QUICKWIN-07: optional persisted-history event id; if present it must be well-formed.
+    && (v.assessmentEventId === undefined || (typeof v.assessmentEventId === 'string' && /^gae_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v.assessmentEventId)));
 }
 
 /**

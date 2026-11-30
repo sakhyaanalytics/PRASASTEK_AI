@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { tempHistoryEnv } from './helpers/tempHistory.mjs';
 
 const port = 35000 + Math.floor(Math.random() * 1000);
 let child;
@@ -25,7 +26,7 @@ async function rawReq(path, rawBody) {
 }
 
 test.before(async () => {
-  child = spawn(process.execPath, ['server/index.mjs'], { env: { ...process.env, PORT: String(port) } });
+  child = spawn(process.execPath, ['--experimental-sqlite', 'server/index.mjs'], { env: { ...process.env, GOVERNANCE_HISTORY_PATH: tempHistoryEnv().GOVERNANCE_HISTORY_PATH, PORT: String(port) } });
   for (let i = 0; i < 80; i++) {
     try {
       if ((await req('/health')).status === 200) return;

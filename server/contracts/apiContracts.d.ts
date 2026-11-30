@@ -113,6 +113,8 @@ export interface RiskEvaluateResponse {
   authorizationGate: string;
   decision: 'BLOCKED' | 'REVIEW_REQUIRED' | 'ELIGIBLE_FOR_APPROVAL';
   policyVersion: string;
+  /** QUICKWIN-07 (additive): eventId of the Persistent Local Governance History record. */
+  assessmentEventId?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -192,4 +194,31 @@ export type MonitorTriggerRequest = Record<string, never>;
 export interface MonitorTriggerResponse {
   alertRaised: true;
   description: string;
+}
+
+// ---------------------------------------------------------------------------
+// QUICKWIN-07 — Persistent Local Governance History
+// GET /api/governance/assessment-history
+// ---------------------------------------------------------------------------
+
+export interface AssessmentEventRecord {
+  schemaVersion: 1;
+  eventId: string;
+  sequence: number;
+  eventType: 'risk.assessment.completed';
+  aiSystemId: string;
+  decision: 'BLOCKED' | 'REVIEW_REQUIRED' | 'ELIGIBLE_FOR_APPROVAL';
+  policyVersion: string;
+  recordedAt: string;
+  source: 'synthetic-demonstration';
+  actorSubject: null;
+  actorVerification: 'unverified';
+}
+
+export interface AssessmentHistoryResponse {
+  records: AssessmentEventRecord[];
+  page: { limit: number; returned: number; total: number; nextBefore: number | null };
+  filter: { systemId: string | null };
+  provenance: { label: string; storage: string; source: string; durability: string; limitations: string };
+  integrity: { unreadableRecords: number };
 }

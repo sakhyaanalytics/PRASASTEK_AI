@@ -26,6 +26,9 @@
     "server/adapters/githubEvidenceConfig.mjs",
     "server/adapters/githubReadOnlyAdapter.mjs",
     "server/adapters/fixtureGithubAdapter.mjs",
-    "server/adapters/githubCliExecutor.mjs"
+    "server/adapters/githubCliExecutor.mjs",
+    "server/contracts/assessmentHistoryContract.mjs",
+    "server/adapters/assessmentHistoryConfig.mjs",
+    "server/adapters/sqliteAssessmentHistoryStore.mjs"
   ]
 }

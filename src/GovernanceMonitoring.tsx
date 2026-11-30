@@ -10,6 +10,9 @@ import {buildGovernanceSignals, DEFAULT_SIGNAL_FILTERS, filterSignals, signalSum
 import type {GovernanceSignal, SignalFilters} from './monitoringSignals.d.mts';
 import {classifyConnectorStatusOutcome, connectorStatusText} from './technicalEvidenceClient.mjs';
 import type {ConnectorStatus} from './technicalEvidenceClient.d.mts';
+import AssessmentHistory from './AssessmentHistory';
+import {useAssessmentHistory} from './useAssessmentHistory';
+import {IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
 
 // QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
 // GET /api/state endpoints (same fetch/refresh pattern as the Governance Pulse). Signals are
@@ -61,6 +64,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   const requestId = useRef(0);
   const mounted = useRef(true);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // QUICKWIN-07: Persistent Local Governance History (recorded decisions; never turned into signals here).
+  const [history, reloadHistory] = useAssessmentHistory(refreshToken);
 
   // Only the latest request may update state; stale or unmounted responses are discarded.
   const fetchAll = useCallback(() => {
@@ -79,14 +84,15 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   }, []);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { fetchAll(); }, [fetchAll, refreshToken]);
-  function refresh() { setPhase('loading'); fetchAll(); }
+  function refresh() { setPhase('loading'); fetchAll(); reloadHistory(); }
 
   const systems = useMemo(() => uniqueSystems(data?.systems ?? []), [data]);
   const sysName = useCallback((id: string) => systems.find(s => s.id === id)?.name ?? null, [systems]);
   const signals = useMemo(() => buildGovernanceSignals({evidence: data?.evidence, audit: data?.audit, systems: data?.systems}), [data]);
   const visible = useMemo(() => filterSignals(signals, filters, sysName), [signals, filters, sysName]);
   const summary = signalSummary(signals, data?.evidence);
-  const activity = useMemo(() => [...(data?.audit ?? [])].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8), [data]);
+  const persisted = useMemo(() => history.result?.records ?? [], [history]);
+  const activity = useMemo(() => withoutPersistedDuplicates([...(data?.audit ?? [])], persisted).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8), [data, persisted]);
   const changeRaised = alertRaised || data?.alertRaised === true;
   const changeEvent = activity.find(a => a.type === 'MONITOR') ?? null;
   const source = detectDataSource(health);
@@ -166,11 +172,13 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
       </ul></details>
     </section>
 
+    <AssessmentHistory history={history} idPrefix="mon-hist" systemName={sysName} onOpenSystem={onOpenSystem} badge={badge}/>
+
     <div className="cc-two-col">
       <section className="cc-panel" aria-labelledby="mon-activity-title">
-        <div className="cc-panel-head"><div><h2 id="mon-activity-title" className="mon-h">Recent activity</h2><p>Newest events in the in-memory demo API ledger · synthetic · cleared when the API restarts</p></div><button className="cc-btn text" onClick={onOpenAudit}>Full audit trail →</button></div>
+        <div className="cc-panel-head"><div><h2 id="mon-activity-title" className="mon-h">Recent activity</h2><p>Newest events in the in-memory demo API ledger · synthetic · cleared when the API restarts. Assessments shown in the persistent history above are not repeated.</p></div><button className="cc-btn text" onClick={onOpenAudit}>Full audit trail →</button></div>
         {!data ? <div className="cc-empty">Ledger unavailable</div> : !activity.length ? <div className="cc-empty">The ledger holds no events</div>
-          : <div className="cc-activity-list">{activity.map((a, i) => <div className="cc-activity" key={a.id + '-' + i}><div className="cc-grow"><b>{a.description}</b><small>{a.id} · {a.type} · {Number.isNaN(new Date(a.at).getTime()) ? 'Time not recorded' : stamp(a.at)} · {classifyAuditSourceLabel('api')}</small></div>{badge(a.outcome === 'DENIED' ? 'Denied' : a.outcome === 'ALLOWED' ? 'Allowed' : a.outcome === 'REVIEW' ? 'Review' : 'Info')}</div>)}</div>}
+          : <div className="cc-activity-list">{activity.map((a, i) => <div className="cc-activity" key={a.id + '-' + i}><div className="cc-grow"><b>{a.description}</b><small>{a.id} · {a.type} · {Number.isNaN(new Date(a.at).getTime()) ? 'Time not recorded' : stamp(a.at)} · {classifyAuditSourceLabel('api')} · {IN_MEMORY_SOURCE_LABEL}</small></div>{badge(a.outcome === 'DENIED' ? 'Denied' : a.outcome === 'ALLOWED' ? 'Allowed' : a.outcome === 'REVIEW' ? 'Review' : 'Info')}</div>)}</div>}
       </section>
       <section className="cc-panel" aria-labelledby="mon-health-title">
         <div className="cc-panel-head"><div><h2 id="mon-health-title" className="mon-h">Source health</h2><p>Local application API only</p></div></div>

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import { tempHistoryEnv } from './helpers/tempHistory.mjs';
 import {parseRiskEvent, findAssessmentEvent} from '../src/pulseMetrics.mjs';
 const port=33000+Math.floor(Math.random()*1000);
 let child;
 async function req(path,data){const r=await fetch(`http://127.0.0.1:${port}/api${path}`,{method:data?'POST':'GET',headers:{'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});return {status:r.status,body:await r.json()}}
-test.before(async()=>{child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,PORT:String(port)}});for(let i=0;i<80;i++){try{if((await req('/health')).status===200)return}catch{}await new Promise(r=>setTimeout(r,60))}throw new Error('API startup timed out')});
+test.before(async()=>{child=spawn(process.execPath,['--experimental-sqlite', 'server/index.mjs'],{env:{...process.env,GOVERNANCE_HISTORY_PATH:tempHistoryEnv().GOVERNANCE_HISTORY_PATH,PORT:String(port)}});for(let i=0;i<80;i++){try{if((await req('/health')).status===200)return}catch{}await new Promise(r=>setTimeout(r,60))}throw new Error('API startup timed out')});
 test.after(()=>child?.kill());
 test('health and inventory',async()=>{assert.equal((await req('/health')).body.mode,'synthetic-demo');assert.equal((await req('/state')).body.systems.length,3)});
 test('prohibited scenario cannot be approved',async()=>{const r=await req('/risk/evaluate',{systemId:'AI-003'});assert.equal(r.body.decision,'BLOCKED')});
@@ -13,7 +14,10 @@ test('risk assessment differentiates review',async()=>{assert.equal((await req('
 test('approved synthetic fixture is eligible for approval with the full unchanged response contract',async()=>{
   const r=await req('/risk/evaluate',{systemId:'AI-001'});
   assert.equal(r.status,200);
-  assert.deepEqual(r.body,{systemId:'AI-001',legalGate:'CLEARED_FOR_DEMO',controlGate:'PASSED',authorizationGate:'APPROVED_DEMO',decision:'ELIGIBLE_FOR_APPROVAL',policyVersion:'demo-v1'});
+  // QUICKWIN-07: the only addition is the persisted history event id; every original field is unchanged.
+  const {assessmentEventId,...original}=r.body;
+  assert.match(assessmentEventId,/^gae_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  assert.deepEqual(original,{systemId:'AI-001',legalGate:'CLEARED_FOR_DEMO',controlGate:'PASSED',authorizationGate:'APPROVED_DEMO',decision:'ELIGIBLE_FOR_APPROVAL',policyVersion:'demo-v1'});
 });
 test('unknown system id returns 404 and never an approval',async()=>{
   const r=await req('/risk/evaluate',{systemId:'AI-404-DOES-NOT-EXIST'});
