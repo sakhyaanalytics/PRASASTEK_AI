@@ -175,3 +175,56 @@ test('access boundary: unapproved browser origin refused; non-loopback client re
   assert.equal(remote.status, 403);
   assert.match(remote.body.error, /restricted to local loopback/);
 });
+
+// QUICKWIN-08 — Monitoring assessment signals rebuilt from persisted history across a REAL process
+// restart, using the exact browser-side validation and derivation modules over real responses.
+import { buildGovernanceSignals } from '../src/monitoringSignals.mjs';
+import { classifyHistoryOutcome, HISTORY_DISPLAY_LIMIT } from '../src/assessmentHistoryClient.mjs';
+
+const monitoringSignals = async (base) => {
+  const h = await history(base, `?limit=${HISTORY_DISPLAY_LIMIT}`);
+  const c = classifyHistoryOutcome({ ok: true, kind: 'success', data: h.body });
+  assert.equal(c.ok, true, 'real server response passes browser validation');
+  const state = await call(base, '/state');
+  const signals = buildGovernanceSignals({ evidence: state.body.evidence, audit: state.body.audit, systems: state.body.systems, assessments: c.result.records });
+  return { signals: signals.filter((s) => s.kind === 'assessment'), state: state.body, page: c.result.page };
+};
+
+test('QW08 restart: the persisted assessment signal is reconstructed with the same id, system, decision and time; no duplicates; registry unchanged', async () => {
+  const env = tempHistoryEnv();
+  const first = await start(env);
+  const registryBefore = (await call(first.base, '/state')).body.systems;
+  const assess = await call(first.base, '/risk/evaluate', { systemId: 'AI-002' });
+  assert.equal(assess.status, 200);
+  const before = await monitoringSignals(first.base);
+  assert.equal(before.state.audit.filter((a) => a.type === 'RISK').length, 1, 'ledger also holds the assessment');
+  assert.equal(before.signals.length, 1, 'ledger entry linked by assessmentEventId is not a second signal');
+  const [sig] = before.signals;
+  assert.deepEqual([sig.origin, sig.recordId, sig.systemId, sig.recordedStatus, sig.classification], ['persisted', assess.body.assessmentEventId, 'AI-002', 'REVIEW_REQUIRED', 'Review']);
+  await stop(first.child);
+  await assert.rejects(fetch(first.base + '/health'), 'the stopped backend no longer responds');
+
+  const second = await start(env);
+  const after = await monitoringSignals(second.base);
+  assert.equal(after.state.audit.some((a) => a.type === 'RISK'), false, 'in-memory ledger was reset by the restart');
+  assert.deepEqual(after.signals, before.signals, 'same key, event id, system, decision, classification and recorded time');
+  assert.deepEqual(after.state.systems, registryBefore, 'risk tier and approval status unchanged');
+  // Repeated reads never create records.
+  await monitoringSignals(second.base);
+  assert.equal((await history(second.base)).body.page.total, 1);
+  await stop(second.child);
+});
+
+test('QW08 bounded: Monitoring reads at most HISTORY_DISPLAY_LIMIT newest records; the server rejects unbounded limits', async () => {
+  const { base, child } = await start(tempHistoryEnv());
+  for (let i = 0; i < HISTORY_DISPLAY_LIMIT + 2; i++) assert.equal((await call(base, '/risk/evaluate', { systemId: ['AI-001', 'AI-002', 'AI-003'][i % 3] })).status, 200);
+  const m = await monitoringSignals(base);
+  assert.equal(m.page.total, HISTORY_DISPLAY_LIMIT + 2);
+  assert.equal(m.signals.filter((s) => s.origin === 'persisted').length, HISTORY_DISPLAY_LIMIT);
+  // Ledger entries for the 2 oldest (outside the page) remain as ledger-origin signals; none duplicated.
+  const ids = m.signals.map((s) => s.recordId);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(m.signals.length, HISTORY_DISPLAY_LIMIT + 2);
+  assert.equal((await history(base, '?limit=1000')).status, 400);
+  await stop(child);
+});

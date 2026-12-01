@@ -1,5 +1,28 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-08 — Integrated governance monitoring and MVP demonstration (2026-11-30/12-01 UTC, UNCOMMITTED; 649/649 tests)
+
+Branch `feature/quickwin-08-integrated-governance-mvp` (worktree `PRASASTEK_AI_qw08_worktree`) from QUICKWIN-07 `265979c`.
+- Gap closed: Monitoring assessment signals were derived only from the in-memory ledger (free-text `"<id> evaluated: X"`),
+  so they disappeared on API restart while persisted history remained. `buildGovernanceSignals` now also takes the
+  already-validated, bounded (`limit=10`) history page Monitoring already loads (`assessments`): structured
+  eventId/aiSystemId/decision/recordedAt, SAME `classifyAssessmentDecision` rule, source label "Persistent Local Governance
+  History · demo API local SQLite (synthetic)". Ledger RISK entries whose server-written `assessmentEventId` matches a
+  used persisted record are skipped (no duplicate); unlinked ledger entries keep the old rule. Assessment signals sorted
+  newest-first by recorded time (stable). History failure => explicit warning + ledger-only fallback (nothing invented).
+- UI (Monitoring only): scope note (newest N of total persisted, display limit 10), summary split "x from persistent
+  history · y from the in-memory ledger only", rules text. No server, API contract, risk algorithm, registry, evidence,
+  Pulse KPI or other screen change. `signalSummary` unchanged.
+- Files: src/monitoringSignals.mjs/.d.mts, src/GovernanceMonitoring.tsx, src/polish.css (2 lines), tests
+  (monitoringSignals +10, assessmentHistoryApi +2 incl. real process restart, new MonitoringPersistedSignals.test.tsx +7).
+- Gates (Node 24.16.0, 2026-12-01): test:api 329/329, test:web 150/150, test:ui 170/170; tsc app/server/test, lint,
+  build, secretlint, git diff --check exit 0. Logs: `QW08_verification_evidence/gates-final/` (outside repo).
+- Browser (system Chrome headless, real backend 127.0.0.1:3081, hard kill taskkill /F + restart on same SQLite file,
+  1440 + 820): 40/40 checks; evidence in `QW08_verification_evidence/browser/` (outside repo).
+- NODE 22.12.0 VALIDATION: NOT EXECUTED (no local 22.12.0 binary). Finding: `Dockerfile.api` (`node:22-alpine`, floating)
+  runs `node server/index.mjs` WITHOUT `--experimental-sqlite`; on 22.12 history would be disabled and assessments 503.
+  Not changed (deployment out of scope).
+
 ## QUICKWIN-07 — Persistent Local Governance History (2026-11-29, SQLite revision 2026-11-30; final acceptance 2026-11-30, committed locally, not pushed; 630/630 tests)
 
 Branch `feature/quickwin-07-persistent-governance-history` (worktree `PRASASTEK_AI_qw07_worktree`) from QUICKWIN-06 `0c4fa9b`.

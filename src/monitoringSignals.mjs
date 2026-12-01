@@ -17,18 +17,28 @@
  *     REVIEW_REQUIRED            -> Review
  *     ELIGIBLE_FOR_APPROVAL      -> Information
  *     type 'RISK' in any other format -> Unknown (no decision or system is inferred)
+ *   Persisted assessment record (QUICKWIN-08, from GET /api/governance/assessment-history, already
+ *   exact-shape validated by src/assessmentHistoryClient.mjs): the structured `decision` field goes
+ *   through the SAME classifyAssessmentDecision rule above; eventId, aiSystemId and recordedAt are
+ *   used as recorded. No free text is parsed. A RISK ledger entry whose server-written
+ *   `assessmentEventId` matches a persisted record being used here is the same assessment and is
+ *   skipped, so it is never shown twice. Unlinked ledger entries keep the ledger rule.
+ *   Assessment signals are ordered newest-first by recorded time (stable for ties: persisted by
+ *   sequence, then ledger order).
  *   Other ledger events are activity, not signals.
  *
  * Evidence records carry no timestamps, so evidence signals have `observedAt: null` (never "now").
  * A system is linked only when its id is present in the loaded registry (see eventSystemId).
  */
 import { cleanLabel, NOT_RECORDED, parseRiskEvent, uniqueSystems } from './pulseMetrics.mjs';
+import { isAssessmentEventId } from './assessmentHistoryClient.mjs';
 
 export const SIGNAL_CLASSES = ['Needs Attention', 'Review', 'Information', 'Unknown'];
 export const SIGNAL_KINDS = ['evidence', 'assessment'];
 export const DEFAULT_SIGNAL_FILTERS = Object.freeze({ search: '', classification: 'All', kind: 'All' });
 export const EVIDENCE_SOURCE = 'Evidence record · demo API /api/state (synthetic fixture)';
 export const ASSESSMENT_SOURCE = 'Governance event ledger · demo API /api/state (in-memory)';
+export const PERSISTED_ASSESSMENT_SOURCE = 'Persistent Local Governance History · demo API local SQLite (synthetic)';
 
 /** @returns {'Needs Attention' | 'Review' | 'Unknown' | null} null = no signal */
 export function classifyEvidenceStatus(status) {
@@ -51,13 +61,16 @@ export function classifyAssessmentDecision(decision) {
 
 const validTime = (v) => (typeof v === 'string' && !Number.isNaN(new Date(v).getTime()) ? v : null);
 const isObj = (v) => typeof v === 'object' && v !== null;
+const timeDesc = (a, b) => (a.observedAt === null ? (b.observedAt === null ? 0 : 1) : b.observedAt === null ? -1 : Date.parse(b.observedAt) - Date.parse(a.observedAt));
 
 /**
  * Build signals from the latest records. Inputs are treated as untrusted: non-object entries are
  * skipped and missing fields are reported as not recorded, never filled in.
- * @param {{evidence?: unknown, audit?: unknown, systems?: unknown}} records
+ * `assessments` are persisted history records (newest-first page); omit or pass a non-array when
+ * history is unavailable, in which case assessment signals come from the ledger alone.
+ * @param {{evidence?: unknown, audit?: unknown, systems?: unknown, assessments?: unknown}} records
  */
-export function buildGovernanceSignals({ evidence, audit, systems } = {}) {
+export function buildGovernanceSignals({ evidence, audit, systems, assessments } = {}) {
   const known = new Set(uniqueSystems(Array.isArray(systems) ? systems : []).map((s) => s.id));
   const used = new Set();
   const keyFor = (base) => { let k = base, n = 2; while (used.has(k)) k = `${base}-${n++}`; used.add(k); return k; };
@@ -85,13 +98,38 @@ export function buildGovernanceSignals({ evidence, audit, systems } = {}) {
     });
   }
 
+  const assessed = [];
+  const persistedIds = new Set();
+  for (const r of Array.isArray(assessments) ? assessments : []) {
+    if (!isObj(r) || !isAssessmentEventId(r.eventId) || persistedIds.has(r.eventId)) continue;
+    persistedIds.add(r.eventId);
+    const decision = cleanLabel(r.decision);
+    const rawSystemId = cleanLabel(r.aiSystemId);
+    assessed.push({
+      key: keyFor('hist-' + r.eventId),
+      kind: 'assessment',
+      origin: 'persisted',
+      classification: classifyAssessmentDecision(decision),
+      title: decision ? `Risk assessment recorded ${decision}` : 'Risk assessment record without a decision',
+      detail: `${rawSystemId ?? NOT_RECORDED} evaluated: ${decision ?? NOT_RECORDED} · policy ${cleanLabel(r.policyVersion) ?? NOT_RECORDED}`,
+      recordId: r.eventId,
+      recordedStatus: decision ?? NOT_RECORDED,
+      rawSystemId,
+      systemId: rawSystemId !== null && known.has(rawSystemId) ? rawSystemId : null,
+      source: PERSISTED_ASSESSMENT_SOURCE,
+      observedAt: validTime(r.recordedAt),
+    });
+  }
+
   for (const a of Array.isArray(audit) ? audit : []) {
     if (!isObj(a) || a.type !== 'RISK') continue;
+    if (isAssessmentEventId(a.assessmentEventId) && persistedIds.has(a.assessmentEventId)) continue;
     const parsed = parseRiskEvent(a);
     const recordId = cleanLabel(a.id);
-    out.push({
+    assessed.push({
       key: keyFor('evt-' + (recordId ?? 'unidentified')),
       kind: 'assessment',
+      origin: 'ledger',
       classification: classifyAssessmentDecision(parsed?.decision),
       title: parsed ? `Risk assessment recorded ${parsed.decision}` : 'Risk assessment event in an unrecognized format',
       detail: cleanLabel(a.description) ?? NOT_RECORDED,
@@ -103,7 +141,8 @@ export function buildGovernanceSignals({ evidence, audit, systems } = {}) {
       observedAt: validTime(a.at),
     });
   }
-  return out;
+  // Array.prototype.sort is stable, so equal times keep persisted-sequence then ledger order.
+  return out.concat(assessed.sort(timeDesc));
 }
 
 /**

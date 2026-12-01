@@ -629,4 +629,6 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .qw7-list b{display:block;color:var(--ink-700);font-size:var(--fs-body-sm);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
 .qw7-list small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm);margin-top:2px;overflow-wrap:anywhere}
 .qw7-history>.pulse-fine,.qw7-history>.cc-info-strip,.qw7-history>.cc-empty{margin-left:var(--sp-4);margin-right:var(--sp-4)}
+/* QUICKWIN-08: assessment-signal scope note / history-unavailable warning inside the signals panel */
+.mon-scope,.mon-hist-warn{margin:0 var(--sp-4) var(--sp-3)}
 .qw7-event-id{overflow-wrap:anywhere}

@@ -12,7 +12,7 @@ import {classifyConnectorStatusOutcome, connectorStatusText} from './technicalEv
 import type {ConnectorStatus} from './technicalEvidenceClient.d.mts';
 import AssessmentHistory from './AssessmentHistory';
 import {useAssessmentHistory} from './useAssessmentHistory';
-import {IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
+import {HISTORY_DISPLAY_LIMIT, IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
 
 // QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
 // GET /api/state endpoints (same fetch/refresh pattern as the Governance Pulse). Signals are
@@ -64,7 +64,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   const requestId = useRef(0);
   const mounted = useRef(true);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  // QUICKWIN-07: Persistent Local Governance History (recorded decisions; never turned into signals here).
+  // QUICKWIN-07: Persistent Local Governance History (recorded decisions). QUICKWIN-08: the same
+  // bounded, validated page also feeds assessment signals, so they survive an API restart.
   const [history, reloadHistory] = useAssessmentHistory(refreshToken);
 
   // Only the latest request may update state; stale or unmounted responses are discarded.
@@ -88,10 +89,12 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
 
   const systems = useMemo(() => uniqueSystems(data?.systems ?? []), [data]);
   const sysName = useCallback((id: string) => systems.find(s => s.id === id)?.name ?? null, [systems]);
-  const signals = useMemo(() => buildGovernanceSignals({evidence: data?.evidence, audit: data?.audit, systems: data?.systems}), [data]);
+  const persisted = useMemo(() => history.result?.records ?? [], [history]);
+  const signals = useMemo(() => buildGovernanceSignals({evidence: data?.evidence, audit: data?.audit, systems: data?.systems, assessments: persisted}), [data, persisted]);
   const visible = useMemo(() => filterSignals(signals, filters, sysName), [signals, filters, sysName]);
   const summary = signalSummary(signals, data?.evidence);
-  const persisted = useMemo(() => history.result?.records ?? [], [history]);
+  const fromHistory = signals.filter(s => s.origin === 'persisted').length;
+  const fromLedger = summary.assessmentEvents - fromHistory;
   const activity = useMemo(() => withoutPersistedDuplicates([...(data?.audit ?? [])], persisted).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 8), [data, persisted]);
   const changeRaised = alertRaised || data?.alertRaised === true;
   const changeEvent = activity.find(a => a.type === 'MONITOR') ?? null;
@@ -128,7 +131,7 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   }
 
   return <div className="mon">
-    <div className="cc-info-strip mon-provenance"><span className="pulse-source demo">● SYNTHETIC DEMO</span><span>Signals are <b>derived demonstration observations</b> over recorded fixture statuses and in-memory ledger events from the local demo API. This is not production monitoring, runtime threat detection or compliance verification.</span></div>
+    <div className="cc-info-strip mon-provenance"><span className="pulse-source demo">● SYNTHETIC DEMO</span><span>Signals are <b>derived demonstration observations</b> over recorded fixture statuses, persisted local assessment records and in-memory ledger events from the local demo API. This is not production monitoring, runtime threat detection or compliance verification.</span></div>
 
     <div className="mon-toolbar">
       <span className="pulse-updated">Last successful refresh <b>{clock(refreshedAt) ?? 'none yet'}</b></span>
@@ -138,13 +141,16 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
 
     <div className="cc-mini-kpi mon-summary" aria-label="Governance summary">
       <span><strong>{data ? pad2(summary.evidenceSignals) : '—'}</strong> Evidence records needing review{data && <small>{`of ${summary.evidenceTotal} evidence records (recorded status not Verified)`}</small>}</span>
-      <span><strong>{data ? pad2(summary.assessmentEvents) : '—'}</strong> Risk assessment events{data && <small>in the in-memory API ledger</small>}</span>
+      <span><strong>{data ? pad2(summary.assessmentEvents) : '—'}</strong> Risk assessment events{data && <small>{`${fromHistory} from persistent history · ${fromLedger} from the in-memory ledger only`}</small>}</span>
       <span><strong className={'mon-health ' + healthLabel.toLowerCase().replace(/\s+/g, '-')}>{healthLabel}</strong> API status</span>
       <span><strong>{clock(refreshedAt) ?? '—'}</strong> Last successful refresh</span>
     </div>
 
     <section className="cc-panel" aria-labelledby="mon-signals-title">
       <div className="cc-panel-head"><div><h2 id="mon-signals-title" ref={headingRef} tabIndex={-1} className="mon-h">Governance signals</h2><p>Derived from evidence statuses and risk-assessment events · {data ? `${visible.length} of ${signals.length} signals shown` : 'no records loaded'}</p></div></div>
+      {data && (history.result
+        ? <p className="pulse-fine mon-scope">Assessment signals use the newest {history.result.records.length} of {history.result.page.total} persisted assessments (display limit {HISTORY_DISPLAY_LIMIT}); a ledger entry linked to one of these by its event ID is not repeated.</p>
+        : history.phase === 'error' && <div className="cc-info-strip pulse-warn mon-hist-warn" role="status">⚠ Persisted assessment history could not be read, so assessment signals below come only from the in-memory ledger, which is cleared when the API restarts.</div>)}
       <div className="cc-toolrow mon-filters">
         <input aria-label="Search governance signals" placeholder="⌕  Search by ID, system or status…" value={filters.search} onChange={e => set({search: e.target.value})}/>
         <select aria-label="Filter signals by classification" value={filters.classification} onChange={e => set({classification: e.target.value})}>{['All', ...SIGNAL_CLASSES].map(c => <option key={c} value={c}>{c === 'All' ? 'All classifications' : c}</option>)}</select>
@@ -153,7 +159,7 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
       </div>
       {changeRaised && <div className="cc-alert mon-change"><span className="cc-alert-dot amber"/><div><b>Material AI configuration change detected</b><small>Alert raised by the simulated “Simulate model change” trigger (demo API) · prior authorization requires reassessment · {changeEvent ? `ledger event ${changeEvent.id}` : 'no matching ledger event loaded'}</small></div>{badge('Review')}<button className="cc-btn text" onClick={onOpenAudit}>View audit trail →</button></div>}
       {!data ? <div className="cc-empty">{phase === 'loading' ? 'Loading governance records…' : 'No signals: governance records could not be loaded from the demo API.'}</div>
-        : !signals.length ? <div className="cc-empty">No signals: every loaded evidence record is recorded as Verified and the ledger holds no risk-assessment events.</div>
+        : !signals.length ? <div className="cc-empty">No signals: every loaded evidence record is recorded as Verified and no risk-assessment events are recorded in the loaded history or ledger.</div>
         : !visible.length ? <div className="cc-empty">No signals match these filters</div>
         : <ScrollRegion label="Governance signals table"><table className="cc-table mon-table"><thead><tr><th>DERIVED SIGNAL</th><th>AI SYSTEM</th><th>SOURCE</th><th>RECORDED VALUE</th><th>OBSERVED</th><th><span className="cc-sr">Action</span></th></tr></thead><tbody>
           {visible.map(s => <tr key={s.key}>
@@ -168,6 +174,7 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
       <details className="mon-rules"><summary>How signals are classified</summary><ul>
         <li>Evidence recorded as <b>Expired</b> → Needs Attention; <b>Review</b> → Review; <b>Verified</b> → no signal; blank or any other value → Unknown (shown verbatim).</li>
         <li>Risk-assessment events: <b>BLOCKED</b> → Needs Attention; <b>REVIEW_REQUIRED</b> → Review; <b>ELIGIBLE_FOR_APPROVAL</b> → Information; unrecognized format → Unknown.</li>
+        <li>The same rule applies to the structured decision of each persisted assessment record (event ID, AI system and recorded time are used as stored). A signal is a display label: it does not change the AI system’s risk tier, approval status, findings or evidence, and it is not an incident, control failure or compliance finding.</li>
         <li>The classification is a display label derived by these rules. The recorded value is the fixture or ledger value itself; it is not proof that a file was inspected or that a risk was confirmed. Evidence records carry no timestamps.</li>
       </ul></details>
     </section>
