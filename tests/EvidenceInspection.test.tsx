@@ -135,7 +135,7 @@ describe('QUICKWIN-04 Evidence Vault → Inspect', () => {
     const user = userEvent.setup();
     await openVault(user);
     const before = kpis();
-    expect(before).toBe('04 Registered artifacts01 Verified01 Needs review01 Expired');
+    expect(before).toBe('04 Registered artifacts01 Verified (fixture status)01 Needs review01 Expired');
 
     await user.click(screen.getByRole('button', { name: /^Inspect evidence EV-116:/ }));
     await user.click(screen.getByRole('button', { name: '← Back to Evidence Vault' }));
@@ -182,7 +182,7 @@ describe('QUICKWIN-04 Evidence Vault → Inspect', () => {
     expect(alert).toHaveTextContent('Evidence record not found');
     expect(alert).toHaveTextContent('Evidence EV-121 is not present in the records currently loaded (synthetic demo API).');
     await user.click(screen.getByRole('button', { name: '← Back to Evidence Vault' }));
-    await waitFor(() => expect(kpis()).toBe('04 Registered artifacts01 Verified01 Needs review01 Expired'));
+    await waitFor(() => expect(kpis()).toBe('04 Registered artifacts01 Verified (fixture status)01 Needs review01 Expired'));
   });
 });
 
@@ -208,7 +208,7 @@ describe('QUICKWIN-04 Governance Pulse → system → evidence → Inspect → r
     await user.click(screen.getByRole('button', { name: '← Back to Evidence Vault' }));
 
     expect(screen.getByText(/Showing evidence for/).closest('[role="status"]')).toHaveTextContent('Showing evidence for Claims Decision Agent (AI-002) · 2 records');
-    expect(kpis()).toBe('02 Registered artifacts00 Verified01 Needs review01 Expired');
+    expect(kpis()).toBe('02 Registered artifacts00 Verified (fixture status)01 Needs review01 Expired');
     expect(screen.queryByText('Customer Support Model Card')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Inspect evidence EV-115:/ })).toHaveFocus();
     expect(screen.getByRole('button', { name: '← Back to Claims Decision Agent details' })).toBeInTheDocument();

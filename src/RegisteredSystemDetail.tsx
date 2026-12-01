@@ -11,6 +11,9 @@ import {decisionLabel} from './assessmentHistoryClient.mjs';
 import {LATEST_RECORDED} from './registeredAssessmentClient.mjs';
 import ScrollRegion from './ScrollRegion';
 import RegisteredSystemControls from './RegisteredSystemControls';
+import RegisteredSystemEvidence from './RegisteredSystemEvidence';
+import {evidenceByMapping} from './evidenceClient.mjs';
+import type {EvidenceRecord} from './evidenceClient.d.mts';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -24,6 +27,9 @@ import RegisteredSystemControls from './RegisteredSystemControls';
 // assessment, persisted history). The "Risk assessment" fact is derived only from stored records:
 // Not Assessed when none exists, Latest Recorded Assessment with its decision otherwise. A decision
 // is never shown as a risk tier or approval; authorization stays Not Reviewed.
+// QUICKWIN-14 — adds the Evidence management section (submit a real file, register, details, download,
+// integrity check, administrative lifecycle). The "Evidence records" fact counts stored submissions
+// only; submitted evidence is never shown as verified, and it changes no mapping, risk or authorization.
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -56,6 +62,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
   const [editing, setEditing] = useState<ChangeType | null>(null);
   const [confirmation, setConfirmation] = useState<{text: string; n: number} | null>(null);
   const [assessment, setAssessment] = useState<AssessmentStatusState>({phase: 'loading', latest: null});
+  const [evidence, setEvidence] = useState<EvidenceRecord[] | null | undefined>(undefined);
   const systemId = record?.id ?? null;
 
   // Move focus to each new confirmation once it is rendered (after the editor has unmounted).
@@ -115,6 +122,11 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
   // QUICKWIN-13: return path from a control mapping to the recorded risk assessment in this view.
   function openAssessment() { const el = document.getElementById('ra-title'); el?.scrollIntoView?.({block: 'start'}); el?.focus(); }
 
+  const submittedEvidence = evidence ? evidence.filter(e => e.status === 'SUBMITTED').length : 0;
+  const evidenceFact = evidence === undefined ? <span>Loading…</span>
+    : evidence === null ? <span>Unavailable <small>(evidence records could not be loaded)</small></span>
+    : evidence.length === 0 ? <span>None submitted</span>
+    : <span>{evidence.length} recorded · {submittedEvidence} submitted <small>(not validated or approved)</small></span>;
   const pending = !ready && <p className="pulse-fine">{history.phase === 'error' ? 'Changes are unavailable until the current details and change history load.' : 'Loading current details…'}</p>;
 
   const riskFact = assessment.phase === 'ready'
@@ -135,7 +147,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
         <div><dt>Registered</dt><dd>{stamp(current.registeredAt)} <small>(server time)</small></dd></div>
         <div><dt>Risk assessment</dt><dd>{riskFact}</dd></div>
         <div><dt>Governance authorization</dt><dd>{badge(NOT_REVIEWED)}</dd></div>
-        <div><dt>Evidence records</dt><dd>None linked</dd></div>
+        <div><dt>Evidence records</dt><dd>{evidenceFact}</dd></div>
         <div><dt>Registered by</dt><dd>Not recorded <small>(this demonstration has no verified identity)</small></dd></div>
       </dl>
       <div className="chg-sections">
@@ -179,13 +191,14 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
         {history.data && history.data.page.total > history.data.records.length && <p className="pulse-fine">Showing the {history.data.records.length} most recent of {history.data.page.total} recorded changes.</p>}
       </section>
       <RegisteredSystemAssessment key={record.id} record={current} revision={revision} badge={badge} onStatus={setAssessment} onAssessed={onAssessed} onStale={stale}/>
-      <RegisteredSystemControls key={'gc-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onOpenAssessment={openAssessment}/>
+      <RegisteredSystemControls key={'gc-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onOpenAssessment={openAssessment} evidenceByMapping={evidence ? evidenceByMapping(evidence) : null}/>
+      <RegisteredSystemEvidence key={'ev-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onRecords={setEvidence}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>
         {current.description ? <p className="reg-prewrap">{current.description}</p> : <p className="pulse-fine">No description was provided.</p>}
         <div className="reg-unavailable" role="note" aria-labelledby="reg-assess-title">
           <strong id="reg-assess-title">Governance status</strong>
-          <p>A risk assessment of this system records a deterministic demonstration decision from facts declared by the assessor; it is not a formal risk tier, a governance approval or a compliance determination. This system has not been approved, no evidence records are linked to it, and no technical-evidence connector is associated with it.</p>
+          <p>A risk assessment of this system records a deterministic demonstration decision from facts declared by the assessor; it is not a formal risk tier, a governance approval or a compliance determination. This system has not been approved. {evidence && evidence.length > 0 ? 'Evidence submitted for it has not been reviewed or validated, and its presence does not demonstrate control effectiveness or compliance.' : 'No evidence has been submitted for it.'} No technical-evidence connector is associated with it.</p>
         </div>
         <p className="pulse-fine">Source: local AI system registration stored in a local SQLite database on the demo API host. The information is as entered and has not been verified.</p>
       </div>

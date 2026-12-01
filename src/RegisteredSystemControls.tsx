@@ -41,9 +41,11 @@ interface Props {
   assessmentKey: string | null;
   /** Move to the Risk assessment section of the same detail view. */
   onOpenAssessment: () => void;
+  /** QUICKWIN-14: Submitted evidence per mapping id (null while unknown). Association only — not effectiveness. */
+  evidenceByMapping?: Map<string, number> | null;
 }
 
-export default function RegisteredSystemControls({record, badge, assessmentKey, onOpenAssessment}: Props) {
+export default function RegisteredSystemControls({record, badge, assessmentKey, onOpenAssessment, evidenceByMapping = null}: Props) {
   const systemId = record.id;
   const [catalog, setCatalog] = useState<{phase: 'loading' | 'ready' | 'error'; data: CatalogResponse | null; message: string}>({phase: 'loading', data: null, message: ''});
   const [list, setList] = useState<{phase: 'loading' | 'ready' | 'error'; data: MappingListResponse | null; message: string}>({phase: 'loading', data: null, message: ''});
@@ -321,7 +323,7 @@ export default function RegisteredSystemControls({record, badge, assessmentKey, 
         <caption className="cc-sr">Governance controls mapped to {record.name}</caption>
         <thead><tr><th scope="col">CONTROL</th><th scope="col">APPLICABILITY</th><th scope="col">IMPLEMENTATION (DECLARED)</th><th scope="col">RESPONSIBLE</th><th scope="col">ASSESSMENT CONTEXT</th><th scope="col"><span className="cc-sr">Actions</span></th></tr></thead>
         <tbody>{records.map(m => { const c = control(m.controlId); return <tr key={m.mappingId}>
-          <td><div className="gc-control"><code>{m.controlId}</code><b>{c?.title ?? 'Title unavailable'}</b>{c && <small>{catLabel(c.category)}</small>}</div></td>
+          <td><div className="gc-control"><code>{m.controlId}</code><b>{c?.title ?? 'Title unavailable'}</b>{c && <small>{catLabel(c.category)}</small>}{evidenceByMapping !== null && <small className="gc-evidence">Evidence: {evidenceByMapping.get(m.mappingId) ? `${evidenceByMapping.get(m.mappingId)} submitted · not validated` : 'none submitted'}</small>}</div></td>
           <td>{applicabilityLabel(m.applicability)}</td>
           <td>{implementationLabel(m.implementationStatus)}</td>
           <td>{m.responsibleOwner ?? <span className="mon-muted">Not assigned</span>}</td>

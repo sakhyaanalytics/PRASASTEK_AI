@@ -20,6 +20,10 @@ import {
   APPLICABILITY_VALUES, IMPLEMENTATION_STATUSES, IMPLEMENTATION_PROVENANCE, MAPPING_EVENT_TYPES, isControlMappingRecord, isMappingEventRecord,
 } from '../contracts/controlMappingContract.mjs';
 import { GOVERNANCE_CONTROLS } from '../domain/governanceControlCatalog.mjs';
+import {
+  EVIDENCE_CATEGORIES, EVIDENCE_STATUSES, EVIDENCE_EVENT_TYPES, INTEGRITY_RESULTS, EVIDENCE_MEDIA_TYPES, EVIDENCE_SOURCE, EVIDENCE_MAX_FILE_BYTES,
+  isEvidenceRecord, isEvidenceEventRecord,
+} from '../contracts/evidenceContract.mjs';
 
 export class RegistryStoreError extends Error {
   /** @param {'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED'} code */
@@ -129,6 +133,98 @@ CREATE TABLE IF NOT EXISTS governance_control_mapping_events (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS governance_control_mapping_events_by_mapping ON governance_control_mapping_events (mapping_id, seq);
 `;
+// QUICKWIN-14: submitted evidence in the same registry database file, so a record has real foreign
+// keys to its registered system and (optionally) to one of that system's control mappings. The
+// artifact bytes live in their own table (so listing never loads them) but are inserted in the SAME
+// IMMEDIATE transaction as the metadata row and its SUBMITTED history event: either all three are
+// stored or none is. Artifact rows are never updated by the application; withdrawal and supersession
+// change only the administrative status columns. CHECKs mirror the contract rules.
+const EVIDENCE_SCHEMA = `
+CREATE TABLE IF NOT EXISTS evidence_records (
+  seq                       INTEGER PRIMARY KEY AUTOINCREMENT,
+  evidence_id               TEXT    NOT NULL UNIQUE,
+  system_id                 TEXT    NOT NULL REFERENCES registered_ai_systems(system_id),
+  title                     TEXT    NOT NULL,
+  description               TEXT,
+  category                  TEXT    NOT NULL CHECK (category IN (${list(EVIDENCE_CATEGORIES)})),
+  file_name                 TEXT    NOT NULL,
+  media_type                TEXT    NOT NULL CHECK (media_type IN (${list(EVIDENCE_MEDIA_TYPES)})),
+  size_bytes                INTEGER NOT NULL CHECK (size_bytes >= 1 AND size_bytes <= ${EVIDENCE_MAX_FILE_BYTES}),
+  sha256                    TEXT    NOT NULL CHECK (length(sha256) = 64),
+  control_mapping_id        TEXT    REFERENCES governance_control_mappings(mapping_id),
+  control_id                TEXT,
+  mapping_revision          INTEGER,
+  assessment_event_id       TEXT,
+  assessment_policy_version TEXT,
+  assessment_decision       TEXT,
+  assessment_recorded_at    TEXT,
+  status                    TEXT    NOT NULL CHECK (status IN (${list(EVIDENCE_STATUSES)})),
+  status_reason             TEXT,
+  status_changed_at         TEXT,
+  superseded_by             TEXT    REFERENCES evidence_records(evidence_id),
+  submitted_at              TEXT    NOT NULL,
+  revision                  INTEGER NOT NULL CHECK (revision >= 1),
+  source                    TEXT    NOT NULL CHECK (source = '${EVIDENCE_SOURCE}'),
+  submitted_by              TEXT    CHECK (submitted_by IS NULL),
+  actor_verification        TEXT    NOT NULL,
+  CHECK ((control_mapping_id IS NULL) = (control_id IS NULL) AND (control_mapping_id IS NULL) = (mapping_revision IS NULL)),
+  CHECK ((assessment_event_id IS NULL) = (assessment_policy_version IS NULL) AND (assessment_event_id IS NULL) = (assessment_decision IS NULL) AND (assessment_event_id IS NULL) = (assessment_recorded_at IS NULL)),
+  CHECK ((status = 'SUPERSEDED') = (superseded_by IS NOT NULL)),
+  CHECK ((status = 'SUBMITTED') = (status_reason IS NULL) AND (status = 'SUBMITTED') = (status_changed_at IS NULL))
+) STRICT;
+CREATE INDEX IF NOT EXISTS evidence_records_by_system ON evidence_records (system_id, seq);
+CREATE TABLE IF NOT EXISTS evidence_artifacts (
+  evidence_id               TEXT    NOT NULL PRIMARY KEY REFERENCES evidence_records(evidence_id),
+  content                   BLOB    NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS evidence_events (
+  seq                       INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id                  TEXT    NOT NULL UNIQUE,
+  evidence_id               TEXT    NOT NULL REFERENCES evidence_records(evidence_id),
+  system_id                 TEXT    NOT NULL REFERENCES registered_ai_systems(system_id),
+  event_type                TEXT    NOT NULL CHECK (event_type IN (${list(EVIDENCE_EVENT_TYPES)})),
+  previous_status           TEXT,
+  new_status                TEXT,
+  reason                    TEXT,
+  superseded_by             TEXT,
+  integrity_result          TEXT    CHECK (integrity_result IS NULL OR integrity_result IN (${list(INTEGRITY_RESULTS)})),
+  computed_sha256           TEXT,
+  recorded_at               TEXT    NOT NULL,
+  resulting_revision        INTEGER NOT NULL CHECK (resulting_revision >= 1),
+  recorded_by               TEXT    CHECK (recorded_by IS NULL),
+  actor_verification        TEXT    NOT NULL,
+  submission_key            TEXT    NOT NULL UNIQUE,
+  submission_fingerprint    TEXT    NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS evidence_events_by_evidence ON evidence_events (evidence_id, seq);
+`;
+const EVIDENCE_COLUMNS = 'evidence_id, system_id, title, description, category, file_name, media_type, size_bytes, sha256, control_mapping_id, control_id, mapping_revision, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, status, status_reason, status_changed_at, superseded_by, submitted_at, revision, source, submitted_by, actor_verification';
+const EVIDENCE_EVENT_COLUMNS = 'event_id, evidence_id, system_id, event_type, previous_status, new_status, reason, superseded_by, integrity_result, computed_sha256, recorded_at, resulting_revision, recorded_by, actor_verification, submission_fingerprint';
+
+/** @param {Record<string, unknown>} row */
+function toEvidence(row) {
+  return {
+    evidenceId: row.evidence_id, systemId: row.system_id, title: row.title, description: row.description, category: row.category,
+    fileName: row.file_name, mediaType: row.media_type, sizeBytes: row.size_bytes, sha256: row.sha256,
+    controlMapping: row.control_mapping_id === null && row.control_id === null && row.mapping_revision === null ? null
+      : { mappingId: row.control_mapping_id, controlId: row.control_id, mappingRevision: row.mapping_revision },
+    assessmentContext: toContext(row),
+    status: row.status, statusReason: row.status_reason, statusChangedAt: row.status_changed_at, supersededByEvidenceId: row.superseded_by,
+    submittedAt: row.submitted_at, revision: row.revision, source: row.source, submittedBy: row.submitted_by, actorVerification: row.actor_verification,
+  };
+}
+/** @param {Record<string, unknown>} row */
+function toEvidenceEvent(row) {
+  return {
+    eventId: row.event_id, evidenceId: row.evidence_id, systemId: row.system_id, eventType: row.event_type, previousStatus: row.previous_status,
+    newStatus: row.new_status, reason: row.reason, supersededByEvidenceId: row.superseded_by, integrityResult: row.integrity_result,
+    computedSha256: row.computed_sha256, recordedAt: row.recorded_at, resultingRevision: row.resulting_revision, recordedBy: row.recorded_by,
+    actorVerification: row.actor_verification,
+  };
+}
+/** @param {unknown} c @returns {Buffer | null} */
+const asBytes = (c) => (c instanceof Uint8Array ? Buffer.from(c.buffer, c.byteOffset, c.byteLength) : null);
+
 const MAPPING_COLUMNS = 'mapping_id, system_id, control_id, catalog_version, applicability, rationale, responsible_owner, implementation_status, implementation_provenance, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, created_at, updated_at, revision, recorded_by, actor_verification';
 const EVENT_COLUMNS = 'event_id, mapping_id, system_id, control_id, event_type, changes, reason, recorded_at, resulting_revision, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, recorded_by, actor_verification, submission_fingerprint';
 
@@ -192,6 +288,8 @@ function migrate(db) {
   db.exec(MAPPING_SCHEMA);
   const seed = db.prepare('INSERT INTO governance_control_catalog (control_id, catalog_version, title) VALUES (?, ?, ?) ON CONFLICT(control_id) DO UPDATE SET catalog_version = excluded.catalog_version, title = excluded.title');
   for (const c of GOVERNANCE_CONTROLS) seed.run(c.controlId, c.catalogVersion, c.title);
+  // QUICKWIN-14: additive — new evidence tables only; existing tables and rows are not altered.
+  db.exec(EVIDENCE_SCHEMA);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -266,6 +364,29 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
       evBySubmission: db.prepare(`SELECT ${EVENT_COLUMNS} FROM governance_control_mapping_events WHERE submission_key = ?`),
       evFor: db.prepare(`SELECT ${EVENT_COLUMNS} FROM governance_control_mapping_events WHERE mapping_id = ? ORDER BY seq DESC LIMIT ?`),
       evCount: db.prepare('SELECT COUNT(*) AS n FROM governance_control_mapping_events WHERE mapping_id = ?'),
+      // QUICKWIN-14 evidence. No statement updates or deletes evidence_artifacts.
+      evdInsert: db.prepare(`INSERT INTO evidence_records (evidence_id, system_id, title, description, category, file_name, media_type, size_bytes, sha256, control_mapping_id, control_id, mapping_revision, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, status, status_reason, status_changed_at, superseded_by, submitted_at, revision, source, submitted_by, actor_verification)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SUBMITTED', NULL, NULL, NULL, ?, 1, ?, NULL, ?)`),
+      evdArtifactInsert: db.prepare('INSERT INTO evidence_artifacts (evidence_id, content) VALUES (?, ?)'),
+      evdArtifact: db.prepare('SELECT content FROM evidence_artifacts WHERE evidence_id = ?'),
+      evdArtifactLength: db.prepare('SELECT length(content) AS n FROM evidence_artifacts WHERE evidence_id = ?'),
+      evdById: db.prepare(`SELECT ${EVIDENCE_COLUMNS} FROM evidence_records WHERE evidence_id = ?`),
+      evdFor: db.prepare(`SELECT ${EVIDENCE_COLUMNS} FROM evidence_records WHERE system_id = ? ORDER BY seq DESC LIMIT ?`),
+      evdAll: db.prepare(`SELECT ${EVIDENCE_COLUMNS} FROM evidence_records ORDER BY seq ASC LIMIT ?`),
+      evdCountFor: db.prepare('SELECT COUNT(*) AS n FROM evidence_records WHERE system_id = ?'),
+      evdTotalBytes: db.prepare('SELECT COALESCE(SUM(size_bytes), 0) AS n FROM evidence_records'),
+      evdSetStatus: db.prepare(`UPDATE evidence_records SET status = ?, status_reason = ?, status_changed_at = ?, superseded_by = ?, revision = revision + 1
+        WHERE evidence_id = ? AND system_id = ? AND revision = ? AND status = 'SUBMITTED'`),
+      eveInsert: db.prepare(`INSERT INTO evidence_events (event_id, evidence_id, system_id, event_type, previous_status, new_status, reason, superseded_by, integrity_result, computed_sha256, recorded_at, resulting_revision, recorded_by, actor_verification, submission_key, submission_fingerprint)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`),
+      eveById: db.prepare(`SELECT ${EVIDENCE_EVENT_COLUMNS} FROM evidence_events WHERE event_id = ?`),
+      eveBySubmission: db.prepare(`SELECT ${EVIDENCE_EVENT_COLUMNS} FROM evidence_events WHERE submission_key = ?`),
+      eveFor: db.prepare(`SELECT ${EVIDENCE_EVENT_COLUMNS} FROM evidence_events WHERE evidence_id = ? ORDER BY seq DESC LIMIT ?`),
+      eveCount: db.prepare('SELECT COUNT(*) AS n FROM evidence_events WHERE evidence_id = ?'),
+      eveLatestIntegrityFor: db.prepare(`SELECT evidence_id, event_id, integrity_result, recorded_at FROM evidence_events
+        WHERE seq IN (SELECT MAX(seq) FROM evidence_events WHERE event_type = 'INTEGRITY_CHECKED' AND system_id = ? GROUP BY evidence_id)`),
+      eveLatestIntegrityAll: db.prepare(`SELECT evidence_id, event_id, integrity_result, recorded_at FROM evidence_events
+        WHERE seq IN (SELECT MAX(seq) FROM evidence_events WHERE event_type = 'INTEGRITY_CHECKED' GROUP BY evidence_id)`),
     };
     available = true;
   } catch {
@@ -301,6 +422,38 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
     const stored = readMappingAndEvent(String(prior.mapping_id), String(prior.event_id));
     if (!stored) throw new RegistryStoreError('WRITE_FAILED');
     return { outcome: 'replayed', ...stored };
+  };
+
+  // ---- QUICKWIN-14 evidence helpers (all called inside the caller's transaction) ----
+  /** @param {string} evidenceId @param {string} eventId */
+  const readEvidenceAndEvent = (evidenceId, eventId) => {
+    const rr = /** @type {Record<string, unknown> | undefined} */ (stmt.evdById.get(evidenceId));
+    const er = /** @type {Record<string, unknown> | undefined} */ (stmt.eveById.get(eventId));
+    const record = rr ? toEvidence(rr) : null;
+    const event = er ? toEvidenceEvent(er) : null;
+    if (!isEvidenceRecord(record) || !isEvidenceEventRecord(event)) return null;
+    return { record: /** @type {Record<string, any>} */ (record), event: /** @type {Record<string, any>} */ (event) };
+  };
+  /**
+   * A reused submission key: same fingerprint, system, evidence and event type => the original event
+   * with the record's CURRENT state; otherwise a conflict. Null when the key is unused.
+   * @param {{ submissionKey: string, fingerprint: string, systemId: string, evidenceId: string | null, eventTypes: string[] }} q
+   * @returns {null | { outcome: 'submission-conflict' } | { outcome: 'replayed', record: Record<string, any>, event: Record<string, any> }}
+   */
+  const replayEvidence = ({ submissionKey, fingerprint, systemId, evidenceId, eventTypes }) => {
+    const prior = /** @type {Record<string, unknown> | undefined} */ (stmt.eveBySubmission.get(submissionKey));
+    if (!prior) return null;
+    if (prior.submission_fingerprint !== fingerprint || prior.system_id !== systemId || (evidenceId !== null && prior.evidence_id !== evidenceId) || !eventTypes.includes(String(prior.event_type))) return { outcome: 'submission-conflict' };
+    const stored = readEvidenceAndEvent(String(prior.evidence_id), String(prior.event_id));
+    if (!stored) throw new RegistryStoreError('WRITE_FAILED');
+    return { outcome: 'replayed', ...stored };
+  };
+  /** @param {Array<Record<string, unknown>>} rows @returns {Map<string, { eventId: string, result: string, checkedAt: string }>} */
+  const integrityMap = (rows) => new Map(rows.map((r) => [String(r.evidence_id), { eventId: String(r.event_id), result: String(r.integrity_result), checkedAt: String(r.recorded_at) }]));
+  /** @param {string} systemId @param {string} evidenceId */
+  const evidenceRow = (systemId, evidenceId) => {
+    const row = /** @type {Record<string, unknown> | undefined} */ (stmt.evdById.get(evidenceId));
+    return row && row.system_id === systemId ? row : null;
   };
 
   return {
@@ -610,6 +763,246 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
       let unreadable = 0;
       for (const r of rows) { const m = toMapping(r); if (isControlMappingRecord(m)) records.push(m); else unreadable++; }
       return { records, unreadableRecords: unreadable };
+    },
+
+    /**
+     * QUICKWIN-14: store one evidence artifact, its metadata and its SUBMITTED event atomically. Inside
+     * one IMMEDIATE transaction: replay check (submission key), system existence, retired refusal, the
+     * optional control mapping must belong to THIS system (its control id and current revision are
+     * snapshotted from the stored row), per-system and total-storage bounds, then three INSERTs and a
+     * read-back (including the stored artifact length). Any storage error rolls everything back.
+     * @param {{ systemId: string, controlMappingId: string | null, submissionKey: string, fingerprint: string, content: Uint8Array,
+     *   perSystemMax: number, storageMaxBytes: number,
+     *   build: (x: { controlMapping: { mappingId: string, controlId: string, mappingRevision: number } | null }) => { record: Record<string, any>, event: Record<string, any> } }} input
+     * @returns {{ outcome: 'created' | 'replayed', record: Record<string, any>, event: Record<string, any> }
+     *   | { outcome: 'not-found' | 'retired' | 'invalid-mapping' | 'capacity' | 'submission-conflict' }}
+     */
+    createEvidence({ systemId, controlMappingId, submissionKey, fingerprint, content, perSystemMax, storageMaxBytes, build }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      for (let attempt = 0; attempt < MAX_ID_ATTEMPTS; attempt++) {
+        try { db.exec('BEGIN IMMEDIATE'); } catch { throw new RegistryStoreError('WRITE_FAILED'); }
+        try {
+          const replay = replayEvidence({ submissionKey, fingerprint, systemId, evidenceId: null, eventTypes: ['SUBMITTED'] });
+          if (replay) { rollback(); return replay; }
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) { rollback(); return { outcome: 'not-found' }; }
+          if (sys.lifecycle_stage === 'RETIRED') { rollback(); return { outcome: 'retired' }; }
+          let link = null;
+          if (controlMappingId !== null) {
+            const m = /** @type {Record<string, unknown> | undefined} */ (stmt.mapById.get(controlMappingId));
+            if (!m || m.system_id !== systemId) { rollback(); return { outcome: 'invalid-mapping' }; }
+            link = { mappingId: String(m.mapping_id), controlId: String(m.control_id), mappingRevision: Number(m.revision) };
+          }
+          if (Number(/** @type {any} */ (stmt.evdCountFor.get(systemId)).n) >= perSystemMax) { rollback(); return { outcome: 'capacity' }; }
+          if (Number(/** @type {any} */ (stmt.evdTotalBytes.get()).n) + content.length > storageMaxBytes) { rollback(); return { outcome: 'capacity' }; }
+          const { record: r, event: ev } = build({ controlMapping: link });
+          if (!isEvidenceRecord(r) || !isEvidenceEventRecord(ev) || r.systemId !== systemId || r.status !== 'SUBMITTED' || r.revision !== 1 || r.sizeBytes !== content.length
+            || JSON.stringify(r.controlMapping) !== JSON.stringify(link) || ev.evidenceId !== r.evidenceId || ev.systemId !== systemId || ev.eventType !== 'SUBMITTED') throw new RegistryStoreError('INVALID_RECORD');
+          const ctx = ctxParams(r.assessmentContext);
+          stmt.evdInsert.run(r.evidenceId, systemId, r.title, r.description, r.category, r.fileName, r.mediaType, r.sizeBytes, r.sha256,
+            link?.mappingId ?? null, link?.controlId ?? null, link?.mappingRevision ?? null, ...ctx, r.submittedAt, r.source, r.actorVerification);
+          stmt.evdArtifactInsert.run(r.evidenceId, content);
+          stmt.eveInsert.run(ev.eventId, r.evidenceId, systemId, 'SUBMITTED', null, 'SUBMITTED', null, null, null, null, ev.recordedAt, 1, ev.actorVerification, submissionKey, fingerprint);
+          const stored = readEvidenceAndEvent(r.evidenceId, ev.eventId);
+          const len = /** @type {any} */ (stmt.evdArtifactLength.get(r.evidenceId));
+          if (!stored || !len || Number(len.n) !== content.length) throw new RegistryStoreError('WRITE_FAILED');
+          db.exec('COMMIT');
+          return { outcome: 'created', ...stored };
+        } catch (e) {
+          rollback();
+          if (e instanceof RegistryStoreError) throw e;
+          if (e instanceof Error && /UNIQUE constraint failed: evidence_(records\.evidence_id|events\.event_id|artifacts\.evidence_id)/i.test(e.message)) continue; // generated id collided
+          throw new RegistryStoreError('WRITE_FAILED');
+        }
+      }
+      throw new RegistryStoreError('WRITE_FAILED');
+    },
+
+    /**
+     * QUICKWIN-14: one administrative lifecycle change (Submitted → Withdrawn | Superseded) and its
+     * history event, atomically. Revision-guarded UPDATE of the status columns only: the artifact
+     * bytes, digest and submitted metadata are never modified, and nothing is deleted.
+     * @param {{ systemId: string, evidenceId: string, status: 'WITHDRAWN' | 'SUPERSEDED', supersededBy: string | null, expectedRevision: number,
+     *   submissionKey: string, fingerprint: string, historyCapacity: number,
+     *   buildEvent: (x: { resultingRevision: number }) => Record<string, any> }} input
+     * @returns {{ outcome: 'applied' | 'replayed', record: Record<string, any>, event: Record<string, any> }
+     *   | { outcome: 'not-found' | 'evidence-not-found' | 'retired' | 'stale' | 'invalid-transition' | 'invalid-reference' | 'capacity' | 'submission-conflict' }}
+     */
+    updateEvidenceStatus({ systemId, evidenceId, status, supersededBy, expectedRevision, submissionKey, fingerprint, historyCapacity, buildEvent }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      for (let attempt = 0; attempt < MAX_ID_ATTEMPTS; attempt++) {
+        try { db.exec('BEGIN IMMEDIATE'); } catch { throw new RegistryStoreError('WRITE_FAILED'); }
+        try {
+          const replay = replayEvidence({ submissionKey, fingerprint, systemId, evidenceId, eventTypes: ['WITHDRAWN', 'SUPERSEDED'] });
+          if (replay) { rollback(); return replay; }
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) { rollback(); return { outcome: 'not-found' }; }
+          const row = evidenceRow(systemId, evidenceId);
+          if (!row) { rollback(); return { outcome: 'evidence-not-found' }; }
+          if (sys.lifecycle_stage === 'RETIRED') { rollback(); return { outcome: 'retired' }; }
+          const current = toEvidence(row);
+          if (!isEvidenceRecord(current)) throw new RegistryStoreError('WRITE_FAILED');
+          if (current.revision !== expectedRevision) { rollback(); return { outcome: 'stale' }; }
+          if (current.status !== 'SUBMITTED') { rollback(); return { outcome: 'invalid-transition' }; }
+          if (status === 'SUPERSEDED') {
+            const target = supersededBy === null || supersededBy === evidenceId ? null : evidenceRow(systemId, supersededBy);
+            if (!target || target.status !== 'SUBMITTED') { rollback(); return { outcome: 'invalid-reference' }; }
+          }
+          if (Number(/** @type {any} */ (stmt.eveCount.get(evidenceId)).n) >= historyCapacity) { rollback(); return { outcome: 'capacity' }; }
+          const resultingRevision = Number(current.revision) + 1;
+          const ev = buildEvent({ resultingRevision });
+          if (!isEvidenceEventRecord(ev) || ev.evidenceId !== evidenceId || ev.systemId !== systemId || ev.eventType !== status || ev.supersededByEvidenceId !== (status === 'SUPERSEDED' ? supersededBy : null)) throw new RegistryStoreError('INVALID_RECORD');
+          const res = stmt.evdSetStatus.run(status, ev.reason, ev.recordedAt, ev.supersededByEvidenceId, evidenceId, systemId, expectedRevision);
+          if (Number(res.changes) !== 1) throw new RegistryStoreError('WRITE_FAILED');
+          stmt.eveInsert.run(ev.eventId, evidenceId, systemId, status, 'SUBMITTED', status, ev.reason, ev.supersededByEvidenceId, null, null, ev.recordedAt, resultingRevision, ev.actorVerification, submissionKey, fingerprint);
+          const stored = readEvidenceAndEvent(evidenceId, ev.eventId);
+          if (!stored || stored.record.revision !== resultingRevision || stored.record.status !== status) throw new RegistryStoreError('WRITE_FAILED');
+          db.exec('COMMIT');
+          return { outcome: 'applied', ...stored };
+        } catch (e) {
+          rollback();
+          if (e instanceof RegistryStoreError) throw e;
+          if (e instanceof Error && /UNIQUE constraint failed: evidence_events\.event_id/i.test(e.message)) continue;
+          throw new RegistryStoreError('WRITE_FAILED');
+        }
+      }
+      throw new RegistryStoreError('WRITE_FAILED');
+    },
+
+    /**
+     * QUICKWIN-14: re-read the stored artifact, compare it with the recorded digest (caller's
+     * `evaluate`) and append an INTEGRITY_CHECKED event, atomically. Does not change the record or its
+     * revision. Allowed for retired systems too (it observes; it changes no evidence).
+     * @param {{ systemId: string, evidenceId: string, submissionKey: string, fingerprint: string, historyCapacity: number,
+     *   evaluate: (record: Record<string, any>, content: Buffer | null) => { result: string, computedSha256: string | null, actualSizeBytes: number | null },
+     *   buildEvent: (x: { result: string, computedSha256: string | null, resultingRevision: number }) => Record<string, any> }} input
+     * @returns {{ outcome: 'recorded', record: Record<string, any>, event: Record<string, any>, actualSizeBytes: number | null }
+     *   | { outcome: 'replayed', record: Record<string, any>, event: Record<string, any> }
+     *   | { outcome: 'not-found' | 'evidence-not-found' | 'capacity' | 'submission-conflict' }}
+     */
+    recordIntegrityCheck({ systemId, evidenceId, submissionKey, fingerprint, historyCapacity, evaluate, buildEvent }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      for (let attempt = 0; attempt < MAX_ID_ATTEMPTS; attempt++) {
+        try { db.exec('BEGIN IMMEDIATE'); } catch { throw new RegistryStoreError('WRITE_FAILED'); }
+        try {
+          const replay = replayEvidence({ submissionKey, fingerprint, systemId, evidenceId, eventTypes: ['INTEGRITY_CHECKED'] });
+          if (replay) { rollback(); return replay; }
+          if (!stmt.systemForChange.get(systemId)) { rollback(); return { outcome: 'not-found' }; }
+          const row = evidenceRow(systemId, evidenceId);
+          if (!row) { rollback(); return { outcome: 'evidence-not-found' }; }
+          const current = toEvidence(row);
+          if (!isEvidenceRecord(current)) throw new RegistryStoreError('WRITE_FAILED');
+          if (Number(/** @type {any} */ (stmt.eveCount.get(evidenceId)).n) >= historyCapacity) { rollback(); return { outcome: 'capacity' }; }
+          const a = /** @type {Record<string, unknown> | undefined} */ (stmt.evdArtifact.get(evidenceId));
+          const check = evaluate(current, a ? asBytes(a.content) : null);
+          const ev = buildEvent({ result: check.result, computedSha256: check.computedSha256, resultingRevision: Number(current.revision) });
+          if (!isEvidenceEventRecord(ev) || ev.evidenceId !== evidenceId || ev.systemId !== systemId || ev.eventType !== 'INTEGRITY_CHECKED') throw new RegistryStoreError('INVALID_RECORD');
+          stmt.eveInsert.run(ev.eventId, evidenceId, systemId, 'INTEGRITY_CHECKED', null, null, null, null, ev.integrityResult, ev.computedSha256, ev.recordedAt, ev.resultingRevision, ev.actorVerification, submissionKey, fingerprint);
+          const stored = readEvidenceAndEvent(evidenceId, ev.eventId);
+          if (!stored) throw new RegistryStoreError('WRITE_FAILED');
+          db.exec('COMMIT');
+          return { outcome: 'recorded', ...stored, actualSizeBytes: check.actualSizeBytes };
+        } catch (e) {
+          rollback();
+          if (e instanceof RegistryStoreError) throw e;
+          if (e instanceof Error && /UNIQUE constraint failed: evidence_events\.event_id/i.test(e.message)) continue;
+          throw new RegistryStoreError('WRITE_FAILED');
+        }
+      }
+      throw new RegistryStoreError('WRITE_FAILED');
+    },
+
+    /**
+     * QUICKWIN-14: one evidence record with its stored artifact bytes (null when the artifact row is
+     * missing). Read-only.
+     * @param {{ systemId: string, evidenceId: string }} q
+     * @returns {{ found: false, missing: 'system' | 'evidence' } | { found: true, record: Record<string, any>, content: Buffer | null }}
+     */
+    readEvidenceArtifact({ systemId, evidenceId }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      try {
+        db.exec('BEGIN');
+        try {
+          if (!stmt.systemForChange.get(systemId)) return { found: false, missing: 'system' };
+          const row = evidenceRow(systemId, evidenceId);
+          if (!row) return { found: false, missing: 'evidence' };
+          const record = toEvidence(row);
+          if (!isEvidenceRecord(record)) throw new RegistryStoreError('UNAVAILABLE');
+          const a = /** @type {Record<string, unknown> | undefined} */ (stmt.evdArtifact.get(evidenceId));
+          return { found: true, record: /** @type {Record<string, any>} */ (record), content: a ? asBytes(a.content) : null };
+        } finally { rollback(); }
+      } catch { throw new RegistryStoreError('UNAVAILABLE'); }
+    },
+
+    /**
+     * QUICKWIN-14: the evidence records of one registered system (newest first, bounded; never the
+     * bytes), the system record and the latest recorded integrity check of each record.
+     * @param {{ systemId: string, limit: number }} q
+     * @returns {{ found: false } | { found: true, record: Record<string, any>, records: Record<string, any>[], total: number,
+     *   integrity: Map<string, { eventId: string, result: string, checkedAt: string }>, unreadableRecords: number }}
+     */
+    listEvidence({ systemId, limit }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      try {
+        db.exec('BEGIN');
+        try {
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) return { found: false };
+          const record = toRecord(sys);
+          if (!isRegisteredSystemRecord(record)) throw new RegistryStoreError('UNAVAILABLE');
+          const records = [];
+          let unreadable = 0;
+          for (const r of stmt.evdFor.all(systemId, limit)) { const e = toEvidence(r); if (isEvidenceRecord(e) && e.systemId === systemId) records.push(e); else unreadable++; }
+          const total = Number(/** @type {any} */ (stmt.evdCountFor.get(systemId)).n);
+          return { found: true, record, records, total, integrity: integrityMap(/** @type {any[]} */ (stmt.eveLatestIntegrityFor.all(systemId))), unreadableRecords: unreadable };
+        } finally { rollback(); }
+      } catch { throw new RegistryStoreError('UNAVAILABLE'); }
+    },
+
+    /**
+     * QUICKWIN-14: one evidence record with its bounded newest-first history and latest integrity check.
+     * @param {{ systemId: string, evidenceId: string, limit: number }} q
+     * @returns {{ found: false, missing: 'system' | 'evidence' } | { found: true, record: Record<string, any>, evidence: Record<string, any>, events: Record<string, any>[], total: number,
+     *   latestIntegrity: { eventId: string, result: string, checkedAt: string } | null, unreadableRecords: number }}
+     */
+    evidenceHistory({ systemId, evidenceId, limit }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      try {
+        db.exec('BEGIN');
+        try {
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) return { found: false, missing: 'system' };
+          const record = toRecord(sys);
+          const row = evidenceRow(systemId, evidenceId);
+          if (!row) return { found: false, missing: 'evidence' };
+          const evidence = toEvidence(row);
+          if (!isRegisteredSystemRecord(record) || !isEvidenceRecord(evidence)) throw new RegistryStoreError('UNAVAILABLE');
+          const events = [];
+          let unreadable = 0;
+          for (const r of stmt.eveFor.all(evidenceId, limit)) { const ev = toEvidenceEvent(r); if (isEvidenceEventRecord(ev) && ev.evidenceId === evidenceId && ev.systemId === systemId) events.push(ev); else unreadable++; }
+          const latest = integrityMap(/** @type {any[]} */ (stmt.eveLatestIntegrityFor.all(systemId))).get(evidenceId) ?? null;
+          return { found: true, record, evidence, events, total: Number(/** @type {any} */ (stmt.eveCount.get(evidenceId)).n), latestIntegrity: latest, unreadableRecords: unreadable };
+        } finally { rollback(); }
+      } catch { throw new RegistryStoreError('UNAVAILABLE'); }
+    },
+
+    /**
+     * QUICKWIN-14: all readable evidence records (bounded, never the bytes) with their latest
+     * integrity check, for the per-system evidence summary.
+     * @param {number} limit
+     * @returns {{ records: Record<string, any>[], integrity: Map<string, { eventId: string, result: string, checkedAt: string }>, unreadableRecords: number }}
+     */
+    allEvidence(limit) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      try {
+        db.exec('BEGIN');
+        try {
+          const records = [];
+          let unreadable = 0;
+          for (const r of stmt.evdAll.all(limit)) { const e = toEvidence(r); if (isEvidenceRecord(e)) records.push(e); else unreadable++; }
+          return { records, integrity: integrityMap(/** @type {any[]} */ (stmt.eveLatestIntegrityAll.all())), unreadableRecords: unreadable };
+        } finally { rollback(); }
+      } catch { throw new RegistryStoreError('UNAVAILABLE'); }
     },
 
     close() {

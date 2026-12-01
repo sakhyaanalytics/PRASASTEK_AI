@@ -45,6 +45,10 @@ function fakeApi(opts: FakeOptions = {}) {
     if (url.endsWith('/api/registry/systems/assessment-status')) return json(200, { statuses: [], provenance: APROV });
     const ra = /\/api\/registry\/systems\/([^/]+)\/risk-assessments$/.exec(url);
     if (ra && (init?.method ?? 'GET') === 'GET') return json(200, { systemId: decodeURIComponent(ra[1]), records: [], page: { limit: 10, returned: 0, total: 0 }, provenance: APROV, integrity: { unreadableRecords: 0 } });
+    // QUICKWIN-14: the real API's reads when no evidence has been submitted.
+    if (url.endsWith('/api/registry/systems/evidence-status')) return json(200, { statuses: [], provenance: {}, integrity: { unreadableRecords: 0 } });
+    const ev = /\/api\/registry\/systems\/([^/]+)\/evidence$/.exec(url);
+    if (ev && (init?.method ?? 'GET') === 'GET') { const id = decodeURIComponent(ev[1]); const sys = stored.find((r) => r.id === id); if (!sys) return json(404, { error: 'No locally registered AI system has this identifier.' }); return json(200, { systemId: id, system: { id, name: sys.name, lifecycleStage: sys.lifecycleStage }, latestAssessment: { available: true, assessment: null }, records: [], total: 0, limits: { maxFileBytes: 5242880, fileTypes: [], malwareScanning: false, contentValidation: false }, provenance: {}, integrity: { unreadableRecords: 0 } }); }
     return json(404, { error: 'API route not found' });
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -126,7 +130,7 @@ describe('QUICKWIN-10 AI System Registration', () => {
     expect(row).toHaveTextContent('Finance Operations');
     expect(within(row).getByText('Not Assessed')).toBeInTheDocument();
     expect(within(row).getByText('Not Reviewed')).toBeInTheDocument();
-    expect(row).toHaveTextContent('None linked');
+    expect(row).toHaveTextContent('None submitted');
     expect(row).not.toHaveTextContent(/\b(Low|Medium|High|Critical|Approved)\b/);
     expect(within(row).queryByRole('button', { name: /Assess risk/ })).not.toBeInTheDocument();
     // Synthetic fixtures preserved and labelled.
@@ -234,11 +238,12 @@ describe('QUICKWIN-10 AI System Registration', () => {
     expect(detail.querySelector('b')?.textContent).not.toBe('Payments');
     expect(within(detail).getByText('Not Assessed')).toBeInTheDocument();
     expect(within(detail).getByText('Not Reviewed')).toBeInTheDocument();
-    expect(detail).toHaveTextContent('Evidence recordsNone linked');
+    expect(await within(detail).findByText('None submitted')).toBeInTheDocument();
+    expect(detail).toHaveTextContent('Evidence recordsNone submitted');
     expect(detail).toHaveTextContent('Registered byNot recorded');
     // QUICKWIN-12: the QUICKWIN-10 "Assessment Not Available" note is replaced (registered systems can now be
     // assessed); the note still states that nothing is approved, linked or a risk tier.
-    expect(within(detail).getByRole('note')).toHaveTextContent(/Governance status.*not a formal risk tier, a governance approval or a compliance determination.*has not been approved, no evidence records are linked/);
+    expect(within(detail).getByRole('note')).toHaveTextContent(/Governance status.*not a formal risk tier, a governance approval or a compliance determination.*has not been approved\. No evidence has been submitted for it/);
     expect(detail).not.toHaveTextContent(/\b(Low|Medium|High|Critical|Approved|Compliant)\b/);
     expect(screen.getByText('<b>Payments</b> Fraud Scorer', { selector: '.cc-crumb b' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '← Back to AI Registry' }));

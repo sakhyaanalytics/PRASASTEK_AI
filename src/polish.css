@@ -744,3 +744,29 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 @media (max-width:600px){.gc-summary,.gc-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Keep visually-hidden header text (.cc-sr, position:absolute) inside QW13 table scroll containers so it never widens the page. */
 .gc-section .cc-table-scroll,.cc-table-scroll:has(> table.gc-mon-table){position:relative}
+/* QUICKWIN-14 — Evidence management. Integrity "matched" is deliberately neutral (info), never the green "verified/approved" tone. */
+.ev-section{border-top:1px solid var(--border);padding-top:var(--sp-3)}
+.ev-section .cc-table-scroll,.cc-table-scroll:has(> table.ev-mon-table){position:relative}
+.ev-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);white-space:nowrap;border:1px solid transparent}
+.ev-pill.ev-matched,.ev-pill.ev-status-submitted{background:var(--status-info-bg);color:var(--status-info-text)}
+.ev-pill.ev-failed{background:var(--status-bad-bg);color:var(--status-bad-text)}
+.ev-pill.ev-none,.ev-pill.ev-status-withdrawn,.ev-pill.ev-status-superseded{background:white;color:var(--ink-muted);border-color:var(--border)}
+.ev-hash{font-size:var(--fs-meta-sm);overflow-wrap:anywhere;word-break:break-all}
+.ev-facts dd{overflow-wrap:anywhere}
+.ev-facts dd small{color:var(--ink-muted)}
+.ev-map-ctx{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:baseline;margin-left:4px}
+.ev-integrity,.ev-lifecycle{margin-top:var(--sp-3);padding:var(--sp-3);border:1px solid var(--border);border-radius:var(--radius-md);background:white}
+.ev-integrity h5,.ev-lifecycle h5,.ev-detail>h5{margin:0 0 var(--sp-2);font-size:var(--fs-meta);color:var(--ink-900)}
+.ev-detail>h5{margin-top:var(--sp-3)}
+.ev-integrity-state{margin:0 0 var(--sp-2)}
+.ev-results:empty{display:none}
+.ev-result{margin:var(--sp-2) 0 0;padding:var(--sp-2);border-radius:var(--radius-md);background:var(--status-info-bg);color:var(--status-info-text);overflow-wrap:anywhere}
+.ev-result.ev-result-bad{background:var(--status-bad-bg);color:var(--status-bad-text)}
+.ev-form input[type=file]{width:100%;padding:6px 0}
+.ev-form select{width:100%}
+.ev-detail .ev-back{margin-bottom:var(--sp-2)}
+.ev-detail h4:focus,.ev-editor h4:focus,.ev-confirm:focus{outline:2px solid var(--teal-600);outline-offset:3px}
+.ev-table td{vertical-align:top}
+.ev-table td small,.gc-evidence small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+.ev-history td small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+.ev-mon-bad{color:var(--status-bad-text)}

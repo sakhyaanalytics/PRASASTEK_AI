@@ -154,11 +154,11 @@ describe('QUICKWIN-03 navigation journeys', () => {
     expect(screen.getByText('Claims Tool Authorization Results')).toBeInTheDocument();
     expect(screen.queryByText('Customer Support Model Card')).not.toBeInTheDocument();
     const kpis = document.querySelector('.cc-mini-kpi') as HTMLElement;
-    expect(kpis).toHaveTextContent('02 Registered artifacts00 Verified01 Needs review01 Expired');
+    expect(kpis).toHaveTextContent('02 Registered artifacts00 Verified (fixture status)01 Needs review01 Expired');
 
     await user.click(within(scope).getByRole('button', { name: 'Show all evidence' }));
     expect(screen.getByText('Customer Support Model Card')).toBeInTheDocument();
-    expect(kpis).toHaveTextContent('03 Registered artifacts01 Verified01 Needs review01 Expired');
+    expect(kpis).toHaveTextContent('03 Registered artifacts01 Verified (fixture status)01 Needs review01 Expired');
 
     await user.click(screen.getByRole('button', { name: '← Back to Claims Decision Agent details' }));
     expect(await screen.findByRole('heading', { name: 'Claims Decision Agent', level: 2 })).toHaveFocus();

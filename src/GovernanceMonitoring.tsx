@@ -13,6 +13,7 @@ import type {ConnectorStatus} from './technicalEvidenceClient.d.mts';
 import AssessmentHistory from './AssessmentHistory';
 import {useAssessmentHistory} from './useAssessmentHistory';
 import ControlMappingSummary from './ControlMappingSummary';
+import EvidenceSummary from './EvidenceSummary';
 import {HISTORY_DISPLAY_LIMIT, IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
 
 // QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
@@ -193,6 +194,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
     <AssessmentHistory history={history} idPrefix="mon-hist" systemName={sysName} onOpenSystem={onOpenSystem} registeredName={registeredName} onOpenRegistered={onOpenRegistered} badge={badge}/>
 
     <ControlMappingSummary refreshToken={refreshToken * 1000 + mapRefresh} registeredName={registeredName} onOpenRegistered={onOpenRegistered}/>
+
+    <EvidenceSummary refreshToken={refreshToken * 1000 + mapRefresh} registeredName={registeredName} onOpenRegistered={onOpenRegistered}/>
 
     <div className="cc-two-col">
       <section className="cc-panel" aria-labelledby="mon-activity-title">

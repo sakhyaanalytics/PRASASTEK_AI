@@ -245,6 +245,21 @@ export function createSqliteAssessmentHistoryStore({ filePath }) {
       return { record, fingerprint: String(row.submission_fingerprint) };
     },
 
+    /**
+     * QUICKWIN-14: one stored assessment of a registered system by its event id, or null. Read-only.
+     * @param {string} eventId
+     * @returns {Record<string, any> | null}
+     */
+    findRegistered(eventId) {
+      if (!available) throw new HistoryStoreError('UNAVAILABLE');
+      let row;
+      try { row = /** @type {Record<string, unknown> | undefined} */ (stmt.regByEvent.get(eventId)); } catch { throw new HistoryStoreError('UNAVAILABLE'); }
+      if (!row) return null;
+      const record = toRegisteredRecord(row);
+      if (!isRegisteredAssessmentRecord(record)) throw new HistoryStoreError('UNAVAILABLE');
+      return /** @type {Record<string, any>} */ (record);
+    },
+
     /** QUICKWIN-12: number of recorded assessments of one registered system. @param {string} systemId */
     countRegistered(systemId) {
       if (!available) throw new HistoryStoreError('UNAVAILABLE');

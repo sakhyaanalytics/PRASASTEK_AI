@@ -133,8 +133,9 @@ test('registry has its own file and table, separate from assessment history; SQL
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((t) => t.name);
   db.close();
   // QUICKWIN-11 adds the change-history table to the registry database; QUICKWIN-13 adds the control
-  // catalog anchor, control mappings and mapping events. Still no assessment-history table.
-  assert.deepEqual(tables, ['governance_control_catalog', 'governance_control_mapping_events', 'governance_control_mappings', 'registered_ai_system_changes', 'registered_ai_systems']);
+  // catalog anchor, control mappings and mapping events; QUICKWIN-14 adds evidence records, artifacts and
+  // evidence events. Still no assessment-history table.
+  assert.deepEqual(tables, ['evidence_artifacts', 'evidence_events', 'evidence_records', 'governance_control_catalog', 'governance_control_mapping_events', 'governance_control_mappings', 'registered_ai_system_changes', 'registered_ai_systems']);
   assert.equal(fs.existsSync(env.GOVERNANCE_HISTORY_PATH), false, 'registering does not touch the history database');
 });
 

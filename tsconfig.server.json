@@ -37,6 +37,8 @@
     "server/application/registeredSystemAssessmentService.mjs",
     "server/domain/governanceControlCatalog.mjs",
     "server/contracts/controlMappingContract.mjs",
-    "server/application/controlMappingService.mjs"
+    "server/application/controlMappingService.mjs",
+    "server/contracts/evidenceContract.mjs",
+    "server/application/evidenceService.mjs"
   ]
 }

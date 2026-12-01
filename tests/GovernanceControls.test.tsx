@@ -219,7 +219,9 @@ describe('QUICKWIN-13 governance control catalog and mappings', () => {
     await waitFor(() => expect(mappedRows()).toHaveLength(2));
     // Risk assessment remains Not Assessed: mapping never creates an assessment.
     expect(screen.getByText('No completed assessment is recorded for this system.')).toBeInTheDocument();
-  });
+    // QUICKWIN-14: long multi-step flow (~3–4 s alone); the detail view now also renders the Evidence section,
+    // so under full parallel load it can exceed the 5 s default. Assertions are unchanged.
+  }, 15000);
 
   it('assessed system: context from the stored assessment; update with reason; stale handling; details and history; return paths', async () => {
     const a1 = assessment(1);
@@ -279,7 +281,8 @@ describe('QUICKWIN-13 governance control catalog and mappings', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await user.click(screen.getByRole('button', { name: '← Back to AI Registry' }));
     expect(await screen.findByRole('heading', { name: 'AI Systems Registry' })).toBeInTheDocument();
-  });
+    // QUICKWIN-14: see the note above — explicit budget for this long flow; assertions are unchanged.
+  }, 15000);
 
   it('newer assessment: earlier mapping shows Review required and keeps its original context; saving records the review', async () => {
     const a1 = assessment(1), a2 = assessment(2, 'REVIEW_REQUIRED');

@@ -24,7 +24,7 @@ import {createFixtureGithubAdapter} from './adapters/fixtureGithubAdapter.mjs';
 import {createGithubReadOnlyAdapter} from './adapters/githubReadOnlyAdapter.mjs';
 import {createGithubCliExecutor} from './adapters/githubCliExecutor.mjs';
 import {validateTechnicalEvidenceQuery, TECHNICAL_EVIDENCE_ERROR_CATALOG} from './contracts/technicalEvidenceContract.mjs';
-import {randomUUID} from 'node:crypto';
+import {randomUUID, createHash} from 'node:crypto';
 import {buildAssessmentEvent, validateHistoryQuery, HISTORY_ERROR_CATALOG, PROVENANCE} from './contracts/assessmentHistoryContract.mjs';
 import {resolveAssessmentHistoryPath, prepareHistoryLocation, resolveLocalSqlitePath} from './adapters/assessmentHistoryConfig.mjs';
 import {createSystemRegistrationService} from './application/systemRegistrationService.mjs';
@@ -34,6 +34,8 @@ import {REGISTERED_ASSESSMENT_ERROR_CATALOG, REGISTERED_ASSESSMENT_PROVENANCE} f
 import {createControlMappingService} from './application/controlMappingService.mjs';
 import {CONTROL_MAPPING_ERROR_CATALOG, CONTROL_MAPPING_PROVENANCE, CATALOG_ERROR_CATALOG} from './contracts/controlMappingContract.mjs';
 import {CATALOG_PROVENANCE} from './domain/governanceControlCatalog.mjs';
+import {createEvidenceService} from './application/evidenceService.mjs';
+import {EVIDENCE_ERROR_CATALOG, EVIDENCE_PROVENANCE, EVIDENCE_MAX_REQUEST_BYTES, EVIDENCE_FILE_TYPES, EVIDENCE_MAX_FILE_BYTES, attachmentDisposition} from './contracts/evidenceContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -77,6 +79,15 @@ const latestRegisteredAssessments=max=>{if(!historyStore||!historyStore.status()
 const controlMappingService=createControlMappingService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,latestAssessment:latestRegisteredAssessment,latestAssessments:latestRegisteredAssessments,generateUuid:randomUUID,now:()=>new Date()});
 const CONTROL_CATALOG_PATH='/api/governance/controls';
 const CONTROL_MAPPING_STATUS_PATH=REGISTRY_PATH+'/control-mapping-status';
+// QUICKWIN-14: submitted evidence. Artifact bytes, metadata and history live in the registry database; an
+// optional assessment reference is checked against the stored QUICKWIN-12 assessments of the same system.
+const evidenceService=createEvidenceService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,findAssessment:eventId=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,record:historyStore.findRegistered(eventId)}}catch{return {ok:false}}},latestAssessment:latestRegisteredAssessment,sha256Hex:bytes=>createHash('sha256').update(bytes).digest('hex'),generateUuid:randomUUID,now:()=>new Date()});
+const EVIDENCE_STATUS_PATH=REGISTRY_PATH+'/evidence-status';
+const EVIDENCE_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/evidence(?:\/([^/]+)(?:\/(history|download|integrity-checks))?)?$/;
+const EVIDENCE_UPLOAD_ROUTE=/^\/api\/registry\/systems\/[^/]+\/evidence$/;
+const EVIDENCE_LIMITS={maxFileBytes:EVIDENCE_MAX_FILE_BYTES,fileTypes:EVIDENCE_FILE_TYPES.map(t=>({mediaType:t.mediaType,extensions:t.extensions,label:t.label})),malwareScanning:false,contentValidation:false};
+// Never served inline: attachment only, no sniffing, no caching, no active content even if opened directly.
+const sendArtifact=(res,record,content)=>{res.writeHead(200,{'Content-Type':record.mediaType.startsWith('text/')?record.mediaType+'; charset=utf-8':record.mediaType,'Content-Length':String(content.length),'Content-Disposition':attachmentDisposition(record.fileName),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','X-Evidence-Sha256':record.sha256,'Access-Control-Expose-Headers':'Content-Disposition, X-Evidence-Sha256'});res.end(content)};
 const CONTROL_MAPPINGS_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/control-mappings(?:\/([^/]+)(\/history)?)?$/;
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
@@ -90,6 +101,13 @@ const monitoringGovernanceService=createMonitoringGovernanceService({getAlertRai
 const githubEvidenceConfig=resolveGithubEvidenceConfig(process.env);
 const githubMetadataAdapter=githubEvidenceConfig.mode==='fixture'?createFixtureGithubAdapter({scenario:githubEvidenceConfig.scenario}):githubEvidenceConfig.mode==='live'?createGithubReadOnlyAdapter({executeGhCommand:createGithubCliExecutor()}):null;
 const technicalEvidenceService=createTechnicalEvidenceService({config:githubEvidenceConfig,adapter:githubMetadataAdapter,systemExists:id=>systems.some(s=>s.id===id),associations:DEMO_REPOSITORY_ASSOCIATIONS,associationBasis:ASSOCIATION_BASIS});
+// QUICKWIN-14: bounded reader for the evidence upload route only. The declared Content-Length is checked
+// before anything is read and the received byte count while reading; on overflow nothing more is kept.
+class BodyTooLarge extends Error {}
+function boundedBody(req,limit){return new Promise((resolve,reject)=>{const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>limit)return reject(new BodyTooLarge());const chunks=[];let n=0,over=false;req.on('data',chunk=>{if(over)return;n+=chunk.length;if(n>limit){over=true;chunks.length=0;reject(new BodyTooLarge());return}chunks.push(chunk)});req.on('end',()=>{if(over)return;try{const raw=Buffer.concat(chunks,n).toString('utf8');resolve(raw?JSON.parse(raw):{})}catch(e){reject(e)}});req.on('error',reject)})}
+// Refuse an oversize upload: the rest of the body is discarded (never stored) so the client can read the 413;
+// a client that keeps sending beyond twice the bound is disconnected.
+function refuseTooLarge(req,res,error){const cap=2*EVIDENCE_MAX_REQUEST_BYTES;const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -193,6 +211,59 @@ function route(req,res,url,b){
   if(!o.ok)return fail(o.error,o.fieldErrors?{fieldErrors:o.fieldErrors}:undefined);
   return send(res,o.status,{mapping:o.mapping,event:o.event,replayed:o.replayed,provenance:CONTROL_MAPPING_PROVENANCE});
  }
+ if(url.pathname===EVIDENCE_STATUS_PATH){
+  const e=EVIDENCE_ERROR_CATALOG;
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,e.METHOD_NOT_ALLOWED.status,{error:e.METHOD_NOT_ALLOWED.message,code:e.METHOD_NOT_ALLOWED.code})}
+  if([...url.searchParams.keys()].length)return send(res,e.INVALID_INPUT.status,{error:e.INVALID_INPUT.message,code:e.INVALID_INPUT.code});
+  const o=evidenceService.summary(REGISTRY_CAPACITY);
+  if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code});
+  return send(res,200,{statuses:o.statuses,provenance:EVIDENCE_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+ }
+ const evRoute=EVIDENCE_ROUTE.exec(url.pathname);
+ if(evRoute){
+  const [,systemId,evidenceId,sub]=evRoute;const E=EVIDENCE_ERROR_CATALOG;
+  const fail=(e,fe)=>send(res,e.status,{error:e.message,code:e.code,...(fe?{fieldErrors:fe}:{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail(E.METHOD_NOT_ALLOWED)};
+  const doc=o=>({systemId:o.systemId,record:o.record,latestAssessment:o.latestAssessment,events:o.events,page:{limit:o.limit,returned:o.events.length,total:o.total},provenance:EVIDENCE_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  if(!evidenceId){
+   if(req.method==='GET'){
+    const o=evidenceService.list(systemId,url.searchParams);
+    if(!o.ok)return fail(o.error);
+    return send(res,200,{systemId:o.systemId,system:o.system,latestAssessment:o.latestAssessment,records:o.records,total:o.total,limits:EVIDENCE_LIMITS,provenance:EVIDENCE_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+   }
+   if(req.method!=='POST')return notAllowed('GET, POST');
+   if([...url.searchParams.keys()].length)return fail(E.INVALID_INPUT);
+   const o=evidenceService.create(systemId,b);
+   if(!o.ok)return fail(o.error,o.fieldErrors);
+   return send(res,o.status,{record:o.record,event:o.event,replayed:o.replayed,provenance:EVIDENCE_PROVENANCE});
+  }
+  if(sub==='download'){
+   if(req.method!=='GET')return notAllowed('GET');
+   if([...url.searchParams.keys()].length)return fail(E.INVALID_INPUT);
+   const o=evidenceService.download(systemId,evidenceId);
+   if(!o.ok)return fail(o.error);
+   return sendArtifact(res,o.record,o.content);
+  }
+  if(sub==='integrity-checks'){
+   if(req.method!=='POST')return notAllowed('POST');
+   if([...url.searchParams.keys()].length)return fail(E.INVALID_INPUT);
+   const o=evidenceService.checkIntegrity(systemId,evidenceId,b);
+   if(!o.ok)return fail(o.error,o.fieldErrors);
+   return send(res,o.status,{record:o.record,event:o.event,integrity:o.integrity,replayed:o.replayed,provenance:EVIDENCE_PROVENANCE});
+  }
+  if(sub==='history'||req.method==='GET'){
+   if(req.method!=='GET')return notAllowed('GET');
+   // GET …/{evidenceId} and GET …/{evidenceId}/history return the same document: the record with its history.
+   const o=evidenceService.history(systemId,evidenceId,url.searchParams);
+   if(!o.ok)return fail(o.error);
+   return send(res,200,doc(o));
+  }
+  if(req.method!=='PATCH')return notAllowed('GET, PATCH');
+  if([...url.searchParams.keys()].length)return fail(E.INVALID_INPUT);
+  const o=evidenceService.update(systemId,evidenceId,b);
+  if(!o.ok)return fail(o.error,o.fieldErrors);
+  return send(res,o.status,{record:o.record,event:o.event,replayed:o.replayed,provenance:EVIDENCE_PROVENANCE});
+ }
  const changeRoute=REGISTRY_CHANGE_ROUTE.exec(url.pathname);
  if(changeRoute){
   const [,systemId,op]=changeRoute;const fail=(e,fe)=>send(res,e.status,{error:e.message,code:e.code,...(fe?{fieldErrors:fe}:{})});
@@ -250,6 +321,11 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
   if(isRegistryPath(url.pathname)){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
+  if(req.method==='POST'&&EVIDENCE_UPLOAD_ROUTE.test(url.pathname)){
+   const E=EVIDENCE_ERROR_CATALOG;let parsed;
+   try{parsed=await boundedBody(req,EVIDENCE_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+   try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+  }
   try{return route(req,res,url,req.method==='POST'||req.method==='PATCH'?await body(req):{})}catch{return send(res,400,{error:'Invalid request body'})}
  }
  const pathname=decodeURIComponent(url.pathname);const webroot=path.join(ROOT,'dist');

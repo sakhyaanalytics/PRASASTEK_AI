@@ -1209,3 +1209,15 @@ No GitHub API call was made and no repository setting was changed by this task �
 
 ### P01-T06 acceptance recommendation
 **CANDIDATE — LOCAL EVIDENCE ONLY, NOT SELF-CLOSED.** The CI workflow is implemented, locally validated end-to-end (443/443 tests, clean lint/secret-scan/typecheck/build, valid YAML), and security-reviewed against the required controls. Formal P01-T06 closure requires the five items listed above (a real push, a real hosted run, a real intentional-failure demonstration, actual branch-protection configuration, and owner sign-off) — none of which this task is authorized or able to perform without further instruction and, for the push, explicit approval.
+
+## QUICKWIN-14 — Evidence submission & management (2026-12-01) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-14-evidence-management`, base `d4e0e0c` (QUICKWIN-13). Not committed, pushed or deployed.
+
+- Real file upload for locally registered AI systems (JSON/base64 transport; 5 MiB decoded limit; request bounded before and while buffering → 413). Allowlist PDF/PNG/JPEG/TXT/CSV; server checks extension ↔ declared type ↔ content signature; HTML/SVG/scripts/executables refused; display filename sanitized and never used as a path.
+- Artifact bytes, metadata and SUBMITTED event are written in ONE IMMEDIATE transaction in the registry SQLite database (`evidence_records`, `evidence_artifacts`, `evidence_events`; additive migration). SHA-256 computed server-side.
+- Routes under `/api/registry/systems/{id}/evidence`: GET/POST list/submit, GET `/{evidenceId}` and `/history`, PATCH (Withdrawn/Superseded, optimistic revision), POST `/integrity-checks` (recorded), GET `/download` (attachment, nosniff, CSP sandbox, no-store; refused with 409 if bytes no longer match), GET `/api/registry/systems/evidence-status`.
+- Optional association with one of the system's control mappings and/or a stored assessment of the same system (cross-system refused). Evidence never changes mappings, risk decisions, authorization, lifecycle or owner.
+- Statuses are administrative only (Submitted/Superseded/Withdrawn). "File integrity matched" ≠ verified/approved/compliant/effective. No malware scanning or content validation.
+- UI: Evidence management section on the registered-system detail; registry row and detail fact show real counts; controls table shows evidence per mapping; Monitoring "Submitted evidence" panel (not signals); legacy Evidence Vault relabelled "Verified (fixture status)".
+- Tests: API 432, Web 184, UI 215 = 831 (baseline 791). Typecheck (app/server/test), lint, build, secret scan, `git diff --check` pass. Chrome: 72/72 at 1440/820 incl. hard restart. Evidence: `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW14_verification_evidence\`.
