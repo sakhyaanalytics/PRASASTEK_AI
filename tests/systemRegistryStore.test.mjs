@@ -1,0 +1,150 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { createSqliteSystemRegistryStore, RegistryStoreError } from '../server/adapters/sqliteSystemRegistryStore.mjs';
+import { createSystemRegistrationService } from '../server/application/systemRegistrationService.mjs';
+import { resolveLocalSqlitePath, resolveAssessmentHistoryPath } from '../server/adapters/assessmentHistoryConfig.mjs';
+import { tempRegistryEnv } from './helpers/tempRegistry.mjs';
+
+// QUICKWIN-10 — SQLite registry store: durability across reopen, id-collision handling,
+// idempotent submissions, duplicate names, capacity, failure behaviour, separation from history.
+
+const body = (over = {}) => ({ name: 'Invoice Triage Model', purpose: 'Routes synthetic invoices to the right queue', owner: 'Finance Operations', systemType: 'ML', domain: 'Finance', lifecycleStage: 'DEVELOPMENT', ...over });
+const open = (file, capacity = 500) => createSqliteSystemRegistryStore({ filePath: file, capacity });
+const service = (store, generateUuid = randomUUID) => createSystemRegistrationService({ store, reservedNames: ['Customer Support RAG'], generateUuid, now: () => new Date() });
+
+test('register persists durably; a new store instance on the same file returns identical records (restart recovery)', () => {
+  const { AI_SYSTEM_REGISTRY_PATH: file } = tempRegistryEnv();
+  const s1 = open(file);
+  const created = service(s1).register(body({ description: 'Synthetic only.' }));
+  assert.equal(created.ok, true); assert.equal(created.status, 201); assert.equal(created.replayed, false);
+  const second = service(s1).register(body({ name: 'Claims Summary Assistant', systemType: 'GENERATIVE_AI_LLM' }));
+  assert.equal(second.ok, true);
+  const before = s1.list();
+  s1.close();
+  const s2 = open(file);
+  const after = s2.list();
+  assert.deepEqual(after, before);
+  assert.deepEqual(after.records.map((r) => r.id), [second.record.id, created.record.id], 'newest first');
+  assert.deepEqual(after.records[1], created.record);
+  assert.equal(s2.status().recordCount, 2);
+  s2.close();
+});
+
+test('identifier collision: a generated id that already exists is regenerated, never overwritten', () => {
+  const { AI_SYSTEM_REGISTRY_PATH: file } = tempRegistryEnv();
+  const store = open(file);
+  const uuids = ['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'];
+  const svc = service(store, () => uuids.shift());
+  const a = svc.register(body());
+  const b = svc.register(body({ name: 'Second System' }));
+  assert.equal(a.record.id, 'AIS-AAAAAAAAAAAA');
+  assert.equal(b.record.id, 'AIS-BBBBBBBBBBBB');
+  assert.equal(store.list().records.find((r) => r.id === 'AIS-AAAAAAAAAAAA').name, 'Invoice Triage Model', 'first record untouched');
+  // Persistent collision on every attempt fails closed instead of looping or overwriting.
+  const stuck = service(store, () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa').register(body({ name: 'Third System' }));
+  assert.equal(stuck.ok, false); assert.equal(stuck.error.code, 'REGISTRATION_WRITE_FAILED');
+  assert.equal(store.list().records.length, 2);
+  store.close();
+});
+
+test('duplicate submission: same submission key + same details => one record (replayed); different details => conflict', () => {
+  const { AI_SYSTEM_REGISTRY_PATH: file } = tempRegistryEnv();
+  const store = open(file);
+  const key = randomUUID();
+  const first = service(store).register(body({ submissionKey: key }));
+  const again = service(store).register(body({ submissionKey: key, name: '  Invoice  Triage Model ' }));
+  assert.equal(again.ok, true); assert.equal(again.replayed, true); assert.equal(again.status, 200);
+  assert.deepEqual(again.record, first.record);
+  const changed = service(store).register(body({ submissionKey: key, owner: 'Someone Else' }));
+  assert.equal(changed.ok, false); assert.equal(changed.error.code, 'REGISTRATION_SUBMISSION_CONFLICT');
+  assert.equal(store.list().records.length, 1);
+  store.close();
+});
+
+test('duplicate names (case/whitespace-insensitive) and fixture names are refused; capacity is bounded', () => {
+  const { AI_SYSTEM_REGISTRY_PATH: file } = tempRegistryEnv();
+  const store = open(file, 2);
+  assert.equal(service(store).register(body()).ok, true);
+  const dup = service(store).register(body({ name: 'INVOICE triage   model' }));
+  assert.equal(dup.error.code, 'REGISTRATION_DUPLICATE_NAME');
+  assert.equal(service(store).register(body({ name: 'customer support rag' })).error.code, 'REGISTRATION_DUPLICATE_NAME');
+  assert.equal(service(store).register(body({ name: 'Second' })).ok, true);
+  assert.equal(service(store).register(body({ name: 'Third' })).error.code, 'REGISTRATION_CAPACITY_REACHED');
+  assert.equal(store.list().records.length, 2);
+  store.close();
+});
+
+test('storage failure: unopenable path => unavailable, and writes after close fail without reporting success', () => {
+  const env = tempRegistryEnv();
+  const bad = open(path.join(env.dir, 'missing-dir', 'nested', 'r.sqlite'));
+  assert.equal(bad.status().available, false);
+  assert.throws(() => bad.register({ buildRecord: () => ({}), nameKey: 'x', submissionKey: null, fingerprint: '' }), RegistryStoreError);
+  const r = service(bad).register(body());
+  assert.equal(r.ok, false); assert.equal(r.error.status, 503);
+
+  const store = open(env.AI_SYSTEM_REGISTRY_PATH);
+  store.close();
+  const after = service(store).register(body());
+  assert.equal(after.ok, false); assert.equal(after.error.code, 'REGISTRATION_UNAVAILABLE');
+  assert.equal(service(store).list().ok, false);
+});
+
+test('storage failure mid-write (database locked by another writer) => WRITE_FAILED after busy timeout, no partial row', () => {
+  const { AI_SYSTEM_REGISTRY_PATH: file } = tempRegistryEnv();
+  open(file).close();
+  const store = open(file);
+  // Simulate a storage-level refusal: a second connection holds the exclusive write lock.
+  const ro = new DatabaseSync(file);
+  ro.exec('PRAGMA journal_mode = WAL;');
+  ro.exec('BEGIN EXCLUSIVE'); // hold the write lock so the store's BEGIN IMMEDIATE cannot proceed
+  const r = service(store).register(body());
+  assert.equal(r.ok, false); assert.equal(r.error.code, 'REGISTRATION_WRITE_FAILED');
+  ro.exec('ROLLBACK'); ro.close();
+  assert.equal(store.list().records.length, 0);
+  assert.equal(service(store).register(body()).ok, true, 'store recovers once the lock is released');
+  store.close();
+});
+
+test('malformed rows edited outside the API are skipped and counted, never repaired', () => {
+  const { AI_SYSTEM_REGISTRY_PATH: file } = tempRegistryEnv();
+  const store = open(file);
+  service(store).register(body());
+  const raw = new DatabaseSync(file);
+  raw.prepare("INSERT INTO registered_ai_systems (system_id, schema_version, name, name_key, purpose, owner, system_type, domain, lifecycle_stage, description, registered_at, source, actor_verification) VALUES ('not-an-id', 1, 'X Y Z', 'x y z', 'purpose text long', 'O', 'ML', 'D', 'PLANNING', NULL, 'bad-date', 'local-registration', 'unverified')").run();
+  raw.close();
+  const l = store.list();
+  assert.equal(l.records.length, 1); assert.equal(l.unreadableRecords, 1);
+  store.close();
+});
+
+test('registry has its own file and table, separate from assessment history; SQL is parameterized (injection is inert)', () => {
+  const env = tempRegistryEnv();
+  const store = open(env.AI_SYSTEM_REGISTRY_PATH);
+  const evil = "Robert'); DROP TABLE registered_ai_systems;--";
+  const r = service(store).register(body({ name: evil }));
+  assert.equal(r.ok, true); assert.equal(r.record.name, evil);
+  assert.equal(store.list().records[0].name, evil);
+  store.close();
+  const db = new DatabaseSync(env.AI_SYSTEM_REGISTRY_PATH);
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((t) => t.name);
+  db.close();
+  assert.deepEqual(tables, ['registered_ai_systems']);
+  assert.equal(fs.existsSync(env.GOVERNANCE_HISTORY_PATH), false, 'registering does not touch the history database');
+});
+
+test('registry path guard: default under .local-data, override only to .sqlite inside .local-data or OS temp; history rule unchanged', () => {
+  const root = path.resolve('/repo');
+  const opt = { root, tmpdir: path.resolve('/tmp-os'), variable: 'AI_SYSTEM_REGISTRY_PATH', defaultFileName: 'ai-system-registry.sqlite' };
+  assert.deepEqual(resolveLocalSqlitePath({}, opt), { ok: true, filePath: path.join(root, '.local-data', 'ai-system-registry.sqlite'), allowedRoot: path.join(root, '.local-data') });
+  assert.equal(resolveLocalSqlitePath({ AI_SYSTEM_REGISTRY_PATH: path.resolve('/etc/registry.sqlite') }, opt).ok, false);
+  assert.equal(resolveLocalSqlitePath({ AI_SYSTEM_REGISTRY_PATH: '.local-data/../../escape.sqlite' }, opt).ok, false);
+  assert.equal(resolveLocalSqlitePath({ AI_SYSTEM_REGISTRY_PATH: '.local-data/registry.db' }, opt).ok, false);
+  assert.equal(resolveLocalSqlitePath({ AI_SYSTEM_REGISTRY_PATH: '.local-data/x\0.sqlite' }, opt).ok, false);
+  assert.match(resolveLocalSqlitePath({ AI_SYSTEM_REGISTRY_PATH: 'x.db' }, opt).reason, /AI_SYSTEM_REGISTRY_PATH/);
+  assert.equal(resolveLocalSqlitePath({ AI_SYSTEM_REGISTRY_PATH: path.join(path.resolve('/tmp-os'), 'r.sqlite') }, opt).ok, true);
+  assert.match(resolveAssessmentHistoryPath({ GOVERNANCE_HISTORY_PATH: 'x.db' }, { root }).reason, /^GOVERNANCE_HISTORY_PATH must name a \.sqlite file\.$/);
+});

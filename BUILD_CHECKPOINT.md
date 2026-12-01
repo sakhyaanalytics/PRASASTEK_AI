@@ -1,5 +1,27 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-10 — AI System Registration and Onboarding (2026-12-01 UTC, UNCOMMITTED for review; 694/694 tests)
+
+Branch `feature/quickwin-10-ai-system-intake` (worktree `PRASASTEK_AI_qw10_worktree`) from QUICKWIN-09 `43dc765`.
+- API: POST /api/registry/systems (201 created / 200 idempotent replay; 400 field errors; 409 duplicate name, submission
+  conflict or capacity; 415 non-JSON; 403 non-loopback; 503 storage unavailable/write failed, generic messages) and
+  GET /api/registry/systems. Loopback check and JSON content-type check run BEFORE the body is read; the existing origin
+  check and the 8 KB body cap still apply. Server-generated id `AIS-` + 12 hex digits (UNIQUE, regenerated on collision);
+  caller ids, risk, status, approval or evidence fields are rejected. Fixture names are reserved. No actor recorded
+  (registeredBy null, actorVerification 'unverified'); this is not enterprise authentication.
+- Storage: separate local SQLite file `.local-data/ai-system-registry.sqlite` (AI_SYSTEM_REGISTRY_PATH, same allowed roots
+  as history, via the new generic `resolveLocalSqlitePath`), STRICT table, BEGIN IMMEDIATE + synchronous=FULL,
+  parameterized SQL, capacity 500. Independent of assessment-history logic.
+- UI (AI Registry only): Register AI System form (client pre-validation, error summary, single-submission lock +
+  submission key), registered rows merged into the Registry table with Locally registered / Synthetic fixture labels,
+  Not Assessed / Not Reviewed / None linked, search (name/owner/id/domain/type/stage), status + record-source filters,
+  read-only registered-system detail with "Assessment Not Available". Registered systems are deliberately NOT added to
+  /api/state, Pulse, Overview KPIs, Risk & Controls, Evidence Vault or Monitoring (no KPI definition changed).
+- Gates (Node 24.16.0): test:api 355/355, test:web 157/157, test:ui 182/182; tsc app/server/test, lint, build,
+  secretlint, git diff --check exit 0. Logs: `QW10_verification_evidence/gates/` (outside repo).
+- Browser (system Chrome headless, real backend 127.0.0.1:3101, taskkill /F + restart on the same SQLite file,
+  1440 + 820, non-loopback requests blocked): 38/38 checks; evidence in `QW10_verification_evidence/browser/`.
+
 ## QUICKWIN-08 — Integrated governance monitoring and MVP demonstration (2026-11-30/12-01 UTC, UNCOMMITTED; 649/649 tests)
 
 Branch `feature/quickwin-08-integrated-governance-mvp` (worktree `PRASASTEK_AI_qw08_worktree`) from QUICKWIN-07 `265979c`.

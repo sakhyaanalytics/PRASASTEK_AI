@@ -29,6 +29,9 @@
     "server/adapters/githubCliExecutor.mjs",
     "server/contracts/assessmentHistoryContract.mjs",
     "server/adapters/assessmentHistoryConfig.mjs",
-    "server/adapters/sqliteAssessmentHistoryStore.mjs"
+    "server/adapters/sqliteAssessmentHistoryStore.mjs",
+    "server/contracts/systemRegistrationContract.mjs",
+    "server/adapters/sqliteSystemRegistryStore.mjs",
+    "server/application/systemRegistrationService.mjs"
   ]
 }

@@ -28,13 +28,25 @@ const within = (child, parent) => {
  * @returns {{ ok: true, filePath: string, allowedRoot: string } | { ok: false, reason: string }}
  */
 export function resolveAssessmentHistoryPath(env, { root, tmpdir = os.tmpdir() }) {
+  return resolveLocalSqlitePath(env, { root, tmpdir, variable: 'GOVERNANCE_HISTORY_PATH', defaultFileName: HISTORY_FILE_NAME });
+}
+
+/**
+ * Generic form of the rule above for any local SQLite file (QUICKWIN-10 reuses it for the AI
+ * system registry): default `<repo>/.local-data/<defaultFileName>`, override only via `variable`
+ * and only to a `.sqlite` file inside `.local-data` or the OS temporary directory.
+ * @param {Record<string, string | undefined>} env
+ * @param {{ root: string, tmpdir?: string, variable: string, defaultFileName: string }} options
+ * @returns {{ ok: true, filePath: string, allowedRoot: string } | { ok: false, reason: string }}
+ */
+export function resolveLocalSqlitePath(env, { root, tmpdir = os.tmpdir(), variable, defaultFileName }) {
   const localRoot = path.join(root, '.local-data');
-  const raw = (env.GOVERNANCE_HISTORY_PATH ?? '').trim();
-  if (raw === '') return { ok: true, filePath: path.join(localRoot, HISTORY_FILE_NAME), allowedRoot: localRoot };
-  if (raw.includes('\0') || !raw.toLowerCase().endsWith('.sqlite')) return { ok: false, reason: 'GOVERNANCE_HISTORY_PATH must name a .sqlite file.' };
+  const raw = (env[variable] ?? '').trim();
+  if (raw === '') return { ok: true, filePath: path.join(localRoot, defaultFileName), allowedRoot: localRoot };
+  if (raw.includes('\0') || !raw.toLowerCase().endsWith('.sqlite')) return { ok: false, reason: `${variable} must name a .sqlite file.` };
   const filePath = path.resolve(root, raw);
   const allowedRoot = [localRoot, path.resolve(tmpdir)].find((r) => within(filePath, r));
-  if (!allowedRoot) return { ok: false, reason: 'GOVERNANCE_HISTORY_PATH must be inside <repo>/.local-data or the OS temporary directory.' };
+  if (!allowedRoot) return { ok: false, reason: `${variable} must be inside <repo>/.local-data or the OS temporary directory.` };
   return { ok: true, filePath, allowedRoot };
 }
 

@@ -26,7 +26,9 @@ import {createGithubCliExecutor} from './adapters/githubCliExecutor.mjs';
 import {validateTechnicalEvidenceQuery, TECHNICAL_EVIDENCE_ERROR_CATALOG} from './contracts/technicalEvidenceContract.mjs';
 import {randomUUID} from 'node:crypto';
 import {buildAssessmentEvent, validateHistoryQuery, HISTORY_ERROR_CATALOG, PROVENANCE} from './contracts/assessmentHistoryContract.mjs';
-import {resolveAssessmentHistoryPath, prepareHistoryLocation} from './adapters/assessmentHistoryConfig.mjs';
+import {resolveAssessmentHistoryPath, prepareHistoryLocation, resolveLocalSqlitePath} from './adapters/assessmentHistoryConfig.mjs';
+import {createSystemRegistrationService} from './application/systemRegistrationService.mjs';
+import {REGISTRATION_ERROR_CATALOG, REGISTRY_PROVENANCE, REGISTRY_CAPACITY} from './contracts/systemRegistrationContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -46,6 +48,13 @@ const log=(type,description,outcome='INFO',extra)=>{audit.unshift({id:`EVT-${++c
 // The SQLite adapter is loaded dynamically: if `node:sqlite` is unavailable (e.g. Node 22.12 started
 // without --experimental-sqlite) only assessment history is disabled; the rest of the API still starts.
 const historyStore=await (async()=>{const loc=resolveAssessmentHistoryPath(process.env,{root:ROOT});if(!loc.ok){console.error('Assessment history disabled:',loc.reason);return null}let createStore;try{({createSqliteAssessmentHistoryStore:createStore}=await import('./adapters/sqliteAssessmentHistoryStore.mjs'))}catch{console.error('Assessment history disabled: node:sqlite is unavailable (start Node with --experimental-sqlite).');return null}try{const store=createStore({filePath:prepareHistoryLocation(loc)});if(!store.status().available)console.error('Assessment history disabled: storage could not be opened.');return store}catch{console.error('Assessment history disabled: storage location could not be prepared.');return null}})();
+// QUICKWIN-10: AI System Registration — its own local SQLite file (AI_SYSTEM_REGISTRY_PATH, same allowed
+// roots as the history). If it cannot be opened only registration is disabled (503); fixtures are unaffected.
+const registryStore=await (async()=>{const loc=resolveLocalSqlitePath(process.env,{root:ROOT,variable:'AI_SYSTEM_REGISTRY_PATH',defaultFileName:'ai-system-registry.sqlite'});if(!loc.ok){console.error('AI system registration disabled:',loc.reason);return null}let createStore;try{({createSqliteSystemRegistryStore:createStore}=await import('./adapters/sqliteSystemRegistryStore.mjs'))}catch{console.error('AI system registration disabled: node:sqlite is unavailable (start Node with --experimental-sqlite).');return null}try{const store=createStore({filePath:prepareHistoryLocation(loc),capacity:REGISTRY_CAPACITY});if(!store.status().available)console.error('AI system registration disabled: storage could not be opened.');return store}catch{console.error('AI system registration disabled: storage location could not be prepared.');return null}})();
+const registrationService=createSystemRegistrationService({store:registryStore,reservedNames:systems.map(s=>s.name),generateUuid:randomUUID,now:()=>new Date()});
+const REGISTRY_PATH='/api/registry/systems';
+// Checked BEFORE the body is read: loopback clients only (no verified identity exists) and JSON-only writes.
+const registryGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return REGISTRATION_ERROR_CATALOG.LOCAL_ONLY;if(req.method==='POST'&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return REGISTRATION_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const recordAssessment=input=>{if(!historyStore)throw new Error('history unavailable');return historyStore.append(buildAssessmentEvent(input,{generateUuid:randomUUID,now:()=>new Date()}))};
 const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log,recordAssessment});
 const agentPendingStore=createInMemoryAgentPendingStore();
@@ -82,6 +91,17 @@ function route(req,res,url,b){
   if(!historyStore||!st||!st.available)return send(res,HISTORY_ERROR_CATALOG.UNAVAILABLE.status,{error:HISTORY_ERROR_CATALOG.UNAVAILABLE.message});
   let page;try{page=historyStore.list({systemId:v.systemId,limit:v.limit,before:v.before})}catch{return send(res,HISTORY_ERROR_CATALOG.UNAVAILABLE.status,{error:HISTORY_ERROR_CATALOG.UNAVAILABLE.message})}
   return send(res,200,{records:page.records,page:{limit:v.limit,returned:page.records.length,total:page.total,nextBefore:page.nextBefore},filter:{systemId:v.systemId},provenance:PROVENANCE,integrity:{unreadableRecords:st.unreadableRecords}});
+ }
+ if(url.pathname===REGISTRY_PATH&&req.method==='POST'){
+  const o=registrationService.register(b);
+  if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{})});
+  return send(res,o.status,{record:o.record,replayed:o.replayed,provenance:REGISTRY_PROVENANCE});
+ }
+ if(url.pathname===REGISTRY_PATH&&req.method==='GET'){
+  if([...url.searchParams.keys()].length)return send(res,400,{error:'This endpoint does not accept query parameters.',code:REGISTRATION_ERROR_CATALOG.INVALID_INPUT.code});
+  const o=registrationService.list();
+  if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code});
+  return send(res,200,{records:o.records,total:o.records.length,capacity:REGISTRY_CAPACITY,provenance:REGISTRY_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
  }
  if(req.method==='POST'&&url.pathname==='/api/rag/query'){
   const validation=validateRagQueryRequest(b);
@@ -124,6 +144,7 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+  if(url.pathname===REGISTRY_PATH){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
   try{return route(req,res,url,req.method==='POST'?await body(req):{})}catch{return send(res,400,{error:'Invalid request body'})}
  }
  const pathname=decodeURIComponent(url.pathname);const webroot=path.join(ROOT,'dist');
