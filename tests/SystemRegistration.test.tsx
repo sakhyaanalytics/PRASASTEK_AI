@@ -40,6 +40,11 @@ function fakeApi(opts: FakeOptions = {}) {
       stored.push(rec);
       return json(201, { record: rec, replayed: false, provenance: PROV });
     }
+    // QUICKWIN-12: the real API's reads when no assessment has been recorded.
+    const APROV = { label: 'Registered AI System Risk Assessments', storage: 'local-sqlite-database', source: 'synthetic-demonstration', durability: 'd', limitations: 'l' };
+    if (url.endsWith('/api/registry/systems/assessment-status')) return json(200, { statuses: [], provenance: APROV });
+    const ra = /\/api\/registry\/systems\/([^/]+)\/risk-assessments$/.exec(url);
+    if (ra && (init?.method ?? 'GET') === 'GET') return json(200, { systemId: decodeURIComponent(ra[1]), records: [], page: { limit: 10, returned: 0, total: 0 }, provenance: APROV, integrity: { unreadableRecords: 0 } });
     return json(404, { error: 'API route not found' });
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -211,7 +216,7 @@ describe('QUICKWIN-10 AI System Registration', () => {
     expect(screen.getByText('No systems match these filters')).toBeInTheDocument();
   });
 
-  it('registered system detail shows the entered information, Not Assessed / Not Reviewed and Assessment Not Available; Back restores focus', async () => {
+  it('registered system detail shows the entered information, Not Assessed / Not Reviewed and the governance-status note; Back restores focus', async () => {
     fakeApi({ initial: [existing({ description: 'Line one\nLine two <img src=x onerror=alert(1)>', name: '<b>Payments</b> Fraud Scorer' })] });
     const user = await openRegistry();
     const view = await screen.findByRole('button', { name: 'View details for <b>Payments</b> Fraud Scorer' });
@@ -231,7 +236,9 @@ describe('QUICKWIN-10 AI System Registration', () => {
     expect(within(detail).getByText('Not Reviewed')).toBeInTheDocument();
     expect(detail).toHaveTextContent('Evidence recordsNone linked');
     expect(detail).toHaveTextContent('Registered byNot recorded');
-    expect(within(detail).getByRole('note')).toHaveTextContent('Assessment Not Available');
+    // QUICKWIN-12: the QUICKWIN-10 "Assessment Not Available" note is replaced (registered systems can now be
+    // assessed); the note still states that nothing is approved, linked or a risk tier.
+    expect(within(detail).getByRole('note')).toHaveTextContent(/Governance status.*not a formal risk tier, a governance approval or a compliance determination.*has not been approved, no evidence records are linked/);
     expect(detail).not.toHaveTextContent(/\b(Low|Medium|High|Critical|Approved|Compliant)\b/);
     expect(screen.getByText('<b>Payments</b> Fraud Scorer', { selector: '.cc-crumb b' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '← Back to AI Registry' }));

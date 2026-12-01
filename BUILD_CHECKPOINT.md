@@ -1,5 +1,25 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-12 — Risk Assessment for Registered AI Systems (2026-12-01 UTC, UNCOMMITTED for review; 757/757 tests)
+
+Branch `feature/quickwin-12-registered-system-risk` (worktree `PRASASTEK_AI_qw12_worktree`) from QUICKWIN-11 `ba52d97`.
+
+- `GET|POST /api/registry/systems/{id}/risk-assessments`, `GET /api/registry/systems/assessment-status` (loopback +
+  JSON content-type registry guard). Ids resolve server-side through the registry; fixture ids 403, unknown 404.
+- The UNCHANGED `evaluateRisk` runs via `riskEvaluationService.evaluateSuppliedFacts`. Legal applicability and control
+  status are assessor-declared (recorded `ASSESSOR_DECLARED_UNVERIFIED`) with a 10–500 char basis; authorization is
+  always server-set `UNKNOWN` (no authorization record exists), so only BLOCKED / REVIEW_REQUIRED are reachable.
+  Caller-supplied authorization/decision/tier/role/actor keys are refused.
+- Same history SQLite DB: structured `assessment_events` row + new `registered_system_assessments` row in one
+  IMMEDIATE transaction (DB CHECK pins authorization to UNKNOWN); submission-key replay, expectedRevision check,
+  retired systems refused, 200/system cap, bounded newest-first reads. No registry/lifecycle/approval change.
+- UI: Risk assessment section in the registered-system detail (Assess AI System / Reassess, latest recorded
+  assessment, history); registry row shows the stored decision ("not a risk tier") or Not Assessed; Monitoring and
+  Pulse history resolve registered ids by exact id with a "Locally registered system" label and link to the detail.
+  Pulse KPIs unchanged (fixtures only).
+- Tests: API 390, Web 169, UI 198 = 757. One QW10 UI assertion updated (obsolete "Assessment Not Available" note).
+  Browser evidence (58/58) in `QW12_verification_evidence/` (outside repo).
+
 ## QUICKWIN-11 — AI System Ownership & Lifecycle Management (2026-12-01 UTC, UNCOMMITTED for review; 730/730 tests)
 
 Branch `feature/quickwin-11-ownership-lifecycle` (worktree `PRASASTEK_AI_qw11_worktree`) from QUICKWIN-10 `74916bd`.

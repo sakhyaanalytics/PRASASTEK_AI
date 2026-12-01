@@ -29,6 +29,8 @@ import {buildAssessmentEvent, validateHistoryQuery, HISTORY_ERROR_CATALOG, PROVE
 import {resolveAssessmentHistoryPath, prepareHistoryLocation, resolveLocalSqlitePath} from './adapters/assessmentHistoryConfig.mjs';
 import {createSystemRegistrationService} from './application/systemRegistrationService.mjs';
 import {REGISTRATION_ERROR_CATALOG, REGISTRY_PROVENANCE, REGISTRY_CAPACITY, CHANGE_ERROR_CATALOG, CHANGE_HISTORY_PROVENANCE} from './contracts/systemRegistrationContract.mjs';
+import {createRegisteredSystemAssessmentService} from './application/registeredSystemAssessmentService.mjs';
+import {REGISTERED_ASSESSMENT_ERROR_CATALOG, REGISTERED_ASSESSMENT_PROVENANCE} from './contracts/registeredAssessmentContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -60,6 +62,11 @@ const isRegistryPath=p=>p===REGISTRY_PATH||p.startsWith(REGISTRY_PATH+'/');
 const registryGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return REGISTRATION_ERROR_CATALOG.LOCAL_ONLY;if(req.method==='POST'&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return REGISTRATION_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const recordAssessment=input=>{if(!historyStore)throw new Error('history unavailable');return historyStore.append(buildAssessmentEvent(input,{generateUuid:randomUUID,now:()=>new Date()}))};
 const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log,recordAssessment});
+// QUICKWIN-12: assessments of locally registered systems. Ids resolve through the registry; declared facts go
+// through the same deterministic evaluator; records go to the existing history database (no second store).
+const registeredAssessmentService=createRegisteredSystemAssessmentService({resolveSystem:id=>registrationService.resolve(id),store:historyStore,evaluateSuppliedFacts:riskEvaluationService.evaluateSuppliedFacts,generateUuid:randomUUID,now:()=>new Date()});
+const REGISTERED_ASSESSMENT_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/risk-assessments$/;
+const ASSESSMENT_STATUS_PATH=REGISTRY_PATH+'/assessment-status';
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
 const ragQueryService=createRagQueryService({getPermittedSources,generateAnswer:generateSyntheticAnswer,recordAudit:log});
@@ -88,7 +95,8 @@ function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/governance/assessment-history'){
   // No verified identity in this build: read access is limited to loopback clients (plus the global origin check).
   if(!isLoopbackAddress(req.socket.remoteAddress))return send(res,HISTORY_ERROR_CATALOG.LOCAL_ONLY.status,{error:HISTORY_ERROR_CATALOG.LOCAL_ONLY.message});
-  const v=validateHistoryQuery(url.searchParams,id=>systems.some(s=>s.id===id));
+  // QUICKWIN-12: a registered system id is accepted when it resolves through the registry.
+  const v=validateHistoryQuery(url.searchParams,id=>systems.some(s=>s.id===id)||registrationService.resolve(id).ok);
   if(!v.ok)return send(res,v.error.status,{error:v.error.message});
   const st=historyStore?historyStore.status():null;
   if(!historyStore||!st||!st.available)return send(res,HISTORY_ERROR_CATALOG.UNAVAILABLE.status,{error:HISTORY_ERROR_CATALOG.UNAVAILABLE.message});
@@ -105,6 +113,28 @@ function route(req,res,url,b){
   const o=registrationService.list();
   if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code});
   return send(res,200,{records:o.records,total:o.records.length,capacity:REGISTRY_CAPACITY,provenance:REGISTRY_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+ }
+ if(url.pathname===ASSESSMENT_STATUS_PATH){
+  const e=REGISTERED_ASSESSMENT_ERROR_CATALOG;
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,e.METHOD_NOT_ALLOWED.status,{error:e.METHOD_NOT_ALLOWED.message,code:e.METHOD_NOT_ALLOWED.code})}
+  if([...url.searchParams.keys()].length)return send(res,e.INVALID_INPUT.status,{error:e.INVALID_INPUT.message,code:e.INVALID_INPUT.code});
+  const o=registeredAssessmentService.summary(REGISTRY_CAPACITY);
+  if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code});
+  return send(res,200,{statuses:o.statuses,provenance:REGISTERED_ASSESSMENT_PROVENANCE});
+ }
+ const assessRoute=REGISTERED_ASSESSMENT_ROUTE.exec(url.pathname);
+ if(assessRoute){
+  const systemId=assessRoute[1];const fail=(e,fe)=>send(res,e.status,{error:e.message,code:e.code,...(fe?{fieldErrors:fe}:{})});
+  if(req.method==='GET'){
+   const o=registeredAssessmentService.list(systemId,url.searchParams);
+   if(!o.ok)return fail(o.error);
+   return send(res,200,{systemId:o.systemId,records:o.records,page:{limit:o.limit,returned:o.records.length,total:o.total},provenance:REGISTERED_ASSESSMENT_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  }
+  if(req.method!=='POST'){res.setHeader('Allow','GET, POST');return fail(REGISTERED_ASSESSMENT_ERROR_CATALOG.METHOD_NOT_ALLOWED)}
+  if([...url.searchParams.keys()].length)return fail(REGISTERED_ASSESSMENT_ERROR_CATALOG.INVALID_INPUT);
+  const o=registeredAssessmentService.assess(systemId,b);
+  if(!o.ok)return fail(o.error,o.fieldErrors);
+  return send(res,o.status,{assessment:o.assessment,replayed:o.replayed,provenance:REGISTERED_ASSESSMENT_PROVENANCE});
  }
  const changeRoute=REGISTRY_CHANGE_ROUTE.exec(url.pathname);
  if(changeRoute){

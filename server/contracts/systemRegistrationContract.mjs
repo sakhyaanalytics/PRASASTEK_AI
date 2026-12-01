@@ -34,7 +34,7 @@ const SUBMISSION_KEY_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}
 const ISO_UTC_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 // C0/C1 control characters other than tab/newline/carriage return, plus bidi override/isolate marks.
 // eslint-disable-next-line no-control-regex
-const FORBIDDEN_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F‪-‮⁦-⁩]/;
+export const FORBIDDEN_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F‪-‮⁦-⁩]/;
 
 const INPUT_KEYS = ['name', 'purpose', 'owner', 'systemType', 'domain', 'lifecycleStage', 'description', 'submissionKey'];
 const RECORD_KEYS = ['schemaVersion', 'id', 'name', 'purpose', 'owner', 'systemType', 'domain', 'lifecycleStage', 'description', 'registeredAt', 'source', 'registeredBy', 'actorVerification'];

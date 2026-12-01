@@ -127,6 +127,25 @@ export function createSystemRegistrationService({ store, reservedNames, fixtureI
     },
 
     /**
+     * QUICKWIN-12: resolve one locally registered system by its server-generated id, with its current
+     * revision. Fixture ids are reported as such (never resolved to a registered record).
+     * @param {unknown} systemId
+     * @returns {{ ok: true, record: Record<string, any>, revision: number } | { ok: false, reason: 'fixture' | 'invalid-id' | 'not-found' | 'unavailable' }}
+     */
+    resolve(systemId) {
+      const idError = checkSystemId(systemId, fixtures);
+      if (idError) return { ok: false, reason: idError === CHANGE_ERROR_CATALOG.FIXTURE_READ_ONLY ? 'fixture' : 'invalid-id' };
+      if (!store || !usable()) return { ok: false, reason: 'unavailable' };
+      try {
+        const page = store.listChanges({ systemId: /** @type {string} */ (systemId), limit: 1 });
+        if (!page.found) return { ok: false, reason: 'not-found' };
+        return { ok: true, record: page.record, revision: page.revision };
+      } catch {
+        return { ok: false, reason: 'unavailable' };
+      }
+    },
+
+    /**
      * QUICKWIN-11: bounded newest-first change history of one locally registered system.
      * @param {unknown} systemId @param {URLSearchParams} params
      * @returns {{ ok: true, record: Record<string, any>, revision: number, records: Record<string, any>[], total: number, limit: number, unreadableRecords: number }

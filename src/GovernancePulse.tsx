@@ -40,6 +40,9 @@ interface PulseProps {
   onOpenEvidence?: (systemId: string) => void;
   // QUICKWIN-06: extra read-only content for the open system detail (Connected Technical Evidence).
   detailExtras?: (system: SystemRecord) => ReactNode;
+  /** QUICKWIN-12: resolves a persisted assessment of a locally registered system (exact id) to its name. */
+  registeredName?: (id: string) => string | null;
+  onOpenRegistered?: (systemId: string, returnFocusId: string) => void;
 }
 
 const REQUEST_TIMEOUT_MS = 10000;
@@ -89,7 +92,7 @@ function BarChart({title, rows, unit, onSelect, active}: {title: string; rows: C
   </ul>;
 }
 
-export default function GovernancePulse({assessment = null, onReturn, initialFilters = DEFAULT_PULSE_FILTERS, onFiltersChange, initialSelectedId = null, onSelectionChange, onOpenRisk, onOpenEvidence, detailExtras}: PulseProps = {}) {
+export default function GovernancePulse({assessment = null, onReturn, initialFilters = DEFAULT_PULSE_FILTERS, onFiltersChange, initialSelectedId = null, onSelectionChange, onOpenRisk, onOpenEvidence, detailExtras, registeredName, onOpenRegistered}: PulseProps = {}) {
   const [data, setData] = useState<StateResponse | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -299,6 +302,7 @@ export default function GovernancePulse({assessment = null, onReturn, initialFil
 
     <AssessmentHistory history={history} idPrefix="pulse-hist" systemName={id => systems.find(s => s.id === id)?.name ?? null}
       onOpenSystem={(id, bid) => { const s = systems.find(x => x.id === id); if (s) open(s, bid); }}
+      registeredName={registeredName} onOpenRegistered={onOpenRegistered}
       highlightEventId={assessment?.assessmentEventId ?? null} badge={v => <Pill value={v}/>}/>
 
     <section className="cc-panel pulse-table-panel" aria-labelledby="pulse-table-title">

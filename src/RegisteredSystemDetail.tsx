@@ -6,6 +6,9 @@ import {
 } from './registrationClient.mjs';
 import type {ChangeHistoryResponse, ChangeOutcome, ChangeType, RegisteredSystem} from './registrationClient.d.mts';
 import SystemChangeEditor from './SystemChangeEditor';
+import RegisteredSystemAssessment, {type AssessmentStatusState} from './RegisteredSystemAssessment';
+import {decisionLabel} from './assessmentHistoryClient.mjs';
+import {LATEST_RECORDED} from './registeredAssessmentClient.mjs';
 import ScrollRegion from './ScrollRegion';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
@@ -16,6 +19,10 @@ import ScrollRegion from './ScrollRegion';
 // actions and a bounded, newest-first Change History. Current values and the revision used for the
 // optimistic-concurrency check come from one server read (GET …/history). A change never alters
 // risk, authorization or evidence.
+// QUICKWIN-12 — adds the Risk assessment section (Assess AI System / Reassess, latest recorded
+// assessment, persisted history). The "Risk assessment" fact is derived only from stored records:
+// Not Assessed when none exists, Latest Recorded Assessment with its decision otherwise. A decision
+// is never shown as a risk tier or approval; authorization stays Not Reviewed.
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -31,10 +38,14 @@ interface Props {
   onUpdated?: (record: RegisteredSystem) => void;
   /** QUICKWIN-11: reload the registry list (e.g. after a concurrency conflict). */
   onReload?: () => void;
+  /** QUICKWIN-12: an assessment was recorded (lets the registry list refresh its stored status). */
+  onAssessed?: () => void;
+  /** QUICKWIN-12: label of the back action (e.g. when opened from Monitoring). */
+  backLabel?: string;
 }
 type HistoryState = {phase: 'loading' | 'ready' | 'error'; data: ChangeHistoryResponse | null; message: string};
 
-export default function RegisteredSystemDetail({requestedId, record, onBack, badge, onUpdated, onReload}: Props) {
+export default function RegisteredSystemDetail({requestedId, record, onBack, badge, onUpdated, onReload, onAssessed, backLabel = '← Back to AI Registry'}: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<string | null>(null);
@@ -43,6 +54,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
   const [history, setHistory] = useState<HistoryState>({phase: 'loading', data: null, message: ''});
   const [editing, setEditing] = useState<ChangeType | null>(null);
   const [confirmation, setConfirmation] = useState<{text: string; n: number} | null>(null);
+  const [assessment, setAssessment] = useState<AssessmentStatusState>({phase: 'loading', latest: null});
   const systemId = record?.id ?? null;
 
   // Move focus to each new confirmation once it is rendered (after the editor has unmounted).
@@ -72,7 +84,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
   }, [editing]);
 
   if (!record) return <div className="reg-detail">
-    <button className="cc-btn subtle pulse-back" onClick={onBack}>← Back to AI Registry</button>
+    <button className="cc-btn subtle pulse-back" onClick={onBack}>{backLabel}</button>
     <div className="pulse-state" role="alert"><strong>System not found</strong><p>AI system {requestedId} is not present in the locally registered systems returned by the API.</p></div>
   </div>;
 
@@ -102,8 +114,14 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
 
   const pending = !ready && <p className="pulse-fine">{history.phase === 'error' ? 'Changes are unavailable until the current details and change history load.' : 'Loading current details…'}</p>;
 
+  const riskFact = assessment.phase === 'ready'
+    ? assessment.latest
+      ? <>{badge(assessment.latest.decision)} <small>{LATEST_RECORDED} · {decisionLabel(assessment.latest.decision)} · policy {assessment.latest.policyVersion} (assessment decision, not a risk tier)</small></>
+      : badge(NOT_ASSESSED)
+    : assessment.phase === 'error' ? <span>Status unavailable <small>(recorded assessments could not be loaded)</small></span> : <span>Loading…</span>;
+
   return <div className="reg-detail">
-    <button className="cc-btn subtle pulse-back" onClick={onBack}>← Back to AI Registry</button>
+    <button className="cc-btn subtle pulse-back" onClick={onBack}>{backLabel}</button>
     <section className="cc-panel pulse-detail" aria-labelledby="reg-detail-title">
       <div className="cc-panel-head"><div><span className="cc-eyebrow">{record.id} · {systemTypeLabel(current.systemType)}</span><h2 id="reg-detail-title" ref={headingRef} tabIndex={-1}>{current.name}</h2><p className="reg-prewrap">{current.purpose}</p></div><span className="pulse-tag reg-source-tag">{REGISTERED_SOURCE_LABEL}</span></div>
       {confirmation && <div ref={confirmRef} tabIndex={-1} className="cc-info-strip cc-risk-confirm reg-saved chg-confirm" role="status">✓ {confirmation.text} Risk assessment and authorization are unchanged.</div>}
@@ -112,7 +130,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
         <div><dt>AI system type</dt><dd>{systemTypeLabel(current.systemType)}</dd></div>
         <div><dt>Business domain</dt><dd>{current.domain}</dd></div>
         <div><dt>Registered</dt><dd>{stamp(current.registeredAt)} <small>(server time)</small></dd></div>
-        <div><dt>Risk assessment</dt><dd>{badge(NOT_ASSESSED)}</dd></div>
+        <div><dt>Risk assessment</dt><dd>{riskFact}</dd></div>
         <div><dt>Governance authorization</dt><dd>{badge(NOT_REVIEWED)}</dd></div>
         <div><dt>Evidence records</dt><dd>None linked</dd></div>
         <div><dt>Registered by</dt><dd>Not recorded <small>(this demonstration has no verified identity)</small></dd></div>
@@ -157,12 +175,13 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
           </table></ScrollRegion>)}
         {history.data && history.data.page.total > history.data.records.length && <p className="pulse-fine">Showing the {history.data.records.length} most recent of {history.data.page.total} recorded changes.</p>}
       </section>
+      <RegisteredSystemAssessment key={record.id} record={current} revision={revision} badge={badge} onStatus={setAssessment} onAssessed={onAssessed} onStale={stale}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>
         {current.description ? <p className="reg-prewrap">{current.description}</p> : <p className="pulse-fine">No description was provided.</p>}
         <div className="reg-unavailable" role="note" aria-labelledby="reg-assess-title">
-          <strong id="reg-assess-title">Assessment Not Available</strong>
-          <p>The deterministic risk assessment in Risk &amp; Controls currently supports only the synthetic fixture systems. This system has not been risk-assessed or approved, no evidence or monitoring signals exist for it, and no technical-evidence connector is associated with it.</p>
+          <strong id="reg-assess-title">Governance status</strong>
+          <p>A risk assessment of this system records a deterministic demonstration decision from facts declared by the assessor; it is not a formal risk tier, a governance approval or a compliance determination. This system has not been approved, no evidence records are linked to it, and no technical-evidence connector is associated with it.</p>
         </div>
         <p className="pulse-fine">Source: local AI system registration stored in a local SQLite database on the demo API host. The information is as entered and has not been verified.</p>
       </div>

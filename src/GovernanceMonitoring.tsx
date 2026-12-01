@@ -39,7 +39,7 @@ function stateError(outcome: ApiOutcome<unknown>) {
   return 'The demo API returned records in an unexpected shape, so they were not used.';
 }
 
-export default function GovernanceMonitoring({alertRaised, refreshToken, filters, onFiltersChange, restoreFocusId, onFocusRestored, onInspectEvidence, onOpenSystem, onOpenAudit, badge}: {
+export default function GovernanceMonitoring({alertRaised, refreshToken, filters, onFiltersChange, restoreFocusId, onFocusRestored, onInspectEvidence, onOpenSystem, registeredName, onOpenRegistered, onOpenAudit, badge}: {
   /** Backend-confirmed material-change alert state held by App (from /api/state or /monitor/trigger). */
   alertRaised: boolean;
   /** Incremented by App after a backend-confirmed monitor trigger so the ledger is re-read. */
@@ -50,6 +50,9 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   onFocusRestored: () => void;
   onInspectEvidence: (evidenceId: string, returnFocusId: string) => void;
   onOpenSystem: (systemId: string, returnFocusId: string) => void;
+  /** QUICKWIN-12: name of a locally registered system with this exact id (never a fixture), or null. */
+  registeredName?: (id: string) => string | null;
+  onOpenRegistered?: (systemId: string, returnFocusId: string) => void;
   onOpenAudit: () => void;
   badge: (value: string) => ReactNode;
 }) {
@@ -115,6 +118,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
 
   function systemCell(s: GovernanceSignal) {
     if (s.systemId) return <>{sysName(s.systemId)}<small>{s.systemId}</small></>;
+    const reg = s.rawSystemId ? registeredName?.(s.rawSystemId) ?? null : null;
+    if (s.rawSystemId && reg) return <>{reg}<small>{s.rawSystemId} · Locally registered system</small></>;
     if (s.rawSystemId) return <>{s.rawSystemId}<small>Not in the loaded AI registry</small></>;
     return <span className="mon-muted">Not identified in the record</span>;
   }
@@ -125,9 +130,12 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
         ? <button id={id} className="cc-btn text" onClick={() => onInspectEvidence(s.recordId as string, id)} aria-label={`Inspect evidence ${s.recordId}`}>Inspect evidence →</button>
         : <span className="mon-muted">No evidence ID recorded</span>;
     }
+    const reg = !s.systemId && s.rawSystemId ? registeredName?.(s.rawSystemId) ?? null : null;
     return s.systemId
       ? <button id={id} className="cc-btn text" onClick={() => onOpenSystem(s.systemId as string, id)} aria-label={`View AI system ${sysName(s.systemId)} (${s.systemId}) for event ${s.recordId ?? 'without ID'}`}>View AI system →</button>
-      : <span className="mon-muted">No registered system to open</span>;
+      : reg && onOpenRegistered
+        ? <button id={id} className="cc-btn text" onClick={() => onOpenRegistered(s.rawSystemId as string, id)} aria-label={`View registered AI system ${reg} (${s.rawSystemId}) for event ${s.recordId ?? 'without ID'}`}>View AI system →</button>
+        : <span className="mon-muted">No registered system to open</span>;
   }
 
   return <div className="mon">
@@ -179,7 +187,7 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
       </ul></details>
     </section>
 
-    <AssessmentHistory history={history} idPrefix="mon-hist" systemName={sysName} onOpenSystem={onOpenSystem} badge={badge}/>
+    <AssessmentHistory history={history} idPrefix="mon-hist" systemName={sysName} onOpenSystem={onOpenSystem} registeredName={registeredName} onOpenRegistered={onOpenRegistered} badge={badge}/>
 
     <div className="cc-two-col">
       <section className="cc-panel" aria-labelledby="mon-activity-title">

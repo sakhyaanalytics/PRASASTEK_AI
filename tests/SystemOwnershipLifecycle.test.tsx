@@ -57,6 +57,11 @@ function fakeApi(opts: Opts = {}) {
       changes.push(change);
       return json(201, { record: rec, change, revision, replayed: false, provenance: HPROV });
     }
+    // QUICKWIN-12: the real API's reads when no assessment has been recorded.
+    const APROV = { label: 'Registered AI System Risk Assessments', storage: 'local-sqlite-database', source: 'synthetic-demonstration', durability: 'd', limitations: 'l' };
+    if (url.endsWith('/api/registry/systems/assessment-status')) return json(200, { statuses: [], provenance: APROV });
+    const ra = /\/api\/registry\/systems\/([^/]+)\/risk-assessments$/.exec(url);
+    if (ra && (init?.method ?? 'GET') === 'GET') return json(200, { systemId: decodeURIComponent(ra[1]), records: [], page: { limit: 10, returned: 0, total: 0 }, provenance: APROV, integrity: { unreadableRecords: 0 } });
     return json(404, { error: 'API route not found' });
   });
   vi.stubGlobal('fetch', fetchMock);
