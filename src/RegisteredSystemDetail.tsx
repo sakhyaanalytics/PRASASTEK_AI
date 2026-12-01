@@ -1,11 +1,21 @@
-import {useEffect, useRef, type ReactNode} from 'react';
-import {lifecycleLabel, NOT_ASSESSED, NOT_REVIEWED, REGISTERED_SOURCE_LABEL, systemTypeLabel} from './registrationClient.mjs';
-import type {RegisteredSystem} from './registrationClient.d.mts';
+import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {apiRequest} from './apiClient.mjs';
+import {
+  allowedNextStages, CHANGE_TYPE_LABELS, changeValueLabel, classifyChangeHistoryOutcome, lifecycleLabel, NOT_ASSESSED, NOT_REVIEWED,
+  REGISTERED_SOURCE_LABEL, registrySystemPath, systemTypeLabel,
+} from './registrationClient.mjs';
+import type {ChangeHistoryResponse, ChangeOutcome, ChangeType, RegisteredSystem} from './registrationClient.d.mts';
+import SystemChangeEditor from './SystemChangeEditor';
+import ScrollRegion from './ScrollRegion';
 
-// QUICKWIN-10 — read-only detail view of a locally registered AI system. Shows exactly what was
-// entered plus server-generated id/time. Risk, authorization and evidence are shown as absent
-// (Not Assessed / Not Reviewed / none linked): nothing is inferred or fabricated. All values are
-// rendered as React text nodes (never as HTML).
+// QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
+// server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
+// Not Reviewed / none linked): nothing is inferred or fabricated. All values are rendered as React
+// text nodes (never as HTML).
+// QUICKWIN-11 — adds Ownership and Lifecycle sections with Edit Ownership / Change Lifecycle Stage
+// actions and a bounded, newest-first Change History. Current values and the revision used for the
+// optimistic-concurrency check come from one server read (GET …/history). A change never alters
+// risk, authorization or evidence.
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -17,38 +27,145 @@ interface Props {
   record: RegisteredSystem | null;
   onBack: () => void;
   badge: (value: string) => ReactNode;
+  /** QUICKWIN-11: the server returned newer values for this system (after a save or a reload). */
+  onUpdated?: (record: RegisteredSystem) => void;
+  /** QUICKWIN-11: reload the registry list (e.g. after a concurrency conflict). */
+  onReload?: () => void;
 }
+type HistoryState = {phase: 'loading' | 'ready' | 'error'; data: ChangeHistoryResponse | null; message: string};
 
-export default function RegisteredSystemDetail({requestedId, record, onBack, badge}: Props) {
+export default function RegisteredSystemDetail({requestedId, record, onBack, badge, onUpdated, onReload}: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<string | null>(null);
+  const historyRequest = useRef(0);
+  const updatedRef = useRef(onUpdated);
+  const [history, setHistory] = useState<HistoryState>({phase: 'loading', data: null, message: ''});
+  const [editing, setEditing] = useState<ChangeType | null>(null);
+  const [confirmation, setConfirmation] = useState<{text: string; n: number} | null>(null);
+  const systemId = record?.id ?? null;
+
+  // Move focus to each new confirmation once it is rendered (after the editor has unmounted).
+  useEffect(() => { if (confirmation) confirmRef.current?.focus(); }, [confirmation]);
+
+  useEffect(() => { updatedRef.current = onUpdated; }, [onUpdated]);
   useEffect(() => { headingRef.current?.focus(); }, [record?.id]);
+
+  const loadHistory = useCallback(() => {
+    if (!systemId) return Promise.resolve();
+    const n = ++historyRequest.current;
+    return apiRequest<unknown>(registrySystemPath(systemId, 'history')).then(outcome => {
+      if (n !== historyRequest.current) return;
+      const r = classifyChangeHistoryOutcome(outcome, systemId);
+      if (r.ok) {
+        setHistory({phase: 'ready', data: r.result, message: ''});
+        updatedRef.current?.(r.result.record);
+      } else setHistory(h => ({phase: 'error', data: h.data, message: r.message}));
+    });
+  }, [systemId]);
+
+  useEffect(() => { if (systemId) loadHistory(); }, [systemId, loadHistory]);
+
+  // Restore focus to the action that opened an editor once it closes (Cancel).
+  useEffect(() => {
+    if (editing === null && returnFocus.current) { document.getElementById(returnFocus.current)?.focus(); returnFocus.current = null; }
+  }, [editing]);
+
+  if (!record) return <div className="reg-detail">
+    <button className="cc-btn subtle pulse-back" onClick={onBack}>← Back to AI Registry</button>
+    <div className="pulse-state" role="alert"><strong>System not found</strong><p>AI system {requestedId} is not present in the locally registered systems returned by the API.</p></div>
+  </div>;
+
+  // Values shown in the change sections come from the same server read as the revision.
+  const current = history.data && history.data.record.id === record.id ? history.data.record : record;
+  const revision = history.data?.revision ?? null;
+  const ready = history.phase === 'ready' && revision !== null;
+  const retired = current.lifecycleStage === 'RETIRED';
+  const canChangeStage = allowedNextStages(current.lifecycleStage).length > 0;
+
+  function open(kind: ChangeType, buttonId: string) {
+    returnFocus.current = buttonId;
+    setConfirmation(null);
+    setEditing(kind);
+  }
+  function saved(result: Extract<ChangeOutcome, {ok: true}>) {
+    returnFocus.current = null;
+    const c = result.change;
+    const text = `${result.replayed ? 'Change already saved' : 'Change saved'}: ${CHANGE_TYPE_LABELS[c.changeType]} changed from ${changeValueLabel(c, c.previousValue)} to ${changeValueLabel(c, c.newValue)}.`;
+    setEditing(null);
+    setConfirmation(c => ({text, n: (c?.n ?? 0) + 1}));
+    if (history.data) setHistory({phase: 'ready', data: {...history.data, record: result.record, revision: result.revision}, message: ''});
+    updatedRef.current?.(result.record);
+    void loadHistory();
+  }
+  function stale() { void loadHistory(); onReload?.(); }
+
+  const pending = !ready && <p className="pulse-fine">{history.phase === 'error' ? 'Changes are unavailable until the current details and change history load.' : 'Loading current details…'}</p>;
+
   return <div className="reg-detail">
     <button className="cc-btn subtle pulse-back" onClick={onBack}>← Back to AI Registry</button>
-    {!record
-      ? <div className="pulse-state" role="alert"><strong>System not found</strong><p>AI system {requestedId} is not present in the locally registered systems returned by the API.</p></div>
-      : <section className="cc-panel pulse-detail" aria-labelledby="reg-detail-title">
-        <div className="cc-panel-head"><div><span className="cc-eyebrow">{record.id} · {systemTypeLabel(record.systemType)}</span><h2 id="reg-detail-title" ref={headingRef} tabIndex={-1}>{record.name}</h2><p className="reg-prewrap">{record.purpose}</p></div><span className="pulse-tag reg-source-tag">{REGISTERED_SOURCE_LABEL}</span></div>
-        <dl className="pulse-facts">
-          <div><dt>System ID</dt><dd><code>{record.id}</code> <small>(generated by the server)</small></dd></div>
-          <div><dt>Business owner / responsible team</dt><dd>{record.owner}</dd></div>
-          <div><dt>AI system type</dt><dd>{systemTypeLabel(record.systemType)}</dd></div>
-          <div><dt>Business domain</dt><dd>{record.domain}</dd></div>
-          <div><dt>Lifecycle stage</dt><dd>{lifecycleLabel(record.lifecycleStage)}</dd></div>
-          <div><dt>Registered</dt><dd>{stamp(record.registeredAt)} <small>(server time)</small></dd></div>
-          <div><dt>Risk assessment</dt><dd>{badge(NOT_ASSESSED)}</dd></div>
-          <div><dt>Governance authorization</dt><dd>{badge(NOT_REVIEWED)}</dd></div>
-          <div><dt>Evidence records</dt><dd>None linked</dd></div>
-          <div><dt>Registered by</dt><dd>Not recorded <small>(this demonstration has no verified identity)</small></dd></div>
-        </dl>
-        <div className="pulse-detail-body">
-          <h3>Description</h3>
-          {record.description ? <p className="reg-prewrap">{record.description}</p> : <p className="pulse-fine">No description was provided.</p>}
-          <div className="reg-unavailable" role="note" aria-labelledby="reg-assess-title">
-            <strong id="reg-assess-title">Assessment Not Available</strong>
-            <p>The deterministic risk assessment in Risk &amp; Controls currently supports only the synthetic fixture systems. This system has not been risk-assessed or approved, no evidence or monitoring signals exist for it, and no technical-evidence connector is associated with it.</p>
-          </div>
-          <p className="pulse-fine">Source: local AI system registration stored in a local SQLite database on the demo API host. The information is as entered and has not been verified.</p>
+    <section className="cc-panel pulse-detail" aria-labelledby="reg-detail-title">
+      <div className="cc-panel-head"><div><span className="cc-eyebrow">{record.id} · {systemTypeLabel(current.systemType)}</span><h2 id="reg-detail-title" ref={headingRef} tabIndex={-1}>{current.name}</h2><p className="reg-prewrap">{current.purpose}</p></div><span className="pulse-tag reg-source-tag">{REGISTERED_SOURCE_LABEL}</span></div>
+      {confirmation && <div ref={confirmRef} tabIndex={-1} className="cc-info-strip cc-risk-confirm reg-saved chg-confirm" role="status">✓ {confirmation.text} Risk assessment and authorization are unchanged.</div>}
+      <dl className="pulse-facts">
+        <div><dt>System ID</dt><dd><code>{record.id}</code> <small>(generated by the server)</small></dd></div>
+        <div><dt>AI system type</dt><dd>{systemTypeLabel(current.systemType)}</dd></div>
+        <div><dt>Business domain</dt><dd>{current.domain}</dd></div>
+        <div><dt>Registered</dt><dd>{stamp(current.registeredAt)} <small>(server time)</small></dd></div>
+        <div><dt>Risk assessment</dt><dd>{badge(NOT_ASSESSED)}</dd></div>
+        <div><dt>Governance authorization</dt><dd>{badge(NOT_REVIEWED)}</dd></div>
+        <div><dt>Evidence records</dt><dd>None linked</dd></div>
+        <div><dt>Registered by</dt><dd>Not recorded <small>(this demonstration has no verified identity)</small></dd></div>
+      </dl>
+      <div className="chg-sections">
+        <section className="chg-card" aria-labelledby="chg-owner-title">
+          <h3 id="chg-owner-title">Ownership</h3>
+          <dl className="chg-current"><dt>Business owner / responsible team</dt><dd>{current.owner}</dd></dl>
+          <p className="pulse-fine">Entered as text. It is not a verified user identity and no ownership acceptance is recorded.</p>
+          {editing === 'OWNERSHIP' && revision !== null
+            ? <SystemChangeEditor kind="OWNERSHIP" record={current} revision={revision} onCancel={() => setEditing(null)} onSaved={saved} onStale={stale}/>
+            : <>{pending}<button id="chg-edit-owner" className="cc-btn primary" disabled={!ready || editing !== null} onClick={() => open('OWNERSHIP', 'chg-edit-owner')}>Edit Ownership</button></>}
+        </section>
+        <section className="chg-card" aria-labelledby="chg-stage-title">
+          <h3 id="chg-stage-title">Lifecycle</h3>
+          <dl className="chg-current"><dt>Lifecycle stage</dt><dd>{lifecycleLabel(current.lifecycleStage)}</dd></dl>
+          <p className="pulse-fine">{retired
+            ? 'Retired is the final stage in this demonstration. The system stays in the registry with its change history and cannot be reactivated.'
+            : 'A lifecycle stage is a classification. Moving a system to Production does not grant governance authorization, assess risk or verify evidence.'}</p>
+          {editing === 'LIFECYCLE' && revision !== null
+            ? <SystemChangeEditor kind="LIFECYCLE" record={current} revision={revision} onCancel={() => setEditing(null)} onSaved={saved} onStale={stale}/>
+            : canChangeStage && <>{pending}<button id="chg-edit-stage" className="cc-btn primary" disabled={!ready || editing !== null} onClick={() => open('LIFECYCLE', 'chg-edit-stage')}>Change Lifecycle Stage</button></>}
+        </section>
+      </div>
+      <section className="chg-history" aria-labelledby="chg-history-title">
+        <h3 id="chg-history-title">Change history</h3>
+        <p className="pulse-fine">Ownership and lifecycle changes recorded in the local SQLite registry, newest first. Times are server time. This is a local record, not a tamper-proof or audit-certified log, and no authenticated actor is recorded.</p>
+        {history.phase === 'error' && <div className="cc-info-strip pulse-warn" role="status">⚠ {history.message} <button className="cc-btn text" onClick={() => { void loadHistory(); }}>Retry</button></div>}
+        {history.phase === 'loading' && !history.data && <p className="pulse-fine" role="status">Loading change history…</p>}
+        {history.data && (history.data.records.length === 0
+          ? <p className="cc-empty chg-empty">No ownership or lifecycle changes have been recorded for this system yet.</p>
+          : <ScrollRegion label="Change history table"><table className="cc-table chg-table">
+            <caption className="cc-sr">Change history for {current.name}, newest first</caption>
+            <thead><tr><th scope="col">DATE / TIME</th><th scope="col">CHANGE</th><th scope="col">PREVIOUS VALUE</th><th scope="col">NEW VALUE</th><th scope="col">REASON</th></tr></thead>
+            <tbody>{history.data.records.map(c => <tr key={c.changeId}>
+              <td><time dateTime={c.changedAt}>{stamp(c.changedAt)}</time><small>{c.changedAt}</small></td>
+              <td>{CHANGE_TYPE_LABELS[c.changeType]}</td>
+              <td>{changeValueLabel(c, c.previousValue)}</td>
+              <td><b>{changeValueLabel(c, c.newValue)}</b></td>
+              <td className="reg-prewrap">{c.reason}</td>
+            </tr>)}</tbody>
+          </table></ScrollRegion>)}
+        {history.data && history.data.page.total > history.data.records.length && <p className="pulse-fine">Showing the {history.data.records.length} most recent of {history.data.page.total} recorded changes.</p>}
+      </section>
+      <div className="pulse-detail-body">
+        <h3>Description</h3>
+        {current.description ? <p className="reg-prewrap">{current.description}</p> : <p className="pulse-fine">No description was provided.</p>}
+        <div className="reg-unavailable" role="note" aria-labelledby="reg-assess-title">
+          <strong id="reg-assess-title">Assessment Not Available</strong>
+          <p>The deterministic risk assessment in Risk &amp; Controls currently supports only the synthetic fixture systems. This system has not been risk-assessed or approved, no evidence or monitoring signals exist for it, and no technical-evidence connector is associated with it.</p>
         </div>
-      </section>}
+        <p className="pulse-fine">Source: local AI system registration stored in a local SQLite database on the demo API host. The information is as entered and has not been verified.</p>
+      </div>
+    </section>
   </div>;
 }

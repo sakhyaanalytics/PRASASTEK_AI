@@ -1,5 +1,31 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-11 — AI System Ownership & Lifecycle Management (2026-12-01 UTC, UNCOMMITTED for review; 730/730 tests)
+
+Branch `feature/quickwin-11-ownership-lifecycle` (worktree `PRASASTEK_AI_qw11_worktree`) from QUICKWIN-10 `74916bd`.
+- API (same loopback + JSON content-type guard as registration, now applied to every path under /api/registry/systems):
+  POST /api/registry/systems/{id}/ownership and /lifecycle (body: owner|lifecycleStage, reason 5–300 chars,
+  expectedRevision, submissionKey UUID; unknown fields incl. risk/approval/evidence/actor rejected) → 201 applied / 200
+  idempotent replay; 400 invalid id/input/transition/no-change; 403 synthetic fixture read-only; 404 unknown id;
+  405 wrong method; 409 stale revision / submission conflict / per-system history cap (1000); 503 unavailable/write failed.
+  GET /api/registry/systems/{id}/history?limit=1..50 (default 20) → current record + revision + newest-first changes.
+- Lifecycle policy (local demo, not a regulatory gate; same five stages): Planning→Development|Retired;
+  Development→Planning|Testing|Retired; Testing→Development|Production|Retired; Production→Testing|Retired; Retired terminal.
+  Production is a classification only. Retired systems stay listed; ownership stays editable.
+- Storage: same registry SQLite file. Additive migration adds `registered_ai_systems.revision` (default 1) and STRICT table
+  `registered_ai_system_changes` (server change id `CHG-`+16 hex, UTC time, previous/new value, reason, resulting
+  revision, changed_by NULL, actor_verification 'unverified', UNIQUE submission key). Update + change row in one
+  BEGIN IMMEDIATE transaction with revision-guarded UPDATE; rollback on any failure. QUICKWIN-10 registration record
+  shape and list API unchanged. Not tamper-proof/immutable/audit-certified.
+- UI (registered-system detail only): Ownership and Lifecycle sections with Edit Ownership / Change Lifecycle Stage
+  inline editors (required reason, permitted stages only, single-submission lock + submission key, 409 reload), focused
+  confirmation, Change history table. Fixtures expose no edit action. Risk/authorization/evidence unchanged.
+- Test change: `systemRegistryStore.test.mjs` table-list assertion now expects the change-history table too.
+- Gates (Node 24.16.0): test:api 376/376, test:web 162/162, test:ui 192/192; tsc app/server/test, lint, build,
+  secretlint, git diff --check exit 0. Logs: `QW11_verification_evidence/gates/` (outside repo).
+- Browser (system Chrome headless, real backend 127.0.0.1:3111, taskkill /F + restart on the same SQLite file,
+  1440 + 820, non-loopback requests blocked): 50/50 checks; evidence in `QW11_verification_evidence/browser/`.
+
 ## QUICKWIN-10 — AI System Registration and Onboarding (2026-12-01 UTC, UNCOMMITTED for review; 694/694 tests)
 
 Branch `feature/quickwin-10-ai-system-intake` (worktree `PRASASTEK_AI_qw10_worktree`) from QUICKWIN-09 `43dc765`.

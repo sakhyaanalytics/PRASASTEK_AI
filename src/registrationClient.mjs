@@ -170,3 +170,146 @@ export function matchesRegisteredSearch(r, search) {
   if (!q) return true;
   return [r.name, r.owner, r.id, r.domain, systemTypeLabel(r.systemType), lifecycleLabel(r.lifecycleStage)].join(' ').toLowerCase().includes(q);
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * QUICKWIN-11 — ownership / lifecycle changes and change history of a locally registered system.
+ * Mirrors the server rules for early messages only; the server is authoritative (including the
+ * transition check against the stored stage and the optimistic revision check).
+ * ---------------------------------------------------------------------------------------------- */
+
+export const CHANGE_REASON_LIMITS = Object.freeze({ min: 5, max: 300 });
+/** Same explicit local-demonstration policy as the server. Retired is terminal. */
+export const LIFECYCLE_TRANSITIONS = Object.freeze({
+  PLANNING: Object.freeze(['DEVELOPMENT', 'RETIRED']),
+  DEVELOPMENT: Object.freeze(['PLANNING', 'TESTING', 'RETIRED']),
+  TESTING: Object.freeze(['DEVELOPMENT', 'PRODUCTION', 'RETIRED']),
+  PRODUCTION: Object.freeze(['TESTING', 'RETIRED']),
+  RETIRED: Object.freeze([]),
+});
+export const CHANGE_TYPE_LABELS = Object.freeze({ OWNERSHIP: 'Ownership', LIFECYCLE: 'Lifecycle stage' });
+
+const CHANGE_ID = /^CHG-[0-9A-F]{16}$/;
+const CHANGE_KEYS = ['changeId', 'systemId', 'changeType', 'previousValue', 'newValue', 'reason', 'changedAt', 'resultingRevision', 'changedBy', 'actorVerification'];
+const isRevision = (v) => Number.isSafeInteger(v) && v >= 1;
+
+/** @param {string} stage @returns {string[]} */
+export const allowedNextStages = (stage) => (Object.hasOwn(LIFECYCLE_TRANSITIONS, stage) ? [...LIFECYCLE_TRANSITIONS[stage]] : []);
+
+/** @param {string} systemId @param {'ownership' | 'lifecycle' | 'history'} op */
+export const registrySystemPath = (systemId, op) => `${REGISTRY_PATH}/${encodeURIComponent(systemId)}/${op}`;
+
+/** Human-readable value of a change entry (lifecycle values use the stage label). @param {{ changeType: string }} c @param {string} value */
+export const changeValueLabel = (c, value) => (c.changeType === 'LIFECYCLE' ? lifecycleLabel(value) : value);
+
+/** Exact-shape check of one change-history record. @param {unknown} v */
+export function isChangeRecord(v) {
+  if (!isObj(v)) return false;
+  const keys = Object.keys(v);
+  if (keys.length !== CHANGE_KEYS.length || !CHANGE_KEYS.every((k) => keys.includes(k))) return false;
+  const values = v.changeType === 'OWNERSHIP'
+    ? within(v.previousValue, 'owner') && within(v.newValue, 'owner') && v.previousValue !== v.newValue
+    : v.changeType === 'LIFECYCLE' && str(v.previousValue) && allowedNextStages(v.previousValue).includes(v.newValue);
+  return str(v.changeId) && CHANGE_ID.test(v.changeId) && str(v.systemId) && ID.test(v.systemId) && values
+    && str(v.reason) && v.reason.length >= CHANGE_REASON_LIMITS.min && v.reason.length <= CHANGE_REASON_LIMITS.max
+    && str(v.changedAt) && ISO_UTC.test(v.changedAt) && !Number.isNaN(Date.parse(v.changedAt))
+    && isRevision(v.resultingRevision) && v.resultingRevision >= 2
+    && v.changedBy === null && v.actorVerification === 'unverified';
+}
+
+/** @param {unknown} v @param {string} systemId */
+export function isChangeHistoryResponse(v, systemId) {
+  if (!isObj(v) || v.systemId !== systemId || !isRevision(v.revision) || !Array.isArray(v.records)) return false;
+  if (!isRegisteredSystem(v.record) || v.record.id !== systemId) return false;
+  if (!v.records.every((c) => isChangeRecord(c) && c.systemId === systemId)) return false;
+  if (new Set(v.records.map((c) => c.changeId)).size !== v.records.length) return false;
+  // Newest first: strictly decreasing resulting revisions, none beyond the current revision.
+  if (!v.records.every((c, i) => c.resultingRevision <= v.revision && (i === 0 || c.resultingRevision < v.records[i - 1].resultingRevision))) return false;
+  if (!isObj(v.page) || !Number.isSafeInteger(v.page.total) || v.page.returned !== v.records.length || v.page.total < v.records.length) return false;
+  return isObj(v.provenance) && str(v.provenance.label) && str(v.provenance.limitations);
+}
+
+/**
+ * @param {import('./apiClient.d.mts').ApiOutcome<unknown>} outcome @param {string} systemId
+ * @returns {import('./registrationClient.d.mts').ChangeHistoryOutcome}
+ */
+export function classifyChangeHistoryOutcome(outcome, systemId) {
+  if (outcome.kind === 'success') {
+    if (isChangeHistoryResponse(outcome.data, systemId)) return { ok: true, result: /** @type {any} */ (outcome.data) };
+    return { ok: false, reason: 'invalid', message: 'The change history was returned in an unexpected shape, so it was not displayed.' };
+  }
+  if (outcome.kind === 'network') return { ok: false, reason: 'network', message: 'Change history could not be loaded: the governance API could not be reached.' };
+  if (outcome.kind === 'parse') return { ok: false, reason: 'invalid', message: 'Change history could not be loaded: the response could not be read.' };
+  if (outcome.status === 404) return { ok: false, reason: 'not-found', message: 'Change history could not be loaded: this system was not found in the local registry.' };
+  if (outcome.status === 503) return { ok: false, reason: 'unavailable', message: 'Change history could not be loaded: registry storage is unavailable.' };
+  if (outcome.status === 403) return { ok: false, reason: 'forbidden', message: serverMessage(outcome.data) ?? 'Access to the change history was refused.' };
+  return { ok: false, reason: 'rejected', message: `Change history could not be loaded (HTTP ${outcome.status}).` };
+}
+
+/**
+ * @param {import('./apiClient.d.mts').ApiOutcome<unknown>} outcome @param {string} systemId @param {'OWNERSHIP' | 'LIFECYCLE'} changeType
+ * @returns {import('./registrationClient.d.mts').ChangeOutcome}
+ */
+export function classifyChangeOutcome(outcome, systemId, changeType) {
+  if (outcome.kind === 'success') {
+    const d = outcome.data;
+    if (isObj(d) && isRegisteredSystem(d.record) && d.record.id === systemId && isChangeRecord(d.change) && d.change.systemId === systemId
+      && d.change.changeType === changeType && isRevision(d.revision) && typeof d.replayed === 'boolean') {
+      return { ok: true, record: /** @type {any} */ (d.record), change: /** @type {any} */ (d.change), revision: d.revision, replayed: d.replayed };
+    }
+    return { ok: false, reason: 'invalid', message: 'The registry API confirmed the request but returned an unexpected result. Reload the system before trying again.', fieldErrors: {} };
+  }
+  if (outcome.kind === 'network') return { ok: false, reason: 'network', message: 'The governance API could not be reached. Nothing was confirmed as saved; you can try again.', fieldErrors: {} };
+  if (outcome.kind === 'parse') return { ok: false, reason: 'invalid', message: 'The registry API response could not be read. Reload the system before trying again.', fieldErrors: {} };
+  const message = serverMessage(outcome.data);
+  const code = isObj(outcome.data) && str(outcome.data.code) ? outcome.data.code : '';
+  if (outcome.status === 409 && code === 'REGISTRY_CHANGE_STALE_REVISION') return { ok: false, reason: 'stale', message: message ?? 'This AI system was changed after you opened it.', fieldErrors: {} };
+  if (outcome.status === 400) return { ok: false, reason: 'invalid-input', message: message ?? 'Some fields are invalid.', fieldErrors: serverFieldErrors(outcome.data) };
+  if (outcome.status === 409) return { ok: false, reason: 'conflict', message: message ?? 'The change conflicts with the current record.', fieldErrors: {} };
+  if (outcome.status === 403) return { ok: false, reason: 'forbidden', message: message ?? 'The change was refused.', fieldErrors: {} };
+  if (outcome.status === 404) return { ok: false, reason: 'not-found', message: message ?? 'This AI system was not found in the local registry.', fieldErrors: {} };
+  if (outcome.status === 503) return { ok: false, reason: 'unavailable', message: message ?? 'Registry storage is unavailable. Nothing was changed.', fieldErrors: {} };
+  return { ok: false, reason: 'rejected', message: `The registry API rejected the change (HTTP ${outcome.status}). Nothing was confirmed as saved.`, fieldErrors: {} };
+}
+
+/** @param {string} reason @param {Record<string, string>} errors */
+function checkReason(reason, errors) {
+  const r = norm(reason ?? '', true);
+  if (r === '') errors.reason = 'A change reason is required.';
+  else if (r.length < CHANGE_REASON_LIMITS.min) errors.reason = `Change reason must be at least ${CHANGE_REASON_LIMITS.min} characters.`;
+  else if (r.length > CHANGE_REASON_LIMITS.max) errors.reason = `Change reason must be at most ${CHANGE_REASON_LIMITS.max} characters.`;
+}
+
+/**
+ * Client-side pre-check for an ownership change (server is authoritative).
+ * @param {{ owner: string, reason: string }} draft @param {string} currentOwner @returns {Record<string, string>}
+ */
+export function validateOwnershipDraft(draft, currentOwner) {
+  /** @type {Record<string, string>} */
+  const errors = {};
+  const owner = norm(draft.owner ?? '', false);
+  const { min, max } = FIELD_LIMITS.owner;
+  if (owner === '') errors.owner = 'Enter the new business owner or responsible team.';
+  else if (owner.length < min) errors.owner = `${LABELS.owner} must be at least ${min} characters.`;
+  else if (owner.length > max) errors.owner = `${LABELS.owner} must be at most ${max} characters.`;
+  else if (owner === currentOwner) errors.owner = 'Enter a different owner or team than the current one.';
+  checkReason(draft.reason, errors);
+  return errors;
+}
+
+/**
+ * Client-side pre-check for a lifecycle change (server is authoritative).
+ * @param {{ lifecycleStage: string, reason: string }} draft @param {string} currentStage @returns {Record<string, string>}
+ */
+export function validateLifecycleDraft(draft, currentStage) {
+  /** @type {Record<string, string>} */
+  const errors = {};
+  if (!draft.lifecycleStage) errors.lifecycleStage = 'Select a new lifecycle stage.';
+  else if (!allowedNextStages(currentStage).includes(draft.lifecycleStage)) errors.lifecycleStage = `A change from ${lifecycleLabel(currentStage)} to ${lifecycleLabel(draft.lifecycleStage)} is not permitted.`;
+  checkReason(draft.reason, errors);
+  return errors;
+}
+
+/** @param {{ owner: string, reason: string }} draft @param {number} expectedRevision @param {string} submissionKey */
+export const toOwnershipRequest = (draft, expectedRevision, submissionKey) => ({ owner: draft.owner, reason: draft.reason, expectedRevision, submissionKey });
+/** @param {{ lifecycleStage: string, reason: string }} draft @param {number} expectedRevision @param {string} submissionKey */
+export const toLifecycleRequest = (draft, expectedRevision, submissionKey) => ({ lifecycleStage: draft.lifecycleStage, reason: draft.reason, expectedRevision, submissionKey });

@@ -28,7 +28,7 @@ import {randomUUID} from 'node:crypto';
 import {buildAssessmentEvent, validateHistoryQuery, HISTORY_ERROR_CATALOG, PROVENANCE} from './contracts/assessmentHistoryContract.mjs';
 import {resolveAssessmentHistoryPath, prepareHistoryLocation, resolveLocalSqlitePath} from './adapters/assessmentHistoryConfig.mjs';
 import {createSystemRegistrationService} from './application/systemRegistrationService.mjs';
-import {REGISTRATION_ERROR_CATALOG, REGISTRY_PROVENANCE, REGISTRY_CAPACITY} from './contracts/systemRegistrationContract.mjs';
+import {REGISTRATION_ERROR_CATALOG, REGISTRY_PROVENANCE, REGISTRY_CAPACITY, CHANGE_ERROR_CATALOG, CHANGE_HISTORY_PROVENANCE} from './contracts/systemRegistrationContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -51,8 +51,11 @@ const historyStore=await (async()=>{const loc=resolveAssessmentHistoryPath(proce
 // QUICKWIN-10: AI System Registration — its own local SQLite file (AI_SYSTEM_REGISTRY_PATH, same allowed
 // roots as the history). If it cannot be opened only registration is disabled (503); fixtures are unaffected.
 const registryStore=await (async()=>{const loc=resolveLocalSqlitePath(process.env,{root:ROOT,variable:'AI_SYSTEM_REGISTRY_PATH',defaultFileName:'ai-system-registry.sqlite'});if(!loc.ok){console.error('AI system registration disabled:',loc.reason);return null}let createStore;try{({createSqliteSystemRegistryStore:createStore}=await import('./adapters/sqliteSystemRegistryStore.mjs'))}catch{console.error('AI system registration disabled: node:sqlite is unavailable (start Node with --experimental-sqlite).');return null}try{const store=createStore({filePath:prepareHistoryLocation(loc),capacity:REGISTRY_CAPACITY});if(!store.status().available)console.error('AI system registration disabled: storage could not be opened.');return store}catch{console.error('AI system registration disabled: storage location could not be prepared.');return null}})();
-const registrationService=createSystemRegistrationService({store:registryStore,reservedNames:systems.map(s=>s.name),generateUuid:randomUUID,now:()=>new Date()});
+const registrationService=createSystemRegistrationService({store:registryStore,reservedNames:systems.map(s=>s.name),fixtureIds:systems.map(s=>s.id),generateUuid:randomUUID,now:()=>new Date()});
 const REGISTRY_PATH='/api/registry/systems';
+// QUICKWIN-11: per-system ownership/lifecycle changes (POST) and change history (GET, read-only).
+const REGISTRY_CHANGE_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/(ownership|lifecycle|history)$/;
+const isRegistryPath=p=>p===REGISTRY_PATH||p.startsWith(REGISTRY_PATH+'/');
 // Checked BEFORE the body is read: loopback clients only (no verified identity exists) and JSON-only writes.
 const registryGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return REGISTRATION_ERROR_CATALOG.LOCAL_ONLY;if(req.method==='POST'&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return REGISTRATION_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const recordAssessment=input=>{if(!historyStore)throw new Error('history unavailable');return historyStore.append(buildAssessmentEvent(input,{generateUuid:randomUUID,now:()=>new Date()}))};
@@ -103,6 +106,21 @@ function route(req,res,url,b){
   if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code});
   return send(res,200,{records:o.records,total:o.records.length,capacity:REGISTRY_CAPACITY,provenance:REGISTRY_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
  }
+ const changeRoute=REGISTRY_CHANGE_ROUTE.exec(url.pathname);
+ if(changeRoute){
+  const [,systemId,op]=changeRoute;const fail=(e,fe)=>send(res,e.status,{error:e.message,code:e.code,...(fe?{fieldErrors:fe}:{})});
+  if(op==='history'){
+   if(req.method!=='GET'){res.setHeader('Allow','GET');return fail(CHANGE_ERROR_CATALOG.METHOD_NOT_ALLOWED)}
+   const o=registrationService.history(systemId,url.searchParams);
+   if(!o.ok)return fail(o.error);
+   return send(res,200,{systemId,record:o.record,revision:o.revision,records:o.records,page:{limit:o.limit,returned:o.records.length,total:o.total},provenance:CHANGE_HISTORY_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  }
+  if(req.method!=='POST'){res.setHeader('Allow','POST');return fail(CHANGE_ERROR_CATALOG.METHOD_NOT_ALLOWED)}
+  if([...url.searchParams.keys()].length)return fail(CHANGE_ERROR_CATALOG.INVALID_INPUT);
+  const o=registrationService.change(systemId,op==='ownership'?'OWNERSHIP':'LIFECYCLE',b);
+  if(!o.ok)return fail(o.error,o.fieldErrors);
+  return send(res,o.status,{record:o.record,change:o.change,revision:o.revision,replayed:o.replayed,provenance:CHANGE_HISTORY_PROVENANCE});
+ }
  if(req.method==='POST'&&url.pathname==='/api/rag/query'){
   const validation=validateRagQueryRequest(b);
   if(!validation.ok)return send(res,validation.error.status,{error:validation.error.message});
@@ -144,7 +162,7 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
-  if(url.pathname===REGISTRY_PATH){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
+  if(isRegistryPath(url.pathname)){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
   try{return route(req,res,url,req.method==='POST'?await body(req):{})}catch{return send(res,400,{error:'Invalid request body'})}
  }
  const pathname=decodeURIComponent(url.pathname);const webroot=path.join(ROOT,'dist');

@@ -661,3 +661,23 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .reg-unavailable p{margin:var(--sp-1) 0 0;color:var(--ink-700);font-size:var(--fs-meta)}
 .reg-saved code{overflow-wrap:anywhere}
 @media (max-width:900px){.reg-grid{grid-template-columns:1fr}}
+/* QUICKWIN-11: ownership / lifecycle sections and change history in the registered-system detail. */
+.chg-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);padding:0 var(--sp-4) var(--sp-3)}
+.chg-card{min-width:0;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-panel-alt);padding:var(--sp-3)}
+.chg-card h3,.chg-history h3{margin:0 0 var(--sp-2)}
+.chg-current{margin:0}
+.chg-current dt{font-size:var(--fs-meta-sm);color:var(--ink-muted);font-weight:var(--fw-semibold)}
+.chg-current dd{margin:6px 0 0;color:var(--ink-900);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+.chg-editor{margin-top:var(--sp-2);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+.chg-editor h4{margin:0 0 var(--sp-2)}
+.chg-editor h4:focus,.chg-confirm:focus{outline:2px solid var(--teal-600);outline-offset:3px}
+.chg-form{display:grid;gap:var(--sp-3)}
+.chg-summary{margin:0 0 var(--sp-2)}
+.chg-confirm{margin:0 var(--sp-4) var(--sp-3)}
+.chg-history{padding:0 var(--sp-4) var(--sp-3)}
+.chg-table{min-width:720px}
+.chg-table td{vertical-align:top}
+.chg-table td small{display:block;color:var(--ink-muted);font-size:var(--fs-micro);overflow-wrap:anywhere}
+.chg-table td:last-child{max-width:320px}
+.chg-empty{margin:0}
+@media (max-width:900px){.chg-sections{grid-template-columns:1fr}}

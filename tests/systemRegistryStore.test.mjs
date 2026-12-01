@@ -132,7 +132,8 @@ test('registry has its own file and table, separate from assessment history; SQL
   const db = new DatabaseSync(env.AI_SYSTEM_REGISTRY_PATH);
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((t) => t.name);
   db.close();
-  assert.deepEqual(tables, ['registered_ai_systems']);
+  // QUICKWIN-11 adds the change-history table to the registry database; still no assessment-history table.
+  assert.deepEqual(tables, ['registered_ai_system_changes', 'registered_ai_systems']);
   assert.equal(fs.existsSync(env.GOVERNANCE_HISTORY_PATH), false, 'registering does not touch the history database');
 });
 

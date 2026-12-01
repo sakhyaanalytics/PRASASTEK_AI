@@ -64,3 +64,51 @@ export function classifyRegisterOutcome(outcome: ApiOutcome<unknown>): RegisterO
 export function validateRegistrationDraft(draft: RegistrationDraft): Record<string, string>;
 export function toRegistrationRequest(draft: RegistrationDraft, submissionKey: string): Record<string, string>;
 export function matchesRegisteredSearch(record: RegisteredSystem, search: string): boolean;
+
+// QUICKWIN-11 — ownership / lifecycle changes and change history.
+export type ChangeType = 'OWNERSHIP' | 'LIFECYCLE';
+export interface ChangeRecord {
+  changeId: string;
+  systemId: string;
+  changeType: ChangeType;
+  previousValue: string;
+  newValue: string;
+  reason: string;
+  changedAt: string;
+  resultingRevision: number;
+  changedBy: null;
+  actorVerification: 'unverified';
+}
+export interface ChangeHistoryResponse {
+  systemId: string;
+  /** Current record, read in the same transaction as `revision` and the history page. */
+  record: RegisteredSystem;
+  revision: number;
+  records: ChangeRecord[];
+  page: { limit: number; returned: number; total: number };
+  provenance: { label: string; storage: string; durability: string; limitations: string };
+  integrity: { unreadableRecords: number };
+}
+export type ChangeHistoryOutcome =
+  | { ok: true; result: ChangeHistoryResponse }
+  | { ok: false; reason: 'invalid' | 'network' | 'not-found' | 'unavailable' | 'forbidden' | 'rejected'; message: string };
+export type ChangeOutcome =
+  | { ok: true; record: RegisteredSystem; change: ChangeRecord; revision: number; replayed: boolean }
+  | { ok: false; reason: 'invalid' | 'network' | 'stale' | 'invalid-input' | 'conflict' | 'forbidden' | 'not-found' | 'unavailable' | 'rejected'; message: string; fieldErrors: Record<string, string> };
+export interface OwnershipDraft { owner: string; reason: string }
+export interface LifecycleDraft { lifecycleStage: string; reason: string }
+
+export const CHANGE_REASON_LIMITS: { readonly min: number; readonly max: number };
+export const LIFECYCLE_TRANSITIONS: Readonly<Record<LifecycleValue, readonly LifecycleValue[]>>;
+export const CHANGE_TYPE_LABELS: Readonly<Record<ChangeType, string>>;
+export function allowedNextStages(stage: string): LifecycleValue[];
+export function registrySystemPath(systemId: string, op: 'ownership' | 'lifecycle' | 'history'): string;
+export function changeValueLabel(change: { changeType: string }, value: string): string;
+export function isChangeRecord(value: unknown): value is ChangeRecord;
+export function isChangeHistoryResponse(value: unknown, systemId: string): value is ChangeHistoryResponse;
+export function classifyChangeHistoryOutcome(outcome: ApiOutcome<unknown>, systemId: string): ChangeHistoryOutcome;
+export function classifyChangeOutcome(outcome: ApiOutcome<unknown>, systemId: string, changeType: ChangeType): ChangeOutcome;
+export function validateOwnershipDraft(draft: OwnershipDraft, currentOwner: string): Record<string, string>;
+export function validateLifecycleDraft(draft: LifecycleDraft, currentStage: string): Record<string, string>;
+export function toOwnershipRequest(draft: OwnershipDraft, expectedRevision: number, submissionKey: string): { owner: string; reason: string; expectedRevision: number; submissionKey: string };
+export function toLifecycleRequest(draft: LifecycleDraft, expectedRevision: number, submissionKey: string): { lifecycleStage: string; reason: string; expectedRevision: number; submissionKey: string };
