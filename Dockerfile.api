@@ -2,7 +2,9 @@ FROM node:22-alpine
 ENV NODE_ENV=production DEMO_ONLY=true PORT=3001
 WORKDIR /app
 COPY server ./server
+# SQLite history defaults to /app/.local-data (assessmentHistoryConfig.mjs); only that dir is writable by node.
+RUN mkdir -p /app/.local-data && chown node:node /app/.local-data && chmod 700 /app/.local-data
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=3s --start-period=15s --retries=3 CMD node -e "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "server/index.mjs"]
+CMD ["node", "--experimental-sqlite", "server/index.mjs"]
