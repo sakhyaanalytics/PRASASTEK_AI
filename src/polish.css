@@ -770,3 +770,48 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .ev-table td small,.gc-evidence small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm)}
 .ev-history td small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm)}
 .ev-mon-bad{color:var(--status-bad-text)}
+/* QUICKWIN-15 — Governance review. Completion is neutral (info), never the green "approved" tone; "Formal Approval — Unavailable" is shown as a muted note. */
+.gr-section{border-top:1px solid var(--border);padding-top:var(--sp-3)}
+.gr-section .cc-table-scroll,.cc-table-scroll:has(> table.gr-mon-table){position:relative}
+.gr-approval{margin:var(--sp-2) 0 var(--sp-3);padding:var(--sp-2) var(--sp-3);border:1px dashed var(--border-strong);border-left:4px solid var(--ink-muted);border-radius:var(--radius-sm);background:var(--bg-panel-alt)}
+.gr-approval strong{color:var(--ink-900)}
+.gr-approval p{margin:4px 0 0;color:var(--ink-700);font-size:var(--fs-meta)}
+.gr-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);white-space:nowrap;border:1px solid var(--border);background:white;color:var(--ink-muted)}
+.gr-st-submitted,.gr-st-in_review,.gr-st-review_completed,.gr-outcome,.gr-ctx-current{background:var(--status-info-bg);color:var(--status-info-text);border-color:transparent}
+.gr-st-changes_requested,.gr-ctx-changed,.gr-pr-high{background:var(--status-warn-bg);color:var(--status-warn-text);border-color:transparent}
+.gr-st-closed_without_endorsement,.gr-fs-open{background:var(--danger-bg);color:var(--danger-text);border-color:var(--danger-border)}
+.gr-cell-note{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm);margin-top:2px}
+.gr-list td,.gr-table td,.gr-history td{vertical-align:top}
+.gr-table td small,.gr-history td small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm);overflow-wrap:anywhere}
+.gr-detail .ev-back{margin-bottom:var(--sp-2)}
+.gr-detail h4:focus,.gr-editor h4:focus,.gr-confirm:focus{outline:2px solid var(--teal-600);outline-offset:3px}
+.gr-detail h5,.gr-editor h5{margin:var(--sp-3) 0 var(--sp-2);font-size:var(--fs-meta);color:var(--ink-900)}
+.gr-status-row{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-2)}
+.gr-boundary,.gr-actions,.gr-findings,.gr-baseline,.gr-context-preview{margin-top:var(--sp-3);padding:var(--sp-3);border:1px solid var(--border);border-radius:var(--radius-md);background:white;min-width:0}
+.gr-boundary h5,.gr-actions h5,.gr-findings h5,.gr-baseline h5,.gr-context-preview h5{margin-top:0}
+.gr-boundary-blocked{border-color:var(--danger-border);border-left:4px solid var(--danger-text)}
+.gr-blocked-text{margin:var(--sp-2) 0 0;color:var(--danger-text);font-size:var(--fs-meta)}
+.gr-facts dd{overflow-wrap:anywhere}
+.gr-facts dd small{display:block;color:var(--ink-muted)}
+.gr-flag{color:var(--status-warn-text)!important;font-weight:var(--fw-semibold)}
+.gr-approve-unavailable{margin-left:var(--sp-2);cursor:not-allowed}
+.gr-changed{margin-top:var(--sp-3);padding:var(--sp-3);border:1px solid var(--border-strong);border-left:4px solid var(--status-warn-text);border-radius:var(--radius-sm);background:var(--status-warn-bg);color:var(--status-warn-text)}
+.gr-changed p,.gr-changed ul{margin:var(--sp-1) 0 var(--sp-2);color:var(--ink-700);font-size:var(--fs-meta);overflow-wrap:anywhere}
+.gr-current{margin-top:var(--sp-2)}
+.gr-text p{margin:0 0 var(--sp-2)}
+.gr-outcome-fixed{margin:0}
+.gr-finding-list{list-style:none;margin:var(--sp-2) 0 0;padding:0;display:grid;gap:var(--sp-2)}
+.gr-finding{padding:var(--sp-2) var(--sp-3);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-panel-alt);min-width:0}
+.gr-finding p{margin:var(--sp-1) 0;overflow-wrap:anywhere}
+.gr-finding-head{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.gr-finding-head code{font-size:var(--fs-meta-sm);color:var(--ink-muted)}
+.gr-original{margin-top:var(--sp-3)}
+.gr-original summary{cursor:pointer;font-weight:var(--fw-semibold)}
+.gr-nav{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-top:var(--sp-3);font-size:var(--fs-meta);color:var(--ink-muted)}
+.gr-action-form select,.gr-finding-form select,.gr-status-form select{width:100%}
+.mon-gr-counts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-2);padding:0 var(--sp-4) var(--sp-3)}
+.mon-gr-counts span{background:white;border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-meta-sm);color:var(--ink-muted)}
+.mon-gr-counts strong{display:block;font-size:22px;color:var(--ink-900);font-weight:var(--fw-black)}
+.mon-gr-counts small{display:block;font-size:var(--fs-micro)}
+@media (max-width:1030px){.mon-gr-counts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.mon-gr-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}

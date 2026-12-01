@@ -14,6 +14,7 @@ import AssessmentHistory from './AssessmentHistory';
 import {useAssessmentHistory} from './useAssessmentHistory';
 import ControlMappingSummary from './ControlMappingSummary';
 import EvidenceSummary from './EvidenceSummary';
+import GovernanceReviewSummary from './GovernanceReviewSummary';
 import {HISTORY_DISPLAY_LIMIT, IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
 
 // QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
@@ -196,6 +197,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
     <ControlMappingSummary refreshToken={refreshToken * 1000 + mapRefresh} registeredName={registeredName} onOpenRegistered={onOpenRegistered}/>
 
     <EvidenceSummary refreshToken={refreshToken * 1000 + mapRefresh} registeredName={registeredName} onOpenRegistered={onOpenRegistered}/>
+
+    <GovernanceReviewSummary refreshToken={refreshToken * 1000 + mapRefresh} registeredName={registeredName} onOpenRegistered={onOpenRegistered}/>
 
     <div className="cc-two-col">
       <section className="cc-panel" aria-labelledby="mon-activity-title">

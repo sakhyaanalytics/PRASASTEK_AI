@@ -13,7 +13,9 @@ import { tempHistoryEnv } from './helpers/tempHistory.mjs';
 
 const children = new Set();
 async function start(env) {
-  const port = 36000 + Math.floor(Math.random() * 1500);
+  // QUICKWIN-15: own port range (36000–37499 overlapped approvalApi/monitorApi; test files run in parallel and a
+  // collision made the health probe reach another file's server).
+  const port = 47000 + Math.floor(Math.random() * 1500);
   const child = spawn(process.execPath, ['--experimental-sqlite', 'server/index.mjs'], { env: { ...process.env, ...env, PORT: String(port) } });
   let stderr = '';
   child.stderr.on('data', (d) => { stderr += d; });

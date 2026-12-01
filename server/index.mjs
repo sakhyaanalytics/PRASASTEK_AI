@@ -36,6 +36,8 @@ import {CONTROL_MAPPING_ERROR_CATALOG, CONTROL_MAPPING_PROVENANCE, CATALOG_ERROR
 import {CATALOG_PROVENANCE} from './domain/governanceControlCatalog.mjs';
 import {createEvidenceService} from './application/evidenceService.mjs';
 import {EVIDENCE_ERROR_CATALOG, EVIDENCE_PROVENANCE, EVIDENCE_MAX_REQUEST_BYTES, EVIDENCE_FILE_TYPES, EVIDENCE_MAX_FILE_BYTES, attachmentDisposition} from './contracts/evidenceContract.mjs';
+import {createGovernanceReviewService} from './application/governanceReviewService.mjs';
+import {GOVERNANCE_REVIEW_ERROR_CATALOG, GOVERNANCE_REVIEW_PROVENANCE, REVIEW_GOVERNANCE_BOUNDARY} from './contracts/governanceReviewContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -88,6 +90,11 @@ const EVIDENCE_UPLOAD_ROUTE=/^\/api\/registry\/systems\/[^/]+\/evidence$/;
 const EVIDENCE_LIMITS={maxFileBytes:EVIDENCE_MAX_FILE_BYTES,fileTypes:EVIDENCE_FILE_TYPES.map(t=>({mediaType:t.mediaType,extensions:t.extensions,label:t.label})),malwareScanning:false,contentValidation:false};
 // Never served inline: attachment only, no sniffing, no caching, no active content even if opened directly.
 const sendArtifact=(res,record,content)=>{res.writeHead(200,{'Content-Type':record.mediaType.startsWith('text/')?record.mediaType+'; charset=utf-8':record.mediaType,'Content-Length':String(content.length),'Content-Disposition':attachmentDisposition(record.fileName),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','X-Evidence-Sha256':record.sha256,'Access-Control-Expose-Headers':'Content-Disposition, X-Evidence-Sha256'});res.end(content)};
+// QUICKWIN-15: governance reviews stored in the registry database. The latest assessment is read from the
+// history database just before each registry transaction (two files: not one atomic snapshot — documented).
+const governanceReviewService=createGovernanceReviewService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,latestAssessment:latestRegisteredAssessment,latestAssessments:max=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,bySystem:new Map(historyStore.latestRegistered(max).map(s=>[s.systemId,s.latest]))}}catch{return {ok:false}}},sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date()});
+const REVIEW_STATUS_PATH=REGISTRY_PATH+'/governance-review-status';
+const REVIEW_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/governance-reviews(?:\/([^/]+)(?:\/(history|findings)(?:\/([^/]+))?)?)?$/;
 const CONTROL_MAPPINGS_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/control-mappings(?:\/([^/]+)(\/history)?)?$/;
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
@@ -263,6 +270,63 @@ function route(req,res,url,b){
   const o=evidenceService.update(systemId,evidenceId,b);
   if(!o.ok)return fail(o.error,o.fieldErrors);
   return send(res,o.status,{record:o.record,event:o.event,replayed:o.replayed,provenance:EVIDENCE_PROVENANCE});
+ }
+ if(url.pathname===REVIEW_STATUS_PATH){
+  const e=GOVERNANCE_REVIEW_ERROR_CATALOG;
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,e.METHOD_NOT_ALLOWED.status,{error:e.METHOD_NOT_ALLOWED.message,code:e.METHOD_NOT_ALLOWED.code})}
+  if([...url.searchParams.keys()].length)return send(res,e.INVALID_INPUT.status,{error:e.INVALID_INPUT.message,code:e.INVALID_INPUT.code});
+  const o=governanceReviewService.summary(REGISTRY_CAPACITY);
+  if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code});
+  return send(res,200,{statuses:o.statuses,systemsWithoutReviews:o.systemsWithoutReviews,registeredSystems:o.registeredSystems,contextAvailable:o.contextAvailable,governanceBoundary:REVIEW_GOVERNANCE_BOUNDARY,provenance:GOVERNANCE_REVIEW_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+ }
+ const reviewRoute=REVIEW_ROUTE.exec(url.pathname);
+ if(reviewRoute){
+  const [,systemId,reviewId,sub,findingId]=reviewRoute;const E=GOVERNANCE_REVIEW_ERROR_CATALOG;
+  const fail=(e,extra)=>send(res,e.status,{error:e.message,code:e.code,...(extra||{})});
+  const failWith=o=>fail(o.error,{...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.reviewId?{reviewId:o.reviewId}:{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail(E.METHOD_NOT_ALLOWED)};
+  const noQuery=()=>[...url.searchParams.keys()].length?fail(E.INVALID_INPUT):null;
+  const saved=o=>send(res,o.status,{review:o.review,event:o.event,...(o.finding!==undefined?{finding:o.finding}:{}),...(o.baseline!==undefined?{baseline:o.baseline}:{}),replayed:o.replayed,governanceBoundary:REVIEW_GOVERNANCE_BOUNDARY,provenance:GOVERNANCE_REVIEW_PROVENANCE});
+  if(!reviewId){
+   if(req.method==='GET'){
+    const o=governanceReviewService.list(systemId,url.searchParams);
+    if(!o.ok)return failWith(o);
+    return send(res,200,{systemId:o.systemId,system:o.system,systemRevision:o.systemRevision,currentContext:o.currentContext,contextFingerprint:o.contextFingerprint,contextAvailable:o.contextAvailable,records:o.records,total:o.total,activeReviewId:o.activeReviewId,governanceBoundary:REVIEW_GOVERNANCE_BOUNDARY,provenance:GOVERNANCE_REVIEW_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+   }
+   if(req.method!=='POST')return notAllowed('GET, POST');
+   const q=noQuery();if(q)return q;
+   const o=governanceReviewService.create(systemId,b);
+   if(!o.ok)return failWith(o);
+   return saved(o);
+  }
+  if(sub==='history'&&findingId)return send(res,404,{error:'API route not found'});
+  if(sub==='findings'){
+   if(!findingId){
+    if(req.method!=='POST')return notAllowed('POST');
+    const q=noQuery();if(q)return q;
+    const o=governanceReviewService.addFinding(systemId,reviewId,b);
+    if(!o.ok)return failWith(o);
+    return saved(o);
+   }
+   if(req.method!=='PATCH')return notAllowed('PATCH');
+   const q=noQuery();if(q)return q;
+   const o=governanceReviewService.updateFinding(systemId,reviewId,findingId,b);
+   if(!o.ok)return failWith(o);
+   return saved(o);
+  }
+  if(sub==='history'||req.method==='GET'){
+   if(req.method!=='GET')return notAllowed('GET');
+   // GET …/{reviewId} and GET …/{reviewId}/history return the same document: the review, its baselines,
+   // findings, the current-context comparison and its bounded newest-first history.
+   const o=governanceReviewService.detail(systemId,reviewId,url.searchParams);
+   if(!o.ok)return failWith(o);
+   return send(res,200,{systemId:o.systemId,system:o.system,systemRevision:o.systemRevision,review:o.review,contextStatus:o.contextStatus,contextChanges:o.contextChanges,currentContext:o.currentContext,contextFingerprint:o.contextFingerprint,originalBaseline:o.originalBaseline,currentBaseline:o.currentBaseline,baselineCount:o.baselineCount,findings:o.findings,findingCounts:o.findingCounts,events:o.events,page:{limit:o.limit,returned:o.events.length,total:o.totalEvents},governanceBoundary:REVIEW_GOVERNANCE_BOUNDARY,provenance:GOVERNANCE_REVIEW_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  }
+  if(req.method!=='PATCH')return notAllowed('GET, PATCH');
+  const q=noQuery();if(q)return q;
+  const o=governanceReviewService.act(systemId,reviewId,b);
+  if(!o.ok)return failWith(o);
+  return saved(o);
  }
  const changeRoute=REGISTRY_CHANGE_ROUTE.exec(url.pathname);
  if(changeRoute){

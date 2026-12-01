@@ -24,6 +24,8 @@ import {
   EVIDENCE_CATEGORIES, EVIDENCE_STATUSES, EVIDENCE_EVENT_TYPES, INTEGRITY_RESULTS, EVIDENCE_MEDIA_TYPES, EVIDENCE_SOURCE, EVIDENCE_MAX_FILE_BYTES,
   isEvidenceRecord, isEvidenceEventRecord,
 } from '../contracts/evidenceContract.mjs';
+import { GOVERNANCE_REVIEW_SCHEMA, createGovernanceReviewOps } from './sqliteGovernanceReviewOps.mjs';
+import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
   /** @param {'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED'} code */
@@ -290,6 +292,8 @@ function migrate(db) {
   for (const c of GOVERNANCE_CONTROLS) seed.run(c.controlId, c.catalogVersion, c.title);
   // QUICKWIN-14: additive — new evidence tables only; existing tables and rows are not altered.
   db.exec(EVIDENCE_SCHEMA);
+  // QUICKWIN-15: additive — governance review tables and their retention triggers only.
+  db.exec(GOVERNANCE_REVIEW_SCHEMA);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -456,7 +460,32 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
     return row && row.system_id === systemId ? row : null;
   };
 
+  /**
+   * QUICKWIN-15: the registry part of a governance review context, read with this store's own statements
+   * and record checks. Must be called inside the caller's (read or IMMEDIATE) transaction so the system,
+   * its mappings, evidence and latest integrity results come from one consistent snapshot. Null when the
+   * system does not exist. Malformed rows are counted, never repaired.
+   * @param {string} systemId
+   */
+  const readRegistryContext = (systemId) => {
+    const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+    if (!sys) return null;
+    const record = toRecord(sys);
+    if (!isRegisteredSystemRecord(record) || !Number.isSafeInteger(sys.revision)) throw new RegistryStoreError('UNAVAILABLE');
+    let unreadable = 0;
+    const mappings = [];
+    for (const r of stmt.mapsFor.all(systemId, CONTEXT_MAPPINGS_MAX)) { const m = toMapping(r); if (isControlMappingRecord(m) && m.systemId === systemId) mappings.push(/** @type {Record<string, any>} */ (m)); else unreadable++; }
+    const evidence = [];
+    for (const r of stmt.evdFor.all(systemId, CONTEXT_EVIDENCE_MAX)) { const e = toEvidence(r); if (isEvidenceRecord(e) && e.systemId === systemId) evidence.push(/** @type {Record<string, any>} */ (e)); else unreadable++; }
+    // More rows than the context bound would make the snapshot partial: report them as unreadable.
+    if (Number(/** @type {any} */ (stmt.evdCountFor.get(systemId)).n) > CONTEXT_EVIDENCE_MAX) unreadable++;
+    return { record: /** @type {Record<string, any>} */ (record), revision: Number(sys.revision), mappings, evidence, integrity: integrityMap(/** @type {any[]} */ (stmt.eveLatestIntegrityFor.all(systemId))), unreadableRecords: unreadable };
+  };
+  const reviewOps = createGovernanceReviewOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, StoreError: RegistryStoreError, maxIdAttempts: MAX_ID_ATTEMPTS });
+
   return {
+    ...reviewOps,
+
     status() {
       if (!available) return { available: false, recordCount: 0 };
       try { return { available: true, recordCount: Number(/** @type {any} */ (stmt.count.get()).n) }; } catch { return { available: false, recordCount: 0 }; }

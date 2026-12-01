@@ -14,6 +14,9 @@ import RegisteredSystemControls from './RegisteredSystemControls';
 import RegisteredSystemEvidence from './RegisteredSystemEvidence';
 import {evidenceByMapping} from './evidenceClient.mjs';
 import type {EvidenceRecord} from './evidenceClient.d.mts';
+import RegisteredSystemReviews from './RegisteredSystemReviews';
+import {statusLabel as reviewStatusLabel, ACTIVE_STATUSES as ACTIVE_REVIEW_STATUSES} from './governanceReviewClient.mjs';
+import type {ReviewListItem} from './governanceReviewClient.d.mts';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -30,6 +33,9 @@ import type {EvidenceRecord} from './evidenceClient.d.mts';
 // QUICKWIN-14 — adds the Evidence management section (submit a real file, register, details, download,
 // integrity check, administrative lifecycle). The "Evidence records" fact counts stored submissions
 // only; submitted evidence is never shown as verified, and it changes no mapping, risk or authorization.
+// QUICKWIN-15 — adds the Governance review section (create, submit, review, findings, non-authorizing
+// outcome, context-change detection, history). Governance authorization stays Not Reviewed: a review
+// is never formal approval.
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -63,6 +69,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
   const [confirmation, setConfirmation] = useState<{text: string; n: number} | null>(null);
   const [assessment, setAssessment] = useState<AssessmentStatusState>({phase: 'loading', latest: null});
   const [evidence, setEvidence] = useState<EvidenceRecord[] | null | undefined>(undefined);
+  const [reviews, setReviews] = useState<ReviewListItem[] | null | undefined>(undefined);
   const systemId = record?.id ?? null;
 
   // Move focus to each new confirmation once it is rendered (after the editor has unmounted).
@@ -127,6 +134,14 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
     : evidence === null ? <span>Unavailable <small>(evidence records could not be loaded)</small></span>
     : evidence.length === 0 ? <span>None submitted</span>
     : <span>{evidence.length} recorded · {submittedEvidence} submitted <small>(not validated or approved)</small></span>;
+  const activeReview = reviews ? reviews.find(r => ACTIVE_REVIEW_STATUSES.includes(r.status)) ?? null : null;
+  const reviewFact = reviews === undefined ? <span>Loading…</span>
+    : reviews === null ? <span>Unavailable <small>(governance reviews could not be loaded)</small></span>
+    : reviews.length === 0 ? <span>No reviews recorded</span>
+    : <span>{activeReview ? `Open review: ${reviewStatusLabel(activeReview.status)}${activeReview.contextStatus === 'CHANGED' ? ' · context changed' : ''}` : `${reviews.length} concluded`} <small>(not formal approval)</small></span>;
+  // Reload the review context comparison whenever stored state seen here changes.
+  const reviewContextKey = [assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : 'pending', revision ?? 0, current.owner, current.lifecycleStage,
+    (evidence ?? []).map(e => `${e.evidenceId}:${e.revision}:${e.latestIntegrityCheck?.result ?? '-'}`).join(',')].join('|');
   const pending = !ready && <p className="pulse-fine">{history.phase === 'error' ? 'Changes are unavailable until the current details and change history load.' : 'Loading current details…'}</p>;
 
   const riskFact = assessment.phase === 'ready'
@@ -148,6 +163,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
         <div><dt>Risk assessment</dt><dd>{riskFact}</dd></div>
         <div><dt>Governance authorization</dt><dd>{badge(NOT_REVIEWED)}</dd></div>
         <div><dt>Evidence records</dt><dd>{evidenceFact}</dd></div>
+        <div><dt>Governance review</dt><dd>{reviewFact}</dd></div>
         <div><dt>Registered by</dt><dd>Not recorded <small>(this demonstration has no verified identity)</small></dd></div>
       </dl>
       <div className="chg-sections">
@@ -193,6 +209,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
       <RegisteredSystemAssessment key={record.id} record={current} revision={revision} badge={badge} onStatus={setAssessment} onAssessed={onAssessed} onStale={stale}/>
       <RegisteredSystemControls key={'gc-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onOpenAssessment={openAssessment} evidenceByMapping={evidence ? evidenceByMapping(evidence) : null}/>
       <RegisteredSystemEvidence key={'ev-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onRecords={setEvidence}/>
+      <RegisteredSystemReviews key={'gr-' + record.id} record={current} badge={badge} contextKey={reviewContextKey} onRecords={setReviews} onBackToRegistry={onBack}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>
         {current.description ? <p className="reg-prewrap">{current.description}</p> : <p className="pulse-fine">No description was provided.</p>}
