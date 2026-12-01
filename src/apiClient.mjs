@@ -31,13 +31,14 @@
  * @param {object} [deps]
  * @param {typeof fetch} [deps.fetch] Injected fetch implementation (defaults to global `fetch`).
  * @param {string} [deps.apiBaseUrl] Injected API base URL (defaults to `import.meta.env.VITE_API_BASE`).
+ * @param {'PATCH'} [deps.method] QUICKWIN-13: send the JSON payload with PATCH instead of POST (payload required).
  * @returns {Promise<ApiOutcome>}
  */
 export async function apiRequest(path, payload, deps = {}) {
   const fetchImpl = deps.fetch ?? fetch;
   const apiBaseUrl = deps.apiBaseUrl ?? (import.meta.env?.VITE_API_BASE || '');
   const url = apiBaseUrl + '/api' + path;
-  const method = payload ? 'POST' : 'GET';
+  const method = payload ? (deps.method === 'PATCH' ? 'PATCH' : 'POST') : 'GET';
 
   let response;
   try {

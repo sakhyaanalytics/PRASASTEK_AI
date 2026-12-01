@@ -12,6 +12,7 @@ import {classifyConnectorStatusOutcome, connectorStatusText} from './technicalEv
 import type {ConnectorStatus} from './technicalEvidenceClient.d.mts';
 import AssessmentHistory from './AssessmentHistory';
 import {useAssessmentHistory} from './useAssessmentHistory';
+import ControlMappingSummary from './ControlMappingSummary';
 import {HISTORY_DISPLAY_LIMIT, IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
 
 // QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
@@ -88,7 +89,9 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   }, []);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => { fetchAll(); }, [fetchAll, refreshToken]);
-  function refresh() { setPhase('loading'); fetchAll(); reloadHistory(); }
+  // QUICKWIN-13: control-mapping summary panel re-reads on manual refresh too.
+  const [mapRefresh, setMapRefresh] = useState(0);
+  function refresh() { setPhase('loading'); fetchAll(); reloadHistory(); setMapRefresh(n => n + 1); }
 
   const systems = useMemo(() => uniqueSystems(data?.systems ?? []), [data]);
   const sysName = useCallback((id: string) => systems.find(s => s.id === id)?.name ?? null, [systems]);
@@ -188,6 +191,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
     </section>
 
     <AssessmentHistory history={history} idPrefix="mon-hist" systemName={sysName} onOpenSystem={onOpenSystem} registeredName={registeredName} onOpenRegistered={onOpenRegistered} badge={badge}/>
+
+    <ControlMappingSummary refreshToken={refreshToken * 1000 + mapRefresh} registeredName={registeredName} onOpenRegistered={onOpenRegistered}/>
 
     <div className="cc-two-col">
       <section className="cc-panel" aria-labelledby="mon-activity-title">

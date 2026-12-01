@@ -710,3 +710,37 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .ra-table td{vertical-align:top}
 .ra-table td small{display:block;color:var(--ink-muted);font-size:var(--fs-micro);overflow-wrap:anywhere}
 .ra-unsupported{margin:var(--sp-2) 0}
+
+/* QUICKWIN-13 — Governance Control Catalog and control mappings */
+.status.current{background:var(--status-ok-bg);color:var(--status-ok-text)}
+.gc-provenance{gap:var(--sp-2);flex-wrap:wrap}
+.gc-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gc-version{font-size:var(--fs-meta)!important;overflow-wrap:anywhere}
+.gc-control{display:flex;flex-direction:column;gap:2px;min-width:180px}
+.gc-control code{font-size:var(--fs-meta-sm);color:var(--teal-text)}
+.gc-control small,.gc-objective small,.gc-ctx small{display:block;color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+.gc-objective{min-width:220px;max-width:520px;white-space:normal}
+.gc-cat{white-space:nowrap}
+.gc-section{border-top:1px solid var(--border);padding-top:var(--sp-3)}
+.gc-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2);margin:var(--sp-2) 0}
+.gc-summary span{background:white;border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-meta-sm);color:var(--ink-muted)}
+.gc-summary strong{display:block;font-size:22px;color:var(--ink-900);font-weight:var(--fw-black)}
+.gc-summary small{display:block;font-size:var(--fs-micro)}
+.gc-context{align-items:center}
+.gc-ctx{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px}
+.gc-ctx small{white-space:normal}
+.gc-actions{display:flex;gap:var(--sp-1);flex-wrap:wrap}
+.gc-table td,.gc-history td{vertical-align:top}
+.gc-changes{margin:0;padding-left:1.1em;min-width:220px}
+.gc-changes li{overflow-wrap:anywhere}
+.gc-form select{width:100%}
+.gc-form-context dd,.gc-facts dd{overflow-wrap:anywhere}
+.gc-review-note{display:block;color:var(--status-warn-text);font-size:var(--fs-meta-sm);margin-top:2px}
+.gc-detail .gc-back{margin-bottom:var(--sp-2)}
+.gc-detail h4:focus{outline:2px solid var(--teal-600);outline-offset:3px}
+#ra-title:focus{outline:2px solid var(--teal-600);outline-offset:3px}
+.gc-readonly{font-style:italic}
+@media (max-width:1030px){.gc-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.gc-summary,.gc-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Keep visually-hidden header text (.cc-sr, position:absolute) inside QW13 table scroll containers so it never widens the page. */
+.gc-section .cc-table-scroll,.cc-table-scroll:has(> table.gc-mon-table){position:relative}

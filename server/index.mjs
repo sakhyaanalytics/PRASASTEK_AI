@@ -31,6 +31,9 @@ import {createSystemRegistrationService} from './application/systemRegistrationS
 import {REGISTRATION_ERROR_CATALOG, REGISTRY_PROVENANCE, REGISTRY_CAPACITY, CHANGE_ERROR_CATALOG, CHANGE_HISTORY_PROVENANCE} from './contracts/systemRegistrationContract.mjs';
 import {createRegisteredSystemAssessmentService} from './application/registeredSystemAssessmentService.mjs';
 import {REGISTERED_ASSESSMENT_ERROR_CATALOG, REGISTERED_ASSESSMENT_PROVENANCE} from './contracts/registeredAssessmentContract.mjs';
+import {createControlMappingService} from './application/controlMappingService.mjs';
+import {CONTROL_MAPPING_ERROR_CATALOG, CONTROL_MAPPING_PROVENANCE, CATALOG_ERROR_CATALOG} from './contracts/controlMappingContract.mjs';
+import {CATALOG_PROVENANCE} from './domain/governanceControlCatalog.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -59,7 +62,7 @@ const REGISTRY_PATH='/api/registry/systems';
 const REGISTRY_CHANGE_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/(ownership|lifecycle|history)$/;
 const isRegistryPath=p=>p===REGISTRY_PATH||p.startsWith(REGISTRY_PATH+'/');
 // Checked BEFORE the body is read: loopback clients only (no verified identity exists) and JSON-only writes.
-const registryGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return REGISTRATION_ERROR_CATALOG.LOCAL_ONLY;if(req.method==='POST'&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return REGISTRATION_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
+const registryGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return REGISTRATION_ERROR_CATALOG.LOCAL_ONLY;if((req.method==='POST'||req.method==='PATCH')&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return REGISTRATION_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const recordAssessment=input=>{if(!historyStore)throw new Error('history unavailable');return historyStore.append(buildAssessmentEvent(input,{generateUuid:randomUUID,now:()=>new Date()}))};
 const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,recordAudit:log,recordAssessment});
 // QUICKWIN-12: assessments of locally registered systems. Ids resolve through the registry; declared facts go
@@ -67,6 +70,14 @@ const riskEvaluationService=createRiskEvaluationService({getSystemRiskFacts,reco
 const registeredAssessmentService=createRegisteredSystemAssessmentService({resolveSystem:id=>registrationService.resolve(id),store:historyStore,evaluateSuppliedFacts:riskEvaluationService.evaluateSuppliedFacts,generateUuid:randomUUID,now:()=>new Date()});
 const REGISTERED_ASSESSMENT_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/risk-assessments$/;
 const ASSESSMENT_STATUS_PATH=REGISTRY_PATH+'/assessment-status';
+// QUICKWIN-13: governance control catalog (server-owned) and per-system control mappings stored in the registry
+// database. The assessment context of a mapping is read from the stored QUICKWIN-12 assessments (never the request).
+const latestRegisteredAssessment=id=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{const p=historyStore.listRegistered({systemId:id,limit:1});return {ok:true,record:p.records[0]??null}}catch{return {ok:false}}};
+const latestRegisteredAssessments=max=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,bySystem:new Map(historyStore.latestRegistered(max).map(s=>[s.systemId,s.latest.eventId]))}}catch{return {ok:false}}};
+const controlMappingService=createControlMappingService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,latestAssessment:latestRegisteredAssessment,latestAssessments:latestRegisteredAssessments,generateUuid:randomUUID,now:()=>new Date()});
+const CONTROL_CATALOG_PATH='/api/governance/controls';
+const CONTROL_MAPPING_STATUS_PATH=REGISTRY_PATH+'/control-mapping-status';
+const CONTROL_MAPPINGS_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/control-mappings(?:\/([^/]+)(\/history)?)?$/;
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
 const ragQueryService=createRagQueryService({getPermittedSources,generateAnswer:generateSyntheticAnswer,recordAudit:log});
@@ -136,6 +147,52 @@ function route(req,res,url,b){
   if(!o.ok)return fail(o.error,o.fieldErrors);
   return send(res,o.status,{assessment:o.assessment,replayed:o.replayed,provenance:REGISTERED_ASSESSMENT_PROVENANCE});
  }
+ if(url.pathname===CONTROL_CATALOG_PATH){
+  // Non-sensitive, server-owned illustrative catalog: read-only, origin-checked like other GET routes.
+  const e=CATALOG_ERROR_CATALOG;
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,e.METHOD_NOT_ALLOWED.status,{error:e.METHOD_NOT_ALLOWED.message,code:e.METHOD_NOT_ALLOWED.code})}
+  if([...url.searchParams.keys()].length)return send(res,e.INVALID_INPUT.status,{error:e.INVALID_INPUT.message,code:e.INVALID_INPUT.code});
+  const c=controlMappingService.catalog();
+  return send(res,200,{catalogVersion:c.catalogVersion,categories:c.categories,controls:c.controls,total:c.controls.length,provenance:CATALOG_PROVENANCE});
+ }
+ if(url.pathname===CONTROL_MAPPING_STATUS_PATH){
+  const e=CONTROL_MAPPING_ERROR_CATALOG;
+  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(res,e.METHOD_NOT_ALLOWED.status,{error:e.METHOD_NOT_ALLOWED.message,code:e.METHOD_NOT_ALLOWED.code})}
+  if([...url.searchParams.keys()].length)return send(res,e.INVALID_INPUT.status,{error:e.INVALID_INPUT.message,code:e.INVALID_INPUT.code});
+  const o=controlMappingService.summary(REGISTRY_CAPACITY);
+  if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code});
+  return send(res,200,{statuses:o.statuses,assessmentContextAvailable:o.assessmentContextAvailable,provenance:CONTROL_MAPPING_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+ }
+ const mapRoute=CONTROL_MAPPINGS_ROUTE.exec(url.pathname);
+ if(mapRoute){
+  const [,systemId,mappingId,hist]=mapRoute;const E=CONTROL_MAPPING_ERROR_CATALOG;
+  const fail=(e,extra)=>send(res,e.status,{error:e.message,code:e.code,...(extra||{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail(E.METHOD_NOT_ALLOWED)};
+  if(!mappingId){
+   if(req.method==='GET'){
+    const o=controlMappingService.list(systemId,url.searchParams);
+    if(!o.ok)return fail(o.error);
+    return send(res,200,{systemId:o.systemId,system:o.system,latestAssessment:o.latestAssessment,records:o.records,total:o.records.length,provenance:CONTROL_MAPPING_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+   }
+   if(req.method!=='POST')return notAllowed('GET, POST');
+   if([...url.searchParams.keys()].length)return fail(E.INVALID_INPUT);
+   const o=controlMappingService.create(systemId,b);
+   if(!o.ok)return fail(o.error,{...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.mappingId?{mappingId:o.mappingId}:{})});
+   return send(res,o.status,{mapping:o.mapping,event:o.event,replayed:o.replayed,provenance:CONTROL_MAPPING_PROVENANCE});
+  }
+  if(hist||req.method==='GET'){
+   if(req.method!=='GET')return notAllowed('GET');
+   // GET …/{mappingId} and GET …/{mappingId}/history return the same document: the mapping with its change history.
+   const o=controlMappingService.history(systemId,mappingId,url.searchParams);
+   if(!o.ok)return fail(o.error);
+   return send(res,200,{systemId:o.systemId,mapping:o.mapping,latestAssessment:o.latestAssessment,events:o.events,page:{limit:o.limit,returned:o.events.length,total:o.total},provenance:CONTROL_MAPPING_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  }
+  if(req.method!=='PATCH')return notAllowed('GET, PATCH');
+  if([...url.searchParams.keys()].length)return fail(E.INVALID_INPUT);
+  const o=controlMappingService.update(systemId,mappingId,b);
+  if(!o.ok)return fail(o.error,o.fieldErrors?{fieldErrors:o.fieldErrors}:undefined);
+  return send(res,o.status,{mapping:o.mapping,event:o.event,replayed:o.replayed,provenance:CONTROL_MAPPING_PROVENANCE});
+ }
  const changeRoute=REGISTRY_CHANGE_ROUTE.exec(url.pathname);
  if(changeRoute){
   const [,systemId,op]=changeRoute;const fail=(e,fe)=>send(res,e.status,{error:e.message,code:e.code,...(fe?{fieldErrors:fe}:{})});
@@ -189,11 +246,11 @@ const server=http.createServer(async(req,res)=>{
   const origin = req.headers.origin;
   if (origin && !allowedOrigins.has(origin)) return send(res,403,{error:'Origin not permitted'});
   if (origin) {res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin')}
-  res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods','GET,POST,PATCH,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
   if(isRegistryPath(url.pathname)){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
-  try{return route(req,res,url,req.method==='POST'?await body(req):{})}catch{return send(res,400,{error:'Invalid request body'})}
+  try{return route(req,res,url,req.method==='POST'||req.method==='PATCH'?await body(req):{})}catch{return send(res,400,{error:'Invalid request body'})}
  }
  const pathname=decodeURIComponent(url.pathname);const webroot=path.join(ROOT,'dist');
  const requested=path.resolve(webroot,`.${pathname}`);

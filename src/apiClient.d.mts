@@ -34,6 +34,8 @@ export type ApiOutcome<T = unknown> =
 export interface ApiRequestDeps {
   fetch?: typeof fetch;
   apiBaseUrl?: string;
+  /** QUICKWIN-13: send the JSON payload with PATCH instead of POST. */
+  method?: 'PATCH';
 }
 
 export function apiRequest<T = unknown>(

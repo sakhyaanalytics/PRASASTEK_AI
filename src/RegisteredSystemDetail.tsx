@@ -10,6 +10,7 @@ import RegisteredSystemAssessment, {type AssessmentStatusState} from './Register
 import {decisionLabel} from './assessmentHistoryClient.mjs';
 import {LATEST_RECORDED} from './registeredAssessmentClient.mjs';
 import ScrollRegion from './ScrollRegion';
+import RegisteredSystemControls from './RegisteredSystemControls';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -111,6 +112,8 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
     void loadHistory();
   }
   function stale() { void loadHistory(); onReload?.(); }
+  // QUICKWIN-13: return path from a control mapping to the recorded risk assessment in this view.
+  function openAssessment() { const el = document.getElementById('ra-title'); el?.scrollIntoView?.({block: 'start'}); el?.focus(); }
 
   const pending = !ready && <p className="pulse-fine">{history.phase === 'error' ? 'Changes are unavailable until the current details and change history load.' : 'Loading current details…'}</p>;
 
@@ -176,6 +179,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
         {history.data && history.data.page.total > history.data.records.length && <p className="pulse-fine">Showing the {history.data.records.length} most recent of {history.data.page.total} recorded changes.</p>}
       </section>
       <RegisteredSystemAssessment key={record.id} record={current} revision={revision} badge={badge} onStatus={setAssessment} onAssessed={onAssessed} onStale={stale}/>
+      <RegisteredSystemControls key={'gc-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onOpenAssessment={openAssessment}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>
         {current.description ? <p className="reg-prewrap">{current.description}</p> : <p className="pulse-fine">No description was provided.</p>}

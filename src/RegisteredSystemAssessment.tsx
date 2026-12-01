@@ -142,7 +142,7 @@ export default function RegisteredSystemAssessment({record, revision, badge, onS
     </fieldset>;
 
   return <section className="chg-history ra-section" aria-labelledby="ra-title">
-    <h3 id="ra-title">Risk assessment</h3>
+    <h3 id="ra-title" tabIndex={-1}>Risk assessment</h3>
     <p className="pulse-fine">Runs the existing deterministic three-gate evaluation used in Risk &amp; Controls. Registration details do not establish legal, control or authorization facts, so they are declared here and recorded as unverified. The decision is not a formal risk tier, a governance approval or a compliance determination.</p>
     <div className="ra-status"><span>Assessment status</span>{list.phase === 'ready' ? <b>{latest ? LATEST_RECORDED : 'No completed assessment is recorded for this system.'}</b> : list.phase === 'error' ? <b>Unavailable</b> : <b>Loading…</b>}</div>
     {confirmation && <div ref={confirmRef} tabIndex={-1} className="cc-info-strip cc-risk-confirm reg-saved ra-confirm" role="status">✓ {confirmation.text} Lifecycle, ownership and authorization are unchanged.</div>}

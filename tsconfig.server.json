@@ -34,6 +34,9 @@
     "server/adapters/sqliteSystemRegistryStore.mjs",
     "server/application/systemRegistrationService.mjs",
     "server/contracts/registeredAssessmentContract.mjs",
-    "server/application/registeredSystemAssessmentService.mjs"
+    "server/application/registeredSystemAssessmentService.mjs",
+    "server/domain/governanceControlCatalog.mjs",
+    "server/contracts/controlMappingContract.mjs",
+    "server/application/controlMappingService.mjs"
   ]
 }

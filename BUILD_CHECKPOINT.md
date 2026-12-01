@@ -1,5 +1,31 @@
 # PRASASTEK AI — Build checkpoint
 
+## QUICKWIN-13 — Governance Control Catalog & Risk-to-Control Mapping (2026-12-01 UTC, UNCOMMITTED for review; 791/791 tests)
+
+Branch `feature/quickwin-13-control-mapping` (worktree `PRASASTEK_AI_qw13_worktree`) from QUICKWIN-12 `8a9b800`.
+
+- Server-owned illustrative catalog `server/domain/governanceControlCatalog.mjs`: 14 controls `GC-XXX-NN` in 7
+  categories, version `prasastek-demo-controls-2026.1`, basis `ILLUSTRATIVE_INTERNAL_DEMO`, no external citations
+  claimed. `GET /api/governance/controls` (read-only, no query parameters).
+- `GET|POST /api/registry/systems/{id}/control-mappings`, `GET|PATCH …/control-mappings/{mappingId}`,
+  `GET …/{mappingId}/history`, `GET /api/registry/systems/control-mapping-status` (registry loopback + JSON guard now
+  also covers PATCH; CORS allows PATCH). Fixture ids 403, unknown 404, retired systems read-only (409).
+- Registry SQLite DB gains `governance_control_catalog` (seeded anchor), `governance_control_mappings` and
+  `governance_control_mapping_events` (additive migration, `PRAGMA foreign_keys=ON`, UNIQUE (system, control), CHECKs
+  mirror the rules). Mapping + event written in one IMMEDIATE transaction; submission-key replay, expectedRevision,
+  200-event cap per mapping.
+- Rules: Not Applicable needs a ≥20-char rationale; Applicable needs rationale + responsible owner; implementation
+  status beyond Not Evaluated only for Applicable; Implemented stored as `ASSESSOR_DECLARED_UNVERIFIED`. Assessment
+  context is copied from the latest STORED QUICKWIN-12 assessment (client sends only `expectedAssessmentEventId`);
+  a newer assessment marks mappings "Review required" without rewriting them. Risk decision, authorization (Unknown),
+  lifecycle and owner are never changed. recordedBy is always null / unverified.
+- UI: Control Catalog page (nav), Governance controls section in the registered-system detail (map, update with
+  reason, details + history, return path to the risk assessment), factual mapping-count panel in Monitoring (not
+  turned into signals or KPIs).
+- Continuation fix: an open mapping details view re-reads its mapping when a newer assessment is recorded (it
+  previously kept showing a superseded "Current"); +1 UI regression test.
+- Tests: API 409, Web 176, UI 206 = 791. Browser evidence in `QW13_verification_evidence/` (outside repo).
+
 ## QUICKWIN-12 — Risk Assessment for Registered AI Systems (2026-12-01 UTC, UNCOMMITTED for review; 757/757 tests)
 
 Branch `feature/quickwin-12-registered-system-risk` (worktree `PRASASTEK_AI_qw12_worktree`) from QUICKWIN-11 `ba52d97`.

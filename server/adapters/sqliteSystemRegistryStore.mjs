@@ -16,6 +16,10 @@
  */
 import { DatabaseSync } from 'node:sqlite';
 import { AI_SYSTEM_TYPES, LIFECYCLE_STAGES, CHANGE_TYPES, isRegisteredSystemRecord, isChangeRecord } from '../contracts/systemRegistrationContract.mjs';
+import {
+  APPLICABILITY_VALUES, IMPLEMENTATION_STATUSES, IMPLEMENTATION_PROVENANCE, MAPPING_EVENT_TYPES, isControlMappingRecord, isMappingEventRecord,
+} from '../contracts/controlMappingContract.mjs';
+import { GOVERNANCE_CONTROLS } from '../domain/governanceControlCatalog.mjs';
 
 export class RegistryStoreError extends Error {
   /** @param {'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED'} code */
@@ -65,6 +69,100 @@ CREATE TABLE IF NOT EXISTS registered_ai_system_changes (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS registered_ai_system_changes_by_system ON registered_ai_system_changes (system_id, seq);
 `;
+// QUICKWIN-13: governance control mappings in the same registry database file, so a mapping has a
+// real foreign key to its registered system. `governance_control_catalog` is a referential anchor
+// seeded from the server-owned catalog module (the module stays the source of the control content).
+// A mapping row and its change-event row are always written in one IMMEDIATE transaction; UNIQUE
+// (system_id, control_id) prevents duplicate mappings; the CHECKs mirror the contract rules so a
+// row that contradicts them cannot be stored even by a faulty caller.
+const MAPPING_SCHEMA = `
+CREATE TABLE IF NOT EXISTS governance_control_catalog (
+  control_id       TEXT NOT NULL PRIMARY KEY,
+  catalog_version  TEXT NOT NULL,
+  title            TEXT NOT NULL
+) STRICT;
+CREATE TABLE IF NOT EXISTS governance_control_mappings (
+  seq                       INTEGER PRIMARY KEY AUTOINCREMENT,
+  mapping_id                TEXT    NOT NULL UNIQUE,
+  system_id                 TEXT    NOT NULL REFERENCES registered_ai_systems(system_id),
+  control_id                TEXT    NOT NULL REFERENCES governance_control_catalog(control_id),
+  catalog_version           TEXT    NOT NULL,
+  applicability             TEXT    NOT NULL CHECK (applicability IN (${list(APPLICABILITY_VALUES)})),
+  rationale                 TEXT,
+  responsible_owner         TEXT,
+  implementation_status     TEXT    NOT NULL CHECK (implementation_status IN (${list(IMPLEMENTATION_STATUSES)})),
+  implementation_provenance TEXT    NOT NULL CHECK (implementation_provenance = '${IMPLEMENTATION_PROVENANCE}'),
+  assessment_event_id       TEXT,
+  assessment_policy_version TEXT,
+  assessment_decision       TEXT,
+  assessment_recorded_at    TEXT,
+  created_at                TEXT    NOT NULL,
+  updated_at                TEXT    NOT NULL,
+  revision                  INTEGER NOT NULL CHECK (revision >= 1),
+  recorded_by               TEXT    CHECK (recorded_by IS NULL),
+  actor_verification        TEXT    NOT NULL,
+  UNIQUE (system_id, control_id),
+  CHECK (applicability = 'APPLICABLE' OR implementation_status = 'NOT_EVALUATED'),
+  CHECK (applicability <> 'NOT_APPLICABLE' OR rationale IS NOT NULL),
+  CHECK ((assessment_event_id IS NULL) = (assessment_policy_version IS NULL) AND (assessment_event_id IS NULL) = (assessment_decision IS NULL) AND (assessment_event_id IS NULL) = (assessment_recorded_at IS NULL))
+) STRICT;
+CREATE INDEX IF NOT EXISTS governance_control_mappings_by_system ON governance_control_mappings (system_id, seq);
+CREATE TABLE IF NOT EXISTS governance_control_mapping_events (
+  seq                       INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id                  TEXT    NOT NULL UNIQUE,
+  mapping_id                TEXT    NOT NULL REFERENCES governance_control_mappings(mapping_id),
+  system_id                 TEXT    NOT NULL REFERENCES registered_ai_systems(system_id),
+  control_id                TEXT    NOT NULL,
+  event_type                TEXT    NOT NULL CHECK (event_type IN (${list(MAPPING_EVENT_TYPES)})),
+  changes                   TEXT    NOT NULL,
+  reason                    TEXT,
+  recorded_at               TEXT    NOT NULL,
+  resulting_revision        INTEGER NOT NULL CHECK (resulting_revision >= 1),
+  assessment_event_id       TEXT,
+  assessment_policy_version TEXT,
+  assessment_decision       TEXT,
+  assessment_recorded_at    TEXT,
+  recorded_by               TEXT    CHECK (recorded_by IS NULL),
+  actor_verification        TEXT    NOT NULL,
+  submission_key            TEXT    NOT NULL UNIQUE,
+  submission_fingerprint    TEXT    NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS governance_control_mapping_events_by_mapping ON governance_control_mapping_events (mapping_id, seq);
+`;
+const MAPPING_COLUMNS = 'mapping_id, system_id, control_id, catalog_version, applicability, rationale, responsible_owner, implementation_status, implementation_provenance, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, created_at, updated_at, revision, recorded_by, actor_verification';
+const EVENT_COLUMNS = 'event_id, mapping_id, system_id, control_id, event_type, changes, reason, recorded_at, resulting_revision, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, recorded_by, actor_verification, submission_fingerprint';
+
+/** @param {Record<string, unknown>} row */
+const toContext = (row) => (row.assessment_event_id === null && row.assessment_policy_version === null && row.assessment_decision === null && row.assessment_recorded_at === null
+  ? null
+  : { eventId: row.assessment_event_id, policyVersion: row.assessment_policy_version, decision: row.assessment_decision, recordedAt: row.assessment_recorded_at });
+
+/** @param {Record<string, unknown>} row */
+function toMapping(row) {
+  return {
+    mappingId: row.mapping_id, systemId: row.system_id, controlId: row.control_id, catalogVersion: row.catalog_version,
+    applicability: row.applicability, rationale: row.rationale, responsibleOwner: row.responsible_owner,
+    implementationStatus: row.implementation_status, implementationProvenance: row.implementation_provenance,
+    assessmentContext: toContext(row), createdAt: row.created_at, updatedAt: row.updated_at, revision: row.revision,
+    recordedBy: row.recorded_by, actorVerification: row.actor_verification,
+  };
+}
+
+/** @param {Record<string, unknown>} row */
+function toMappingEvent(row) {
+  /** @type {unknown} Unparseable JSON stays null, so the event fails the record contract and is skipped. */
+  let changes;
+  try { changes = JSON.parse(String(row.changes)); } catch { changes = null; }
+  return {
+    eventId: row.event_id, mappingId: row.mapping_id, systemId: row.system_id, controlId: row.control_id, eventType: row.event_type,
+    changes, reason: row.reason, recordedAt: row.recorded_at, resultingRevision: row.resulting_revision, assessmentContext: toContext(row),
+    recordedBy: row.recorded_by, actorVerification: row.actor_verification,
+  };
+}
+
+/** @param {any} c */
+const ctxParams = (c) => (c ? [c.eventId, c.policyVersion, c.decision, c.recordedAt] : [null, null, null, null]);
+
 const COLUMNS = 'system_id, schema_version, name, purpose, owner, system_type, domain, lifecycle_stage, description, registered_at, source, registered_by, actor_verification, submission_fingerprint';
 const CHANGE_COLUMNS = 'change_id, system_id, change_type, previous_value, new_value, reason, changed_at, resulting_revision, changed_by, actor_verification, submission_fingerprint';
 const MAX_ID_ATTEMPTS = 5;
@@ -90,6 +188,10 @@ function migrate(db) {
   const cols = /** @type {Array<{ name: string }>} */ (/** @type {unknown} */ (db.prepare('PRAGMA table_info(registered_ai_systems)').all()));
   if (!cols.some((c) => c.name === 'revision')) db.exec('ALTER TABLE registered_ai_systems ADD COLUMN revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1)');
   db.exec(CHANGE_SCHEMA);
+  // QUICKWIN-13: additive — new tables only; existing tables and rows are not altered.
+  db.exec(MAPPING_SCHEMA);
+  const seed = db.prepare('INSERT INTO governance_control_catalog (control_id, catalog_version, title) VALUES (?, ?, ?) ON CONFLICT(control_id) DO UPDATE SET catalog_version = excluded.catalog_version, title = excluded.title');
+  for (const c of GOVERNANCE_CONTROLS) seed.run(c.controlId, c.catalogVersion, c.title);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -126,7 +228,7 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
 
   try {
     db = new DatabaseSync(filePath);
-    db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 2000;');
+    db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 2000; PRAGMA foreign_keys = ON;');
     db.exec(SCHEMA);
     db.exec('BEGIN IMMEDIATE');
     try { migrate(db); db.exec('COMMIT'); } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
@@ -148,6 +250,22 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
       nameTaken: db.prepare('SELECT 1 AS present FROM registered_ai_systems WHERE name_key = ?'),
       count: db.prepare('SELECT COUNT(*) AS n FROM registered_ai_systems'),
       all: db.prepare(`SELECT ${COLUMNS} FROM registered_ai_systems ORDER BY seq DESC LIMIT ?`),
+      // QUICKWIN-13 control mappings
+      mapInsert: db.prepare(`INSERT INTO governance_control_mappings (mapping_id, system_id, control_id, catalog_version, applicability, rationale, responsible_owner, implementation_status, implementation_provenance, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, created_at, updated_at, revision, recorded_by, actor_verification)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL, ?)`),
+      mapUpdate: db.prepare(`UPDATE governance_control_mappings SET applicability = ?, rationale = ?, responsible_owner = ?, implementation_status = ?, assessment_event_id = ?, assessment_policy_version = ?, assessment_decision = ?, assessment_recorded_at = ?, updated_at = ?, revision = revision + 1
+        WHERE mapping_id = ? AND system_id = ? AND revision = ?`),
+      mapById: db.prepare(`SELECT ${MAPPING_COLUMNS} FROM governance_control_mappings WHERE mapping_id = ?`),
+      mapBySystemControl: db.prepare('SELECT mapping_id FROM governance_control_mappings WHERE system_id = ? AND control_id = ?'),
+      mapsFor: db.prepare(`SELECT ${MAPPING_COLUMNS} FROM governance_control_mappings WHERE system_id = ? ORDER BY seq ASC LIMIT ?`),
+      mapsAll: db.prepare(`SELECT ${MAPPING_COLUMNS} FROM governance_control_mappings ORDER BY seq ASC LIMIT ?`),
+      catalogHas: db.prepare('SELECT 1 AS present FROM governance_control_catalog WHERE control_id = ?'),
+      evInsert: db.prepare(`INSERT INTO governance_control_mapping_events (event_id, mapping_id, system_id, control_id, event_type, changes, reason, recorded_at, resulting_revision, assessment_event_id, assessment_policy_version, assessment_decision, assessment_recorded_at, recorded_by, actor_verification, submission_key, submission_fingerprint)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`),
+      evById: db.prepare(`SELECT ${EVENT_COLUMNS} FROM governance_control_mapping_events WHERE event_id = ?`),
+      evBySubmission: db.prepare(`SELECT ${EVENT_COLUMNS} FROM governance_control_mapping_events WHERE submission_key = ?`),
+      evFor: db.prepare(`SELECT ${EVENT_COLUMNS} FROM governance_control_mapping_events WHERE mapping_id = ? ORDER BY seq DESC LIMIT ?`),
+      evCount: db.prepare('SELECT COUNT(*) AS n FROM governance_control_mapping_events WHERE mapping_id = ?'),
     };
     available = true;
   } catch {
@@ -157,6 +275,33 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
   }
 
   const rollback = () => { try { db?.exec('ROLLBACK'); } catch { /* no open transaction */ } };
+
+  /**
+   * QUICKWIN-13: read back a mapping and one of its events (inside the caller's transaction).
+   * @param {string} mappingId @param {string} eventId
+   */
+  const readMappingAndEvent = (mappingId, eventId) => {
+    const mr = /** @type {Record<string, unknown> | undefined} */ (stmt.mapById.get(mappingId));
+    const er = /** @type {Record<string, unknown> | undefined} */ (stmt.evById.get(eventId));
+    const mapping = mr ? toMapping(mr) : null;
+    const event = er ? toMappingEvent(er) : null;
+    if (!isControlMappingRecord(mapping) || !isMappingEventRecord(event)) return null;
+    return { mapping: /** @type {Record<string, any>} */ (mapping), event: /** @type {Record<string, any>} */ (event) };
+  };
+  /**
+   * A reused submission key: same details (fingerprint) and system => the original event and the
+   * mapping's current state; otherwise a conflict. Null when the key is unused.
+   * @param {string} systemId @param {string} submissionKey @param {string} fingerprint
+   * @returns {null | { outcome: 'submission-conflict' } | { outcome: 'replayed', mapping: Record<string, any>, event: Record<string, any> }}
+   */
+  const replayMapping = (systemId, submissionKey, fingerprint) => {
+    const prior = /** @type {Record<string, unknown> | undefined} */ (stmt.evBySubmission.get(submissionKey));
+    if (!prior) return null;
+    if (prior.submission_fingerprint !== fingerprint || prior.system_id !== systemId) return { outcome: 'submission-conflict' };
+    const stored = readMappingAndEvent(String(prior.mapping_id), String(prior.event_id));
+    if (!stored) throw new RegistryStoreError('WRITE_FAILED');
+    return { outcome: 'replayed', ...stored };
+  };
 
   return {
     status() {
@@ -307,6 +452,164 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
           return { found: true, record, revision: Number(row.revision), records, total, unreadableRecords: unreadable };
         } finally { rollback(); }
       } catch { throw new RegistryStoreError('UNAVAILABLE'); }
+    },
+
+    /**
+     * QUICKWIN-13: create one control mapping and its CREATED event atomically. Inside one IMMEDIATE
+     * transaction: replay check (submission key), system existence, retired refusal, catalog
+     * reference, duplicate (system, control) refusal, INSERT mapping, INSERT event, read-back
+     * validation. Any storage error rolls everything back and throws; nothing is reported as saved.
+     * @param {{ systemId: string, controlId: string, submissionKey: string, fingerprint: string, contextOk: boolean,
+     *   build: () => { mapping: Record<string, any>, event: Record<string, any> } }} input
+     *   build is called once per attempt so colliding generated ids are replaced.
+     * @returns {{ outcome: 'created' | 'replayed', mapping: Record<string, any>, event: Record<string, any> }
+     *   | { outcome: 'duplicate', mappingId: string } | { outcome: 'not-found' | 'retired' | 'unknown-control' | 'submission-conflict' | 'context-changed' }}
+     */
+    createMapping({ systemId, controlId, submissionKey, fingerprint, contextOk, build }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      for (let attempt = 0; attempt < MAX_ID_ATTEMPTS; attempt++) {
+        try { db.exec('BEGIN IMMEDIATE'); } catch { throw new RegistryStoreError('WRITE_FAILED'); }
+        try {
+          const replay = replayMapping(systemId, submissionKey, fingerprint);
+          if (replay) { rollback(); return replay; }
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) { rollback(); return { outcome: 'not-found' }; }
+          if (sys.lifecycle_stage === 'RETIRED') { rollback(); return { outcome: 'retired' }; }
+          if (!stmt.catalogHas.get(controlId)) { rollback(); return { outcome: 'unknown-control' }; }
+          const existing = /** @type {Record<string, unknown> | undefined} */ (stmt.mapBySystemControl.get(systemId, controlId));
+          if (existing) { rollback(); return { outcome: 'duplicate', mappingId: String(existing.mapping_id) }; }
+          if (!contextOk) { rollback(); return { outcome: 'context-changed' }; }
+          const { mapping: m, event: ev } = build();
+          if (!isControlMappingRecord(m) || !isMappingEventRecord(ev) || m.systemId !== systemId || m.controlId !== controlId || ev.mappingId !== m.mappingId || ev.eventType !== 'CREATED') throw new RegistryStoreError('INVALID_RECORD');
+          stmt.mapInsert.run(m.mappingId, systemId, controlId, m.catalogVersion, m.applicability, m.rationale, m.responsibleOwner, m.implementationStatus, m.implementationProvenance, ...ctxParams(m.assessmentContext), m.createdAt, m.updatedAt, m.actorVerification);
+          stmt.evInsert.run(ev.eventId, m.mappingId, systemId, controlId, 'CREATED', JSON.stringify(ev.changes), null, ev.recordedAt, 1, ...ctxParams(ev.assessmentContext), ev.actorVerification, submissionKey, fingerprint);
+          const stored = readMappingAndEvent(m.mappingId, ev.eventId);
+          if (!stored) throw new RegistryStoreError('WRITE_FAILED');
+          db.exec('COMMIT');
+          return { outcome: 'created', ...stored };
+        } catch (e) {
+          rollback();
+          if (e instanceof RegistryStoreError) throw e;
+          if (e instanceof Error && /UNIQUE constraint failed: governance_control_mapping(s\.mapping_id|_events\.event_id)/i.test(e.message)) continue; // generated id collided
+          throw new RegistryStoreError('WRITE_FAILED');
+        }
+      }
+      throw new RegistryStoreError('WRITE_FAILED');
+    },
+
+    /**
+     * QUICKWIN-13: update one control mapping and record an UPDATED event atomically. Inside one
+     * IMMEDIATE transaction: replay check, system/mapping existence (the mapping must belong to the
+     * system), retired refusal, optimistic revision check, per-mapping history bound, the caller's
+     * decision against the STORED mapping, a revision-guarded UPDATE and the event INSERT.
+     * @param {{ systemId: string, mappingId: string, expectedRevision: number, submissionKey: string, fingerprint: string, contextOk: boolean, historyCapacity: number,
+     *   decide: (current: Record<string, any>) => ({ outcome: 'no-change' } | { outcome: 'invalid', fieldErrors: Record<string, string> } | { next: Record<string, any>, changes: Array<Record<string, any>> }),
+     *   buildEvent: (input: { changes: Array<Record<string, any>>, resultingRevision: number, controlId: string, assessmentContext: any }) => Record<string, any> }} input
+     * @returns {{ outcome: 'applied' | 'replayed', mapping: Record<string, any>, event: Record<string, any> }
+     *   | { outcome: 'invalid', fieldErrors: Record<string, string> }
+     *   | { outcome: 'not-found' | 'mapping-not-found' | 'retired' | 'stale' | 'submission-conflict' | 'no-change' | 'capacity' | 'context-changed' }}
+     */
+    updateMapping({ systemId, mappingId, expectedRevision, submissionKey, fingerprint, contextOk, historyCapacity, decide, buildEvent }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      for (let attempt = 0; attempt < MAX_ID_ATTEMPTS; attempt++) {
+        try { db.exec('BEGIN IMMEDIATE'); } catch { throw new RegistryStoreError('WRITE_FAILED'); }
+        try {
+          const replay = replayMapping(systemId, submissionKey, fingerprint);
+          if (replay) { rollback(); return replay; }
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) { rollback(); return { outcome: 'not-found' }; }
+          const row = /** @type {Record<string, unknown> | undefined} */ (stmt.mapById.get(mappingId));
+          if (!row || row.system_id !== systemId) { rollback(); return { outcome: 'mapping-not-found' }; }
+          if (sys.lifecycle_stage === 'RETIRED') { rollback(); return { outcome: 'retired' }; }
+          const current = toMapping(row);
+          if (!isControlMappingRecord(current)) throw new RegistryStoreError('WRITE_FAILED');
+          if (current.revision !== expectedRevision) { rollback(); return { outcome: 'stale' }; }
+          if (!contextOk) { rollback(); return { outcome: 'context-changed' }; }
+          if (Number(/** @type {any} */ (stmt.evCount.get(mappingId)).n) >= historyCapacity) { rollback(); return { outcome: 'capacity' }; }
+          const decision = decide(current);
+          if ('outcome' in decision) { rollback(); return decision; }
+          const resultingRevision = Number(current.revision) + 1;
+          const ev = buildEvent({ changes: decision.changes, resultingRevision, controlId: String(current.controlId), assessmentContext: decision.next.assessmentContext });
+          if (!isMappingEventRecord(ev) || ev.mappingId !== mappingId || ev.systemId !== systemId || ev.eventType !== 'UPDATED') throw new RegistryStoreError('INVALID_RECORD');
+          const n = decision.next;
+          const res = stmt.mapUpdate.run(n.applicability, n.rationale, n.responsibleOwner, n.implementationStatus, ...ctxParams(n.assessmentContext), ev.recordedAt, mappingId, systemId, expectedRevision);
+          if (Number(res.changes) !== 1) throw new RegistryStoreError('WRITE_FAILED');
+          stmt.evInsert.run(ev.eventId, mappingId, systemId, String(current.controlId), 'UPDATED', JSON.stringify(ev.changes), ev.reason, ev.recordedAt, resultingRevision, ...ctxParams(ev.assessmentContext), ev.actorVerification, submissionKey, fingerprint);
+          const stored = readMappingAndEvent(mappingId, ev.eventId);
+          if (!stored || stored.mapping.revision !== resultingRevision) throw new RegistryStoreError('WRITE_FAILED');
+          db.exec('COMMIT');
+          return { outcome: 'applied', ...stored };
+        } catch (e) {
+          rollback();
+          if (e instanceof RegistryStoreError) throw e;
+          if (e instanceof Error && /UNIQUE constraint failed: governance_control_mapping_events\.event_id/i.test(e.message)) continue;
+          throw new RegistryStoreError('WRITE_FAILED');
+        }
+      }
+      throw new RegistryStoreError('WRITE_FAILED');
+    },
+
+    /**
+     * QUICKWIN-13: the mappings of one registered system (oldest first, bounded), plus the system
+     * record. Malformed rows are skipped and counted, never repaired.
+     * @param {{ systemId: string, limit: number }} q
+     * @returns {{ found: false } | { found: true, record: Record<string, any>, records: Record<string, any>[], unreadableRecords: number }}
+     */
+    listMappings({ systemId, limit }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      try {
+        db.exec('BEGIN');
+        try {
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) return { found: false };
+          const record = toRecord(sys);
+          if (!isRegisteredSystemRecord(record)) throw new RegistryStoreError('UNAVAILABLE');
+          const records = [];
+          let unreadable = 0;
+          for (const r of stmt.mapsFor.all(systemId, limit)) { const m = toMapping(r); if (isControlMappingRecord(m) && m.systemId === systemId) records.push(m); else unreadable++; }
+          return { found: true, record, records, unreadableRecords: unreadable };
+        } finally { rollback(); }
+      } catch { throw new RegistryStoreError('UNAVAILABLE'); }
+    },
+
+    /**
+     * QUICKWIN-13: one mapping of a system with its bounded, newest-first change events.
+     * @param {{ systemId: string, mappingId: string, limit: number }} q
+     * @returns {{ found: false, missing: 'system' | 'mapping' } | { found: true, record: Record<string, any>, mapping: Record<string, any>, events: Record<string, any>[], total: number, unreadableRecords: number }}
+     */
+    mappingHistory({ systemId, mappingId, limit }) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      try {
+        db.exec('BEGIN');
+        try {
+          const sys = /** @type {Record<string, unknown> | undefined} */ (stmt.systemForChange.get(systemId));
+          if (!sys) return { found: false, missing: 'system' };
+          const record = toRecord(sys);
+          const row = /** @type {Record<string, unknown> | undefined} */ (stmt.mapById.get(mappingId));
+          if (!row || row.system_id !== systemId) return { found: false, missing: 'mapping' };
+          const mapping = toMapping(row);
+          if (!isRegisteredSystemRecord(record) || !isControlMappingRecord(mapping)) throw new RegistryStoreError('UNAVAILABLE');
+          const events = [];
+          let unreadable = 0;
+          for (const r of stmt.evFor.all(mappingId, limit)) { const ev = toMappingEvent(r); if (isMappingEventRecord(ev) && ev.mappingId === mappingId && ev.systemId === systemId) events.push(ev); else unreadable++; }
+          return { found: true, record, mapping, events, total: Number(/** @type {any} */ (stmt.evCount.get(mappingId)).n), unreadableRecords: unreadable };
+        } finally { rollback(); }
+      } catch { throw new RegistryStoreError('UNAVAILABLE'); }
+    },
+
+    /**
+     * QUICKWIN-13: all readable mappings (bounded), for the per-system mapping summary.
+     * @param {number} limit
+     * @returns {{ records: Record<string, any>[], unreadableRecords: number }}
+     */
+    allMappings(limit) {
+      if (!available || !db) throw new RegistryStoreError('UNAVAILABLE');
+      let rows;
+      try { rows = stmt.mapsAll.all(limit); } catch { throw new RegistryStoreError('UNAVAILABLE'); }
+      const records = [];
+      let unreadable = 0;
+      for (const r of rows) { const m = toMapping(r); if (isControlMappingRecord(m)) records.push(m); else unreadable++; }
+      return { records, unreadableRecords: unreadable };
     },
 
     close() {
