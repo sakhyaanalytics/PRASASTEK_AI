@@ -479,7 +479,7 @@ export default function RegisteredSystemReviews({record, badge, contextKey, onRe
   </div>;
 
   return <section className="chg-history gr-section" aria-labelledby="gr-section-title">
-    <h3 id="gr-section-title">Governance review</h3>
+    <h3 id="gr-section-title" tabIndex={-1}>Governance review</h3>
     <p className="pulse-fine">Structured, persistent review of this system’s recorded risk assessment, control mappings and evidence. A review documents findings and a non-authorizing outcome; it never changes the risk decision, authorization, mappings or evidence.</p>
     {approvalNote}
     {confirmation && <div ref={confirmRef} tabIndex={-1} className="cc-info-strip cc-risk-confirm reg-saved gr-confirm" role="status">✓ {confirmation.text} Risk decision and authorization are unchanged.</div>}

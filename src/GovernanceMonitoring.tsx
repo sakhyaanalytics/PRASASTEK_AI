@@ -15,6 +15,8 @@ import {useAssessmentHistory} from './useAssessmentHistory';
 import ControlMappingSummary from './ControlMappingSummary';
 import EvidenceSummary from './EvidenceSummary';
 import GovernanceReviewSummary from './GovernanceReviewSummary';
+import GovernanceAlerting from './GovernanceAlerting';
+import type {AlertSection} from './governanceAlertClient.d.mts';
 import {HISTORY_DISPLAY_LIMIT, IN_MEMORY_SOURCE_LABEL, withoutPersistedDuplicates} from './assessmentHistoryClient.mjs';
 
 // QUICKWIN-05 — Governance Monitoring. Read-only view over the existing GET /api/health and
@@ -42,7 +44,7 @@ function stateError(outcome: ApiOutcome<unknown>) {
   return 'The demo API returned records in an unexpected shape, so they were not used.';
 }
 
-export default function GovernanceMonitoring({alertRaised, refreshToken, filters, onFiltersChange, restoreFocusId, onFocusRestored, onInspectEvidence, onOpenSystem, registeredName, onOpenRegistered, onOpenAudit, badge}: {
+export default function GovernanceMonitoring({alertRaised, refreshToken, filters, onFiltersChange, restoreFocusId, onFocusRestored, onInspectEvidence, onOpenSystem, registeredName, onOpenRegistered, onOpenAudit, badge, onOpenAlertSource, alertSystemId = null}: {
   /** Backend-confirmed material-change alert state held by App (from /api/state or /monitor/trigger). */
   alertRaised: boolean;
   /** Incremented by App after a backend-confirmed monitor trigger so the ledger is re-read. */
@@ -58,6 +60,10 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   onOpenRegistered?: (systemId: string, returnFocusId: string) => void;
   onOpenAudit: () => void;
   badge: (value: string) => ReactNode;
+  /** QUICKWIN-16: open the registered system at the section holding an alert's source record. */
+  onOpenAlertSource?: (systemId: string, section: AlertSection, returnFocusId: string) => void;
+  /** QUICKWIN-16: pre-select one system in the alert register. */
+  alertSystemId?: string | null;
 }) {
   const [data, setData] = useState<StateResponse | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -94,6 +100,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   // QUICKWIN-13: control-mapping summary panel re-reads on manual refresh too.
   const [mapRefresh, setMapRefresh] = useState(0);
   function refresh() { setPhase('loading'); fetchAll(); reloadHistory(); setMapRefresh(n => n + 1); }
+  // QUICKWIN-16: after Evaluate Now, re-read the mapping, evidence and review summary panels too.
+  const refreshPanels = useCallback(() => setMapRefresh(n => n + 1), []);
 
   const systems = useMemo(() => uniqueSystems(data?.systems ?? []), [data]);
   const sysName = useCallback((id: string) => systems.find(s => s.id === id)?.name ?? null, [systems]);
@@ -158,6 +166,8 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
       <span><strong className={'mon-health ' + healthLabel.toLowerCase().replace(/\s+/g, '-')}>{healthLabel}</strong> API status</span>
       <span><strong>{clock(refreshedAt) ?? '—'}</strong> Last successful refresh</span>
     </div>
+
+    <GovernanceAlerting key={alertSystemId ?? 'all'} refreshToken={refreshToken * 1000 + mapRefresh} registeredName={registeredName} onOpenSource={onOpenAlertSource} initialSystemId={alertSystemId} onEvaluated={refreshPanels}/>
 
     <section className="cc-panel" aria-labelledby="mon-signals-title">
       <div className="cc-panel-head"><div><h2 id="mon-signals-title" ref={headingRef} tabIndex={-1} className="mon-h">Governance signals</h2><p>Derived from evidence statuses and risk-assessment events · {data ? `${visible.length} of ${signals.length} signals shown` : 'no records loaded'}</p></div></div>

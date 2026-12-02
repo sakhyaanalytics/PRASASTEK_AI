@@ -1,0 +1,317 @@
+/**
+ * QUICKWIN-16 — continuous governance monitoring & alerting contract.
+ *
+ * A governance alert is a persistent, explainable record that a server-owned monitoring rule found a
+ * factual condition in the STORED governance records of one locally registered AI system (latest risk
+ * assessment, control mappings, evidence integrity results, governance reviews). It is an observation
+ * for follow-up, never a decision:
+ *   - alert severity is the configured severity of an internal demonstration rule — not a risk tier,
+ *     not a regulatory classification and not a compliance determination;
+ *   - monitoring never changes a risk decision, authorization (stays UNKNOWN), control mapping,
+ *     evidence record, governance review, owner or lifecycle stage;
+ *   - acknowledgment is a local note that someone has seen the alert. It is NOT remediation: the
+ *     underlying condition can only be CLEARED by a successful evaluation of current stored records;
+ *   - a source that cannot be read never clears an alert (its evaluation result becomes
+ *     SOURCE_UNAVAILABLE) and never produces a reassuring result;
+ *   - no verified identity exists in this build, so every actor field is null / 'unverified'.
+ *
+ * Correlation: one alert record per (system, rule, source record) — the correlation key. A condition
+ * that clears and later recurs re-activates the SAME record (occurrence + 1) so earlier history is kept.
+ *
+ * Ids, timestamps, revisions, severities, condition states and evaluation results are server-decided.
+ */
+import { FORBIDDEN_CHARS, normalizeText, REGISTERED_ID_PATTERN, isRevision } from './systemRegistrationContract.mjs';
+
+export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
+export const RULESET_VERSION = '2026.12-qw16.1';
+
+export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
+export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM']);
+export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD']);
+export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
+export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
+/** Derived display status (from condition + acknowledgment). */
+export const ALERT_STATUSES = Object.freeze(['OPEN', 'ACKNOWLEDGED', 'CLEARED']);
+export const EVALUATION_RESULTS = Object.freeze(['CONDITION_PRESENT', 'CONDITION_ABSENT', 'SOURCE_UNAVAILABLE']);
+export const ALERT_EVENT_TYPES = Object.freeze(['DETECTED', 'SOURCE_CHANGED', 'ACKNOWLEDGED', 'CLEARED', 'RECURRED', 'EVALUATION_UNAVAILABLE', 'EVALUATION_RESTORED']);
+export const RUN_TRIGGERS = Object.freeze(['MANUAL', 'SCHEDULED', 'STARTUP']);
+export const RUN_OUTCOMES = Object.freeze(['COMPLETED', 'PARTIAL', 'FAILED']);
+export const RULE_RUN_STATUSES = Object.freeze(['EVALUATED', 'SOURCE_UNAVAILABLE']);
+
+/**
+ * The server-owned, versioned demonstration rule set. Rule ids are stable; a semantic change to a rule
+ * must bump its `version` (stored alongside every alert and in governance_monitoring_rules).
+ * Rules evaluate stored records only — no user-defined expressions, SQL or code is ever executed.
+ */
+export const MONITORING_RULES = Object.freeze([
+  Object.freeze({
+    ruleId: 'GMR-RISK-001', version: 1, name: 'Blocked risk assessment', category: 'RISK_ASSESSMENT', sourceType: 'RISK_ASSESSMENT', severity: 'CRITICAL', correlation: 'SYSTEM', coverage: 'RECORDED_CONDITION',
+    description: 'The latest recorded risk assessment of a locally registered AI system has the decision BLOCKED.',
+    triggerCondition: 'Latest stored registered-system assessment decision = BLOCKED.',
+    clearCondition: 'A successful evaluation finds the latest stored assessment decision is no longer BLOCKED (a newer assessment was recorded).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-RISK-002', version: 1, name: 'Risk assessment requires review', category: 'RISK_ASSESSMENT', sourceType: 'RISK_ASSESSMENT', severity: 'WARNING', correlation: 'SYSTEM', coverage: 'RECORDED_CONDITION',
+    description: 'The latest recorded risk assessment has the decision REVIEW_REQUIRED. This is a recorded need for review, not regulatory noncompliance.',
+    triggerCondition: 'Latest stored registered-system assessment decision = REVIEW_REQUIRED.',
+    clearCondition: 'A successful evaluation finds the latest stored assessment decision is no longer REVIEW_REQUIRED.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-CTRL-001', version: 1, name: 'Control mapping assessment context outdated', category: 'CONTROL_MAPPING', sourceType: 'CONTROL_MAPPING', severity: 'WARNING', correlation: 'SOURCE_RECORD', coverage: 'RECORDED_CONDITION',
+    description: 'A control mapping records an older assessment (or none) than the latest stored assessment, so it requires review. The control is not declared ineffective and the mapping is not changed.',
+    triggerCondition: 'Mapping context status is OLDER_ASSESSMENT or ASSESSED_AFTER_MAPPING (same derivation as the control-mapping view).',
+    clearCondition: 'A successful evaluation finds the mapping records the latest stored assessment (the mapping was updated).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-EVID-001', version: 1, name: 'Evidence integrity check failed', category: 'EVIDENCE', sourceType: 'EVIDENCE', severity: 'HIGH', correlation: 'SOURCE_RECORD', coverage: 'RECORDED_CONDITION',
+    description: 'The latest RECORDED integrity check of submitted evidence reported MISMATCH or ARTIFACT_MISSING. This does not by itself establish tampering or an attack. Monitoring reuses recorded results and never re-hashes files.',
+    triggerCondition: 'Evidence status = SUBMITTED and latest recorded integrity result ∈ {MISMATCH, ARTIFACT_MISSING}.',
+    clearCondition: 'A successful evaluation finds a later recorded integrity check MATCHED, or the evidence is no longer in Submitted status (withdrawn or superseded).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-REVW-001', version: 1, name: 'Governance review context changed', category: 'GOVERNANCE_REVIEW', sourceType: 'GOVERNANCE_REVIEW', severity: 'WARNING', correlation: 'SOURCE_RECORD', coverage: 'RECORDED_CONDITION',
+    description: 'An open governance review has a recorded baseline that no longer matches the current stored governance context. Completed reviews are never reopened by monitoring.',
+    triggerCondition: 'Review status ∈ {SUBMITTED, IN_REVIEW, CHANGES_REQUESTED} and its current baseline differs from the current context (same comparison as the review workflow).',
+    clearCondition: 'A successful evaluation finds the baseline current (context refreshed) or the review is no longer open.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-REVW-002', version: 1, name: 'Governance review awaiting changes', category: 'GOVERNANCE_REVIEW', sourceType: 'GOVERNANCE_REVIEW', severity: 'WARNING', correlation: 'SOURCE_RECORD', coverage: 'RECORDED_CONDITION',
+    description: 'An open governance review is in the Changes Requested state. Its findings are reviewer observations, not verified compliance failures.',
+    triggerCondition: 'Review status = CHANGES_REQUESTED.',
+    clearCondition: 'A successful evaluation finds the review is no longer in Changes Requested (resumed, completed or closed).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-COV-001', version: 1, name: 'No recorded risk assessment', category: 'COVERAGE', sourceType: 'REGISTERED_SYSTEM', severity: 'INFO', correlation: 'SYSTEM', coverage: 'INFORMATIONAL_GAP',
+    description: 'A registered (non-retired) AI system has no recorded risk assessment. Informational only: a missing record is not a violation and no risk decision is inferred.',
+    triggerCondition: 'Lifecycle stage ≠ RETIRED and no stored registered-system assessment exists.',
+    clearCondition: 'A successful evaluation finds a stored assessment, or the system is retired.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-COV-002', version: 1, name: 'No recorded governance review', category: 'COVERAGE', sourceType: 'REGISTERED_SYSTEM', severity: 'INFO', correlation: 'SYSTEM', coverage: 'INFORMATIONAL_GAP',
+    description: 'A registered (non-retired) AI system has no governance review record. Informational only: not a violation, no due date is implied.',
+    triggerCondition: 'Lifecycle stage ≠ RETIRED and no governance review exists for the system.',
+    clearCondition: 'A successful evaluation finds a governance review record, or the system is retired.',
+  }),
+]);
+export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
+/** @param {string} id */
+export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
+
+export const MONITORING_BOUNDARY = Object.freeze({
+  riskDecisionEffect: 'NONE',
+  authorizationStatus: 'UNKNOWN',
+  authorizationEffect: 'NONE',
+  controlStatusEffect: 'NONE',
+  evidenceEffect: 'NONE',
+  reviewEffect: 'NONE',
+  actorIdentity: 'UNVERIFIED',
+  severityMeaning: 'Configured severity of an internal demonstration monitoring rule. Not a risk tier, regulatory classification or compliance determination.',
+  coverage: 'Rules cover only the stored conditions listed in the rule catalog. A system without alerts is not thereby compliant, fair, secure or free of risk. These rules do not represent ISO/IEC 42001, NIST AI RMF or EU AI Act compliance.',
+  continuity: 'Evaluation runs on demand and, while the local API process runs, on a bounded interval. Nothing is monitored while the API is stopped.',
+});
+
+export const ALERT_PROVENANCE = Object.freeze({
+  label: 'Governance Alerts',
+  storage: 'local-sqlite-database',
+  durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+});
+
+// ---- bounds -------------------------------------------------------------------------------------
+export const ALERT_LIST_LIMIT_DEFAULT = 50;
+export const ALERT_LIST_LIMIT_MAX = 200;
+export const ALERT_HISTORY_LIMIT_DEFAULT = 20;
+export const ALERT_HISTORY_LIMIT_MAX = 50;
+export const ALERT_EVENT_CAPACITY = 500;
+export const ALERTS_MAX = 5000;
+export const ACK_NOTE_LIMITS = Object.freeze({ min: 10, max: 500 });
+export const CONTEXT_FINDINGS_MAX = 5;
+export const CONTEXT_CHANGES_MAX = 10;
+export const RUN_ERRORS_MAX = 10;
+export const MONITORING_INTERVAL = Object.freeze({ defaultSeconds: 300, minSeconds: 5, maxSeconds: 86400, startupDelayMs: 2000 });
+
+export const ALERT_ID_PATTERN = /^GAL-[0-9A-F]{16}$/;
+export const ALERT_EVENT_ID_PATTERN = /^GAH-[0-9A-F]{16}$/;
+export const RUN_ID_PATTERN = /^GER-[0-9A-F]{16}$/;
+const SUBMISSION_KEY_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const ISO_UTC_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+export const ALERT_ERROR_CATALOG = Object.freeze({
+  INVALID_INPUT: Object.freeze({ code: 'GOVERNANCE_ALERT_INVALID_INPUT', status: 400, message: 'The governance monitoring request has invalid or missing fields.' }),
+  INVALID_ALERT_ID: Object.freeze({ code: 'GOVERNANCE_ALERT_INVALID_ID', status: 400, message: 'The governance alert identifier is not valid.' }),
+  INVALID_SYSTEM_ID: Object.freeze({ code: 'GOVERNANCE_ALERT_INVALID_SYSTEM_ID', status: 400, message: 'The AI system identifier is not a valid locally registered system identifier.' }),
+  ACTOR_NOT_ACCEPTED: Object.freeze({ code: 'GOVERNANCE_ALERT_ACTOR_NOT_ACCEPTED', status: 400, message: 'An actor identity cannot be supplied: no verified identity exists in this build, so acknowledgments are recorded as unverified.' }),
+  STATE_NOT_ACCEPTED: Object.freeze({ code: 'GOVERNANCE_ALERT_STATE_NOT_ACCEPTED', status: 400, message: 'Alert state, severity, clearance and evaluation results are decided by server-side evaluation of stored records and cannot be supplied. Acknowledgment does not clear a condition.' }),
+  LOCAL_ONLY: Object.freeze({ code: 'GOVERNANCE_ALERT_LOCAL_ONLY', status: 403, message: 'Governance monitoring is restricted to local loopback clients in this demonstration (no verified identity exists).' }),
+  FIXTURE_NOT_MONITORED: Object.freeze({ code: 'GOVERNANCE_ALERT_FIXTURE_NOT_MONITORED', status: 403, message: 'Synthetic fixture systems are not evaluated by governance alerting; only locally registered systems are.' }),
+  NOT_FOUND: Object.freeze({ code: 'GOVERNANCE_ALERT_NOT_FOUND', status: 404, message: 'No governance alert with this identifier exists.' }),
+  SYSTEM_NOT_FOUND: Object.freeze({ code: 'GOVERNANCE_ALERT_SYSTEM_NOT_FOUND', status: 404, message: 'No locally registered AI system has this identifier.' }),
+  METHOD_NOT_ALLOWED: Object.freeze({ code: 'GOVERNANCE_ALERT_METHOD_NOT_ALLOWED', status: 405, message: 'This method is not supported for this resource.' }),
+  STALE_REVISION: Object.freeze({ code: 'GOVERNANCE_ALERT_STALE_REVISION', status: 409, message: 'This alert changed after you opened it (for example a newer evaluation). Review the latest details before trying again.' }),
+  ALREADY_ACKNOWLEDGED: Object.freeze({ code: 'GOVERNANCE_ALERT_ALREADY_ACKNOWLEDGED', status: 409, message: 'This alert occurrence has already been acknowledged.' }),
+  ALERT_CLEARED: Object.freeze({ code: 'GOVERNANCE_ALERT_CLEARED', status: 409, message: 'The condition of this alert was cleared by a later evaluation; there is no active condition to acknowledge.' }),
+  SUBMISSION_CONFLICT: Object.freeze({ code: 'GOVERNANCE_ALERT_SUBMISSION_CONFLICT', status: 409, message: 'This submission key was already used for a different request.' }),
+  EVALUATION_IN_PROGRESS: Object.freeze({ code: 'GOVERNANCE_MONITORING_EVALUATION_IN_PROGRESS', status: 409, message: 'A governance monitoring evaluation is already running. Wait for it to finish.' }),
+  CAPACITY: Object.freeze({ code: 'GOVERNANCE_ALERT_CAPACITY', status: 409, message: 'The demonstration limit for alert history has been reached. Nothing was saved.' }),
+  UNSUPPORTED_MEDIA_TYPE: Object.freeze({ code: 'GOVERNANCE_ALERT_UNSUPPORTED_MEDIA_TYPE', status: 415, message: 'Requests must be sent as application/json.' }),
+  UNAVAILABLE: Object.freeze({ code: 'GOVERNANCE_ALERT_UNAVAILABLE', status: 503, message: 'Governance alert storage is unavailable. Nothing was changed.' }),
+  EVALUATION_FAILED: Object.freeze({ code: 'GOVERNANCE_MONITORING_EVALUATION_FAILED', status: 503, message: 'Governance monitoring evaluation failed: the stored governance records could not be read or the results could not be saved. Existing alerts were not changed.' }),
+  WRITE_FAILED: Object.freeze({ code: 'GOVERNANCE_ALERT_WRITE_FAILED', status: 503, message: 'The acknowledgment could not be durably saved. Nothing was changed.' }),
+});
+const E = ALERT_ERROR_CATALOG;
+
+// ---- request validation -------------------------------------------------------------------------
+const ACK_KEYS = ['note', 'expectedRevision', 'submissionKey'];
+const ACTOR_KEYS = ['actor', 'acknowledgedBy', 'recordedBy', 'user', 'userId', 'identity', 'email', 'role', 'reviewer', 'actorVerification', 'actorIdentity'];
+const STATE_KEYS = ['status', 'conditionState', 'acknowledgment', 'acknowledgmentState', 'cleared', 'clearedAt', 'clearReason', 'resolved', 'remediated', 'severity', 'evaluationResult',
+  'ruleId', 'ruleVersion', 'alertId', 'systemId', 'revision', 'firstDetectedAt', 'acknowledgedAt', 'decision', 'authorizationStatus', 'approved', 'verified'];
+
+/** POST /api/governance/alerts/{id}/acknowledgments. @param {unknown} body */
+export function validateAcknowledgmentRequest(body) {
+  /** @type {Record<string, string>} */
+  const errors = {};
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return { ok: /** @type {const} */ (false), error: E.INVALID_INPUT, fieldErrors: { form: 'The request body must be a JSON object.' } };
+  const b = /** @type {Record<string, unknown>} */ (body);
+  const unknown = Object.keys(b).filter((k) => !ACK_KEYS.includes(k));
+  const actor = unknown.some((k) => ACTOR_KEYS.includes(k));
+  const state = unknown.some((k) => STATE_KEYS.includes(k));
+  if (actor) errors.actor = E.ACTOR_NOT_ACCEPTED.message;
+  if (state) errors.state = E.STATE_NOT_ACCEPTED.message;
+  if (unknown.length && !actor && !state) errors.form = 'The request contains unsupported fields.';
+  /** @type {string | null} */
+  let note = null;
+  const L = ACK_NOTE_LIMITS;
+  if (typeof b.note !== 'string') errors.note = 'An acknowledgment note is required.';
+  else if (b.note.length > 4 * L.max) errors.note = `The note must be at most ${L.max} characters.`;
+  else if (FORBIDDEN_CHARS.test(b.note)) errors.note = 'The note contains unsupported control characters.';
+  else {
+    const v = normalizeText(b.note, true);
+    if (v.length < L.min) errors.note = `The note must be at least ${L.min} characters.`;
+    else if (v.length > L.max) errors.note = `The note must be at most ${L.max} characters.`;
+    else note = v;
+  }
+  if (!isRevision(b.expectedRevision)) errors.expectedRevision = 'The expected revision of the alert is required.';
+  if (typeof b.submissionKey !== 'string' || !SUBMISSION_KEY_PATTERN.test(b.submissionKey)) errors.submissionKey = 'Submission key must be a lowercase UUID.';
+  if (Object.keys(errors).length) return { ok: /** @type {const} */ (false), error: actor ? E.ACTOR_NOT_ACCEPTED : state ? E.STATE_NOT_ACCEPTED : E.INVALID_INPUT, fieldErrors: errors };
+  return { ok: /** @type {const} */ (true), value: { note: /** @type {string} */ (note), expectedRevision: /** @type {number} */ (b.expectedRevision), submissionKey: /** @type {string} */ (b.submissionKey) } };
+}
+
+/** POST /api/governance/monitoring/evaluations — an empty JSON object only. @param {unknown} body */
+export function validateEvaluationRequest(body) {
+  if (typeof body !== 'object' || body === null || Array.isArray(body) || Object.keys(body).length > 0) return { ok: /** @type {const} */ (false), error: E.INVALID_INPUT };
+  return { ok: /** @type {const} */ (true) };
+}
+
+const LIST_KEYS = ['severity', 'status', 'systemId', 'ruleId', 'category', 'limit'];
+/** GET /api/governance/alerts query. @param {URLSearchParams} params */
+export function validateAlertListQuery(params) {
+  const bad = { ok: /** @type {const} */ (false), error: E.INVALID_INPUT };
+  const keys = [...params.keys()];
+  if (keys.some((k) => !LIST_KEYS.includes(k)) || new Set(keys).size !== keys.length) return bad;
+  const one = (/** @type {string} */ k, /** @type {readonly string[]} */ allowed) => { const v = params.get(k); return v === null ? { ok: true, v: null } : allowed.includes(v) ? { ok: true, v } : { ok: false, v: null }; };
+  const severity = one('severity', ALERT_SEVERITIES), status = one('status', [...ALERT_STATUSES, 'ACTIVE']), ruleId = one('ruleId', RULE_IDS), category = one('category', RULE_CATEGORIES);
+  if (!severity.ok || !status.ok || !ruleId.ok || !category.ok) return bad;
+  const systemId = params.get('systemId');
+  if (systemId !== null && !REGISTERED_ID_PATTERN.test(systemId)) return bad;
+  const raw = params.get('limit');
+  let limit = ALERT_LIST_LIMIT_DEFAULT;
+  if (raw !== null) { if (!/^[0-9]{1,3}$/.test(raw)) return bad; limit = Number(raw); if (limit < 1 || limit > ALERT_LIST_LIMIT_MAX) return bad; }
+  return { ok: /** @type {const} */ (true), filter: { severity: severity.v, status: status.v, systemId, ruleId: ruleId.v, category: category.v }, limit };
+}
+
+/** History query: only an optional `limit` (1..50). @param {URLSearchParams} params */
+export function validateAlertHistoryQuery(params) {
+  const bad = { ok: /** @type {const} */ (false), error: E.INVALID_INPUT };
+  if ([...params.keys()].some((k) => k !== 'limit') || params.getAll('limit').length > 1) return bad;
+  const raw = params.get('limit');
+  if (raw === null) return { ok: /** @type {const} */ (true), limit: ALERT_HISTORY_LIMIT_DEFAULT };
+  if (!/^[0-9]{1,3}$/.test(raw)) return bad;
+  const limit = Number(raw);
+  if (limit < 1 || limit > ALERT_HISTORY_LIMIT_MAX) return bad;
+  return { ok: /** @type {const} */ (true), limit };
+}
+
+/**
+ * Periodic-evaluation configuration from the environment. 0 / "off" disables periodic evaluation;
+ * an invalid value also disables it (reported, never silently defaulted to something else).
+ * @param {Record<string, string | undefined>} env
+ */
+export function resolveMonitoringInterval(env) {
+  const raw = env.GOVERNANCE_MONITORING_INTERVAL_SECONDS;
+  const I = MONITORING_INTERVAL;
+  if (raw === undefined || raw === '') return { mode: /** @type {const} */ ('PERIODIC'), intervalSeconds: I.defaultSeconds, reason: null };
+  if (raw === '0' || raw.toLowerCase() === 'off') return { mode: /** @type {const} */ ('ON_DEMAND_ONLY'), intervalSeconds: null, reason: 'Periodic evaluation disabled by configuration.' };
+  if (!/^[0-9]{1,6}$/.test(raw) || Number(raw) < I.minSeconds || Number(raw) > I.maxSeconds) {
+    return { mode: /** @type {const} */ ('ON_DEMAND_ONLY'), intervalSeconds: null, reason: `GOVERNANCE_MONITORING_INTERVAL_SECONDS must be 0/off or ${I.minSeconds}–${I.maxSeconds}; periodic evaluation is disabled.` };
+  }
+  return { mode: /** @type {const} */ ('PERIODIC'), intervalSeconds: Number(raw), reason: null };
+}
+
+// ---- ids & derived values -----------------------------------------------------------------------
+/** @param {string} prefix @param {() => string} g */
+const makeId = (prefix, g) => prefix + '-' + g().replace(/-/g, '').slice(0, 16).toUpperCase();
+/** @param {() => string} g */ export const generateAlertId = (g) => makeId('GAL', g);
+/** @param {() => string} g */ export const generateAlertEventId = (g) => makeId('GAH', g);
+/** @param {() => string} g */ export const generateRunId = (g) => makeId('GER', g);
+/** @param {string} systemId @param {string} ruleId @param {string} sourceKey */
+export const correlationKey = (systemId, ruleId, sourceKey) => `${systemId}|${ruleId}|${sourceKey}`;
+/** @param {{ conditionState: string, acknowledgment: string }} a */
+export const alertStatus = (a) => (a.conditionState === 'CLEARED' ? 'CLEARED' : a.acknowledgment === 'ACKNOWLEDGED' ? 'ACKNOWLEDGED' : 'OPEN');
+
+// ---- stored record shapes -----------------------------------------------------------------------
+const isObj = (/** @type {unknown} */ v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const sameKeys = (/** @type {any} */ o, /** @type {string[]} */ keys) => isObj(o) && Object.keys(o).length === keys.length && keys.every((k) => Object.hasOwn(o, k));
+const isIso = (/** @type {unknown} */ x) => typeof x === 'string' && ISO_UTC_PATTERN.test(x) && !Number.isNaN(Date.parse(x));
+const isText = (/** @type {unknown} */ x, /** @type {number} */ max) => typeof x === 'string' && x.length >= 1 && x.length <= max;
+const nIso = (/** @type {unknown} */ x) => x === null || isIso(x);
+
+export const ALERT_KEYS = ['alertId', 'systemId', 'ruleId', 'ruleVersion', 'severity', 'category', 'sourceType', 'sourceRecordId', 'sourceRevision', 'title', 'description', 'context',
+  'conditionState', 'acknowledgment', 'acknowledgedAt', 'acknowledgmentNote', 'acknowledgedBy', 'actorVerification', 'evaluationResult', 'firstDetectedAt', 'occurrence', 'occurrenceDetectedAt',
+  'lastEvaluatedAt', 'lastEvaluationId', 'clearedAt', 'clearReason', 'updatedAt', 'revision'];
+/** Exact-shape check of a stored alert including its state invariants. @param {unknown} value */
+export function isAlertRecord(value) {
+  if (!sameKeys(value, ALERT_KEYS)) return false;
+  const a = /** @type {Record<string, any>} */ (value);
+  const rule = ruleById(a.ruleId);
+  return typeof a.alertId === 'string' && ALERT_ID_PATTERN.test(a.alertId) && typeof a.systemId === 'string' && REGISTERED_ID_PATTERN.test(a.systemId)
+    && rule !== null && isRevision(a.ruleVersion) && ALERT_SEVERITIES.includes(a.severity) && RULE_CATEGORIES.includes(a.category) && SOURCE_TYPES.includes(a.sourceType)
+    && isText(a.sourceRecordId, 80) && isText(a.sourceRevision, 200) && isText(a.title, 200) && isText(a.description, 1000) && isObj(a.context)
+    && CONDITION_STATES.includes(a.conditionState) && ACK_STATES.includes(a.acknowledgment)
+    && (a.acknowledgment === 'ACKNOWLEDGED') === (a.acknowledgedAt !== null) && (a.acknowledgedAt === null) === (a.acknowledgmentNote === null) && nIso(a.acknowledgedAt)
+    && (a.acknowledgmentNote === null || isText(a.acknowledgmentNote, ACK_NOTE_LIMITS.max))
+    && a.acknowledgedBy === null && a.actorVerification === 'unverified' && EVALUATION_RESULTS.includes(a.evaluationResult)
+    && isIso(a.firstDetectedAt) && isRevision(a.occurrence) && isIso(a.occurrenceDetectedAt) && isIso(a.lastEvaluatedAt) && typeof a.lastEvaluationId === 'string' && RUN_ID_PATTERN.test(a.lastEvaluationId)
+    && (a.conditionState === 'CLEARED') === (a.clearedAt !== null) && (a.clearedAt === null) === (a.clearReason === null) && nIso(a.clearedAt)
+    && (a.clearReason === null || isText(a.clearReason, 500))
+    && (a.conditionState !== 'CLEARED' || a.evaluationResult === 'CONDITION_ABSENT')
+    && isIso(a.updatedAt) && isRevision(a.revision);
+}
+export const ALERT_EVENT_KEYS = ['eventId', 'alertId', 'systemId', 'eventType', 'previousStatus', 'newStatus', 'sourceRevision', 'evaluationId', 'note', 'recordedAt', 'resultingRevision', 'recordedBy', 'actorVerification'];
+/** @param {unknown} value */
+export function isAlertEventRecord(value) {
+  if (!sameKeys(value, ALERT_EVENT_KEYS)) return false;
+  const v = /** @type {Record<string, any>} */ (value);
+  return typeof v.eventId === 'string' && ALERT_EVENT_ID_PATTERN.test(v.eventId) && typeof v.alertId === 'string' && ALERT_ID_PATTERN.test(v.alertId)
+    && typeof v.systemId === 'string' && REGISTERED_ID_PATTERN.test(v.systemId) && ALERT_EVENT_TYPES.includes(v.eventType)
+    && (v.previousStatus === null || ALERT_STATUSES.includes(v.previousStatus)) && ALERT_STATUSES.includes(v.newStatus)
+    && (v.sourceRevision === null || isText(v.sourceRevision, 200)) && (v.evaluationId === null || (typeof v.evaluationId === 'string' && RUN_ID_PATTERN.test(v.evaluationId)))
+    && (v.eventType === 'ACKNOWLEDGED') === (v.evaluationId === null)
+    && (v.note === null || isText(v.note, 1000)) && isIso(v.recordedAt) && isRevision(v.resultingRevision) && v.recordedBy === null && v.actorVerification === 'unverified';
+}
+export const RUN_KEYS = ['runId', 'rulesetVersion', 'trigger', 'startedAt', 'completedAt', 'outcome', 'systemsEvaluated', 'recordsEvaluated', 'ruleResults', 'newAlerts', 'recurredAlerts',
+  'sourceChanges', 'existingActive', 'clearedAlerts', 'unavailableAlerts', 'errors', 'repeatCount', 'lastRepeatedAt'];
+/** @param {unknown} value */
+export function isRunRecord(value) {
+  if (!sameKeys(value, RUN_KEYS)) return false;
+  const v = /** @type {Record<string, any>} */ (value);
+  const count = (/** @type {unknown} */ x) => Number.isSafeInteger(x) && /** @type {number} */ (x) >= 0;
+  return typeof v.runId === 'string' && RUN_ID_PATTERN.test(v.runId) && isText(v.rulesetVersion, 40) && RUN_TRIGGERS.includes(v.trigger) && isIso(v.startedAt) && isIso(v.completedAt)
+    && RUN_OUTCOMES.includes(v.outcome) && count(v.systemsEvaluated) && count(v.recordsEvaluated) && Array.isArray(v.ruleResults)
+    && v.ruleResults.every((/** @type {any} */ r) => sameKeys(r, ['ruleId', 'ruleVersion', 'status', 'triggered']) && RULE_IDS.includes(r.ruleId) && RULE_RUN_STATUSES.includes(r.status) && count(r.triggered))
+    && count(v.newAlerts) && count(v.recurredAlerts) && count(v.sourceChanges) && count(v.existingActive) && count(v.clearedAlerts) && count(v.unavailableAlerts)
+    && Array.isArray(v.errors) && v.errors.length <= RUN_ERRORS_MAX && v.errors.every((/** @type {unknown} */ e) => isText(e, 300))
+    && isRevision(v.repeatCount) && nIso(v.lastRepeatedAt) && (v.outcome !== 'COMPLETED' || v.errors.length === 0);
+}

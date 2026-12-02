@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  MONITORING_RULES, RULE_IDS, RULESET_VERSION, ALERT_ERROR_CATALOG as E, validateAcknowledgmentRequest, validateAlertListQuery, validateAlertHistoryQuery, validateEvaluationRequest,
+  resolveMonitoringInterval, correlationKey, alertStatus, isAlertRecord, isAlertEventRecord, generateAlertId, MONITORING_BOUNDARY,
+} from '../server/contracts/governanceAlertContract.mjs';
+
+// QUICKWIN-16 — governance alert contract: stable versioned rule catalog, strict acknowledgment validation
+// (forged actor / clearance / severity refused), bounded queries, interval configuration and record shapes.
+
+const KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';
+const q = (s) => new URLSearchParams(s);
+
+test('rule catalog: stable ids, versions, required fields; no compliance claim', () => {
+  assert.deepEqual(RULE_IDS, ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-CTRL-001', 'GMR-EVID-001', 'GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-001', 'GMR-COV-002']);
+  assert.match(RULESET_VERSION, /qw16/);
+  const sev = Object.fromEntries(MONITORING_RULES.map((r) => [r.ruleId, r.severity]));
+  assert.equal(sev['GMR-RISK-001'], 'CRITICAL'); assert.equal(sev['GMR-RISK-002'], 'WARNING'); assert.equal(sev['GMR-EVID-001'], 'HIGH'); assert.equal(sev['GMR-REVW-001'], 'WARNING'); assert.equal(sev['GMR-COV-001'], 'INFO');
+  for (const r of MONITORING_RULES) {
+    for (const k of ['ruleId', 'version', 'name', 'description', 'category', 'sourceType', 'severity', 'triggerCondition', 'clearCondition', 'coverage', 'correlation']) assert.ok(r[k] !== undefined && r[k] !== '', `${r.ruleId}.${k}`);
+    assert.equal(r.version, 1);
+    assert.ok(Object.isFrozen(r));
+  }
+  assert.ok(MONITORING_RULES.filter((r) => r.coverage === 'INFORMATIONAL_GAP').every((r) => r.severity === 'INFO'));
+  assert.match(MONITORING_BOUNDARY.coverage, /not thereby compliant/); assert.match(MONITORING_BOUNDARY.coverage, /do not represent ISO\/IEC 42001/);
+  assert.equal(MONITORING_BOUNDARY.authorizationStatus, 'UNKNOWN'); assert.equal(MONITORING_BOUNDARY.riskDecisionEffect, 'NONE');
+});
+
+test('acknowledgment validation: note bounds, revision, key; forged actor and clearance refused', () => {
+  const ok = validateAcknowledgmentRequest({ note: '  Investigating with the model owner  ', expectedRevision: 2, submissionKey: KEY });
+  assert.equal(ok.ok, true); assert.equal(ok.value.note, 'Investigating with the model owner');
+  for (const body of [null, [], 'x', {}]) assert.equal(validateAcknowledgmentRequest(body).ok, false);
+  assert.equal(validateAcknowledgmentRequest({ note: 'short', expectedRevision: 1, submissionKey: KEY }).fieldErrors.note.includes('at least'), true);
+  assert.equal(validateAcknowledgmentRequest({ note: 'x'.repeat(501), expectedRevision: 1, submissionKey: KEY }).ok, false);
+  assert.equal(validateAcknowledgmentRequest({ note: 'Seen and following up\u0007', expectedRevision: 1, submissionKey: KEY }).ok, false);
+  assert.equal(validateAcknowledgmentRequest({ note: 'Seen and following up', expectedRevision: 0, submissionKey: KEY }).ok, false);
+  assert.equal(validateAcknowledgmentRequest({ note: 'Seen and following up', expectedRevision: 1, submissionKey: 'NOT-A-UUID' }).ok, false);
+  const actor = validateAcknowledgmentRequest({ note: 'Seen and following up', expectedRevision: 1, submissionKey: KEY, acknowledgedBy: 'alice@example.test' });
+  assert.equal(actor.ok, false); assert.equal(actor.error, E.ACTOR_NOT_ACCEPTED);
+  for (const k of ['actor', 'userId', 'actorVerification']) assert.equal(validateAcknowledgmentRequest({ note: 'Seen and following up', expectedRevision: 1, submissionKey: KEY, [k]: 'x' }).error, E.ACTOR_NOT_ACCEPTED);
+  for (const [k, v] of [['status', 'CLEARED'], ['conditionState', 'CLEARED'], ['cleared', true], ['severity', 'INFO'], ['evaluationResult', 'CONDITION_ABSENT'], ['resolved', true]]) {
+    const r = validateAcknowledgmentRequest({ note: 'Seen and following up', expectedRevision: 1, submissionKey: KEY, [k]: v });
+    assert.equal(r.ok, false); assert.equal(r.error, E.STATE_NOT_ACCEPTED, k);
+  }
+  assert.equal(validateAcknowledgmentRequest({ note: 'Seen and following up', expectedRevision: 1, submissionKey: KEY, extra: 1 }).error, E.INVALID_INPUT);
+});
+
+test('queries: list filters are enums/ids only, bounded limit; history limit; evaluation body must be empty', () => {
+  const v = validateAlertListQuery(q('severity=CRITICAL&status=ACTIVE&systemId=AIS-0123456789AB&ruleId=GMR-RISK-001&category=RISK_ASSESSMENT&limit=10'));
+  assert.equal(v.ok, true); assert.equal(v.limit, 10); assert.equal(v.filter.status, 'ACTIVE');
+  for (const s of ['severity=LOW', 'status=RESOLVED', 'systemId=AI-001', 'ruleId=GMR-X', 'limit=0', 'limit=201', 'limit=abc', 'other=1', 'severity=HIGH&severity=INFO', "systemId=AIS-0123456789AB' OR 1=1"]) assert.equal(validateAlertListQuery(q(s)).ok, false, s);
+  assert.equal(validateAlertListQuery(q('')).limit, 50);
+  assert.equal(validateAlertHistoryQuery(q('limit=50')).ok, true); assert.equal(validateAlertHistoryQuery(q('limit=51')).ok, false); assert.equal(validateAlertHistoryQuery(q('x=1')).ok, false);
+  assert.equal(validateEvaluationRequest({}).ok, true);
+  for (const b of [{ trigger: 'SCHEDULED' }, { rules: ['SELECT 1'] }, null, []]) assert.equal(validateEvaluationRequest(b).ok, false);
+});
+
+test('periodic interval configuration: default, off, bounds; invalid disables (never silently changes)', () => {
+  assert.deepEqual(resolveMonitoringInterval({}), { mode: 'PERIODIC', intervalSeconds: 300, reason: null });
+  assert.equal(resolveMonitoringInterval({ GOVERNANCE_MONITORING_INTERVAL_SECONDS: '0' }).mode, 'ON_DEMAND_ONLY');
+  assert.equal(resolveMonitoringInterval({ GOVERNANCE_MONITORING_INTERVAL_SECONDS: 'off' }).mode, 'ON_DEMAND_ONLY');
+  assert.equal(resolveMonitoringInterval({ GOVERNANCE_MONITORING_INTERVAL_SECONDS: '60' }).intervalSeconds, 60);
+  for (const bad of ['4', '86401', '-5', '1e3', 'abc']) { const r = resolveMonitoringInterval({ GOVERNANCE_MONITORING_INTERVAL_SECONDS: bad }); assert.equal(r.mode, 'ON_DEMAND_ONLY'); assert.match(r.reason, /disabled/); }
+});
+
+test('record shapes: derived status, acknowledgment/clearance invariants, unverified actor only', () => {
+  const at = '2026-12-01T10:00:00.000Z';
+  const base = { alertId: generateAlertId(() => '0123456789abcdef0123456789abcdef'), systemId: 'AIS-0123456789AB', ruleId: 'GMR-RISK-001', ruleVersion: 1, severity: 'CRITICAL', category: 'RISK_ASSESSMENT', sourceType: 'RISK_ASSESSMENT',
+    sourceRecordId: 'gae_x', sourceRevision: 'gae_x', title: 'Blocked', description: 'Blocked decision recorded', context: {}, conditionState: 'ACTIVE', acknowledgment: 'UNACKNOWLEDGED', acknowledgedAt: null, acknowledgmentNote: null,
+    acknowledgedBy: null, actorVerification: 'unverified', evaluationResult: 'CONDITION_PRESENT', firstDetectedAt: at, occurrence: 1, occurrenceDetectedAt: at, lastEvaluatedAt: at, lastEvaluationId: 'GER-0123456789ABCDEF',
+    clearedAt: null, clearReason: null, updatedAt: at, revision: 1 };
+  assert.equal(isAlertRecord(base), true); assert.equal(alertStatus(base), 'OPEN');
+  assert.equal(alertStatus({ conditionState: 'ACTIVE', acknowledgment: 'ACKNOWLEDGED' }), 'ACKNOWLEDGED');
+  assert.equal(alertStatus({ conditionState: 'CLEARED', acknowledgment: 'ACKNOWLEDGED' }), 'CLEARED');
+  assert.equal(isAlertRecord({ ...base, acknowledgedBy: 'alice' }), false);
+  assert.equal(isAlertRecord({ ...base, actorVerification: 'verified' }), false);
+  assert.equal(isAlertRecord({ ...base, acknowledgment: 'ACKNOWLEDGED' }), false, 'acknowledged without timestamp/note');
+  assert.equal(isAlertRecord({ ...base, conditionState: 'CLEARED' }), false, 'cleared without timestamp/reason');
+  assert.equal(isAlertRecord({ ...base, conditionState: 'CLEARED', clearedAt: at, clearReason: 'x', evaluationResult: 'SOURCE_UNAVAILABLE' }), false, 'unavailable source never clears');
+  assert.equal(isAlertRecord({ ...base, severity: 'LOW' }), false);
+  assert.equal(correlationKey('AIS-0123456789AB', 'GMR-CTRL-001', 'CMP-1'), 'AIS-0123456789AB|GMR-CTRL-001|CMP-1');
+  const ev = { eventId: 'GAH-0123456789ABCDEF', alertId: base.alertId, systemId: base.systemId, eventType: 'ACKNOWLEDGED', previousStatus: 'OPEN', newStatus: 'ACKNOWLEDGED', sourceRevision: 'gae_x', evaluationId: null, note: 'n', recordedAt: at, resultingRevision: 2, recordedBy: null, actorVerification: 'unverified' };
+  assert.equal(isAlertEventRecord(ev), true);
+  assert.equal(isAlertEventRecord({ ...ev, evaluationId: 'GER-0123456789ABCDEF' }), false, 'acknowledgment is not an evaluation');
+  assert.equal(isAlertEventRecord({ ...ev, recordedBy: 'bob' }), false);
+});

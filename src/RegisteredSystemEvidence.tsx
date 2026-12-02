@@ -423,7 +423,7 @@ export default function RegisteredSystemEvidence({record, badge, assessmentKey, 
     </div>;
 
   return <section className="chg-history ev-section" aria-labelledby="ev-section-title">
-    <h3 id="ev-section-title">Evidence management</h3>
+    <h3 id="ev-section-title" tabIndex={-1}>Evidence management</h3>
     <p className="pulse-fine">Files submitted for this system. Submitted evidence has not been reviewed, validated or approved, and it is not proof of control effectiveness or compliance. Submitting evidence never changes control mappings, the risk decision, authorization, lifecycle stage or owner.</p>
     {confirmation && <div ref={confirmRef} tabIndex={-1} className="cc-info-strip cc-risk-confirm reg-saved ev-confirm" role="status">✓ {confirmation.text} Control mappings, risk decision and authorization are unchanged.</div>}
     {list.phase === 'error' && <div className="cc-info-strip pulse-warn" role="status">⚠ {list.message} No evidence is shown. <button className="cc-btn text" onClick={() => { setList({phase: 'loading', data: null, message: ''}); void loadList(); }}>Retry</button></div>}

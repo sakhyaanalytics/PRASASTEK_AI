@@ -291,7 +291,7 @@ export default function RegisteredSystemControls({record, badge, assessmentKey, 
     </div>;
 
   return <section className="chg-history gc-section" aria-labelledby="gc-section-title">
-    <h3 id="gc-section-title">Governance controls</h3>
+    <h3 id="gc-section-title" tabIndex={-1}>Governance controls</h3>
     <p className="pulse-fine">Declarations about catalog controls for this system. Applicable does not mean implemented, Implemented is assessor-declared (not verified), and an unmapped control is simply not yet reviewed. Mapping never changes the risk decision, authorization, lifecycle stage or owner.</p>
     {confirmation && <div ref={confirmRef} tabIndex={-1} className="cc-info-strip cc-risk-confirm reg-saved gc-confirm" role="status">✓ {confirmation.text} Risk decision and authorization are unchanged.</div>}
     {list.phase === 'error' && <div className="cc-info-strip pulse-warn" role="status">⚠ {list.message} No mappings are shown. <button className="cc-btn text" onClick={() => { setList({phase: 'loading', data: null, message: ''}); void loadList(); }}>Retry</button></div>}

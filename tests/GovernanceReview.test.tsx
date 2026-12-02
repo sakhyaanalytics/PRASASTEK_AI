@@ -130,7 +130,7 @@ describe('Governance review section', () => {
     expect(screen.getByLabelText(/Review title/)).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('runs the full workflow: submit, start, finding, request changes, resume, non-authorizing outcome and history', { timeout: 20000 }, async () => {
+  it('runs the full workflow: submit, start, finding, request changes, resume, non-authorizing outcome and history', { timeout: 45000 }, async () => {  // QUICKWIN-16: ~17 s alone; 20 s was exceeded under full-suite parallel load (assertions unchanged)
     const api = fakeApi();
     const user = userEvent.setup();
     renderSection();

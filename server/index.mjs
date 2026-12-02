@@ -38,6 +38,9 @@ import {createEvidenceService} from './application/evidenceService.mjs';
 import {EVIDENCE_ERROR_CATALOG, EVIDENCE_PROVENANCE, EVIDENCE_MAX_REQUEST_BYTES, EVIDENCE_FILE_TYPES, EVIDENCE_MAX_FILE_BYTES, attachmentDisposition} from './contracts/evidenceContract.mjs';
 import {createGovernanceReviewService} from './application/governanceReviewService.mjs';
 import {GOVERNANCE_REVIEW_ERROR_CATALOG, GOVERNANCE_REVIEW_PROVENANCE, REVIEW_GOVERNANCE_BOUNDARY} from './contracts/governanceReviewContract.mjs';
+import {createGovernanceMonitoringService} from './application/governanceMonitoringService.mjs';
+import {createMonitoringScheduler} from './application/governanceMonitoringScheduler.mjs';
+import {ALERT_ERROR_CATALOG, ALERT_PROVENANCE, MONITORING_BOUNDARY, MONITORING_INTERVAL, resolveMonitoringInterval, validateEvaluationRequest} from './contracts/governanceAlertContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
 if (process.env.NODE_ENV === 'production' && process.env.DEMO_ONLY !== 'true') {
@@ -48,7 +51,9 @@ const allowedOrigins = new Set([...localAllowedOrigins, ...(process.env.CORS_ORI
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audit = [{id:'EVT-4001',type:'AUTHZ',description:'Restricted RAG source access denied',outcome:'DENIED',at:new Date().toISOString()}, {id:'EVT-4002',type:'REGISTRY',description:'Customer Support RAG registered',outcome:'INFO',at:new Date().toISOString()}];
 let counter=4100;
-const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
+// Returns true so `const q=noQuery();if(q)return q;` guards actually stop the handler (QUICKWIN-16: previously
+// undefined, so a refused query string fell through to a second write and crashed the process).
+const send=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));return true};
 // In-memory ledger (non-durable, cleared on restart). `extra` only ever carries the persisted
 // assessmentEventId so clients can avoid showing one assessment twice.
 const log=(type,description,outcome='INFO',extra)=>{audit.unshift({id:`EVT-${++counter}`,type,description,outcome,at:new Date().toISOString(),...(extra?{assessmentEventId:extra.assessmentEventId}:{})});return audit[0]};
@@ -95,6 +100,20 @@ const sendArtifact=(res,record,content)=>{res.writeHead(200,{'Content-Type':reco
 const governanceReviewService=createGovernanceReviewService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,latestAssessment:latestRegisteredAssessment,latestAssessments:max=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,bySystem:new Map(historyStore.latestRegistered(max).map(s=>[s.systemId,s.latest]))}}catch{return {ok:false}}},sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date()});
 const REVIEW_STATUS_PATH=REGISTRY_PATH+'/governance-review-status';
 const REVIEW_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/governance-reviews(?:\/([^/]+)(?:\/(history|findings)(?:\/([^/]+))?)?)?$/;
+// QUICKWIN-16: governance monitoring & alerting. Alerts live in the registry database; the latest assessments are
+// read from the history database before AND inside the registry transaction (cross-file re-check, not an atomic
+// snapshot). Periodic evaluation is a bounded timer chain inside this process only (GOVERNANCE_MONITORING_INTERVAL_SECONDS).
+const monitoringService=createGovernanceMonitoringService({store:registryStore,resolveSystem:id=>registrationService.resolve(id),latestAssessments:max=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,bySystem:new Map(historyStore.latestRegistered(max).map(s=>[s.systemId,s.latest]))}}catch{return {ok:false}}},systemLimit:REGISTRY_CAPACITY,generateUuid:randomUUID,now:()=>new Date()});
+const monitoringInterval=resolveMonitoringInterval(process.env);
+if(monitoringInterval.reason&&process.env.GOVERNANCE_MONITORING_INTERVAL_SECONDS!=='0')console.error('Governance monitoring:',monitoringInterval.reason);
+const monitoringScheduler=createMonitoringScheduler({evaluate:t=>monitoringService.evaluate(t),mode:monitoringInterval.mode,intervalSeconds:monitoringInterval.intervalSeconds,reason:monitoringInterval.reason,startupDelayMs:MONITORING_INTERVAL.startupDelayMs,now:()=>new Date()});
+monitoringService.attachSchedule(()=>monitoringScheduler.status());
+const MON_RULES_PATH='/api/governance/monitoring/rules',MON_EVAL_PATH='/api/governance/monitoring/evaluations',MON_LATEST_PATH=MON_EVAL_PATH+'/latest',ALERTS_PATH='/api/governance/alerts';
+const ALERT_ROUTE=/^\/api\/governance\/alerts\/([^/]+)(?:\/(history|acknowledgments))?$/;
+const SYSTEM_ALERTS_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/governance-alerts$/;
+const isMonitoringPath=p=>p.startsWith('/api/governance/monitoring/')||p===ALERTS_PATH||p.startsWith(ALERTS_PATH+'/');
+// Same boundary as the registry: loopback clients only (no verified identity) and JSON-only writes.
+const monitoringGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return ALERT_ERROR_CATALOG.LOCAL_ONLY;if(req.method==='POST'&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return ALERT_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const CONTROL_MAPPINGS_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/control-mappings(?:\/([^/]+)(\/history)?)?$/;
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
@@ -328,6 +347,41 @@ function route(req,res,url,b){
   if(!o.ok)return failWith(o);
   return saved(o);
  }
+ // ---- QUICKWIN-16 governance monitoring & alerting ----
+ {
+  const E=ALERT_ERROR_CATALOG;const fail=(e,extra)=>send(res,e.status,{error:e.message,code:e.code,...(extra||{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail(E.METHOD_NOT_ALLOWED)};
+  const noQuery=()=>[...url.searchParams.keys()].length?fail(E.INVALID_INPUT):null;
+  if(url.pathname===MON_RULES_PATH){if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;return send(res,200,monitoringService.rules())}
+  if(url.pathname===MON_LATEST_PATH){if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;const o=monitoringService.latest();const {ok:_ok,...rest}=o;return send(res,200,{...rest,boundary:MONITORING_BOUNDARY,provenance:ALERT_PROVENANCE})}
+  if(url.pathname===MON_EVAL_PATH){
+   if(req.method!=='POST')return notAllowed('POST');const q=noQuery();if(q)return q;
+   if(!validateEvaluationRequest(b).ok)return fail(E.INVALID_INPUT);
+   const o=monitoringService.evaluate('MANUAL');
+   if(!o.ok)return fail(o.error,o.failure?{failure:o.failure}:undefined);
+   return send(res,201,{run:o.run,coalesced:o.coalesced,boundary:MONITORING_BOUNDARY,provenance:ALERT_PROVENANCE});
+  }
+  if(url.pathname===ALERTS_PATH){
+   if(req.method!=='GET')return notAllowed('GET');
+   const o=monitoringService.list(url.searchParams);if(!o.ok)return fail(o.error);
+   return send(res,200,{alerts:o.alerts,total:o.total,page:{limit:o.limit,returned:o.alerts.length},filter:o.filter,counts:o.counts,boundary:MONITORING_BOUNDARY,provenance:ALERT_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  }
+  const alertRoute=ALERT_ROUTE.exec(url.pathname);
+  if(alertRoute){
+   const [,alertId,sub]=alertRoute;
+   if(sub==='acknowledgments'){if(req.method!=='POST')return notAllowed('POST');const q=noQuery();if(q)return q;const o=monitoringService.acknowledge(alertId,b);if(!o.ok)return fail(o.error,o.fieldErrors?{fieldErrors:o.fieldErrors}:undefined);return send(res,o.status,{alert:o.alert,event:o.event,replayed:o.replayed,boundary:MONITORING_BOUNDARY,provenance:ALERT_PROVENANCE})}
+   if(req.method!=='GET')return notAllowed('GET');
+   // GET …/{alertId} and …/{alertId}/history return the same document: the alert, its rule and bounded newest-first history.
+   const o=monitoringService.detail(alertId,url.searchParams);if(!o.ok)return fail(o.error);
+   return send(res,200,{alert:o.alert,rule:o.rule,events:o.events,page:{limit:o.limit,returned:o.events.length,total:o.totalEvents},boundary:MONITORING_BOUNDARY,provenance:ALERT_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  }
+  const sysAlerts=SYSTEM_ALERTS_ROUTE.exec(url.pathname);
+  if(sysAlerts){
+   if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;
+   const o=monitoringService.systemAlerts(sysAlerts[1]);if(!o.ok)return fail(o.error);
+   return send(res,200,{systemId:o.systemId,alerts:o.alerts,counts:o.counts,boundary:MONITORING_BOUNDARY,provenance:ALERT_PROVENANCE,integrity:{unreadableRecords:o.unreadableRecords}});
+  }
+ }
  const changeRoute=REGISTRY_CHANGE_ROUTE.exec(url.pathname);
  if(changeRoute){
   const [,systemId,op]=changeRoute;const fail=(e,fe)=>send(res,e.status,{error:e.message,code:e.code,...(fe?{fieldErrors:fe}:{})});
@@ -385,6 +439,8 @@ const server=http.createServer(async(req,res)=>{
   res.setHeader('Access-Control-Allow-Headers','Content-Type');
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
   if(isRegistryPath(url.pathname)){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
+  // A refused request's body is discarded and the connection closed, so unread bytes never reach a reused connection.
+  if(isMonitoringPath(url.pathname)){const denied=monitoringGuard(req);if(denied){res.setHeader('Connection','close');req.resume();return send(res,denied.status,{error:denied.message,code:denied.code})}}
   if(req.method==='POST'&&EVIDENCE_UPLOAD_ROUTE.test(url.pathname)){
    const E=EVIDENCE_ERROR_CATALOG;let parsed;
    try{parsed=await boundedBody(req,EVIDENCE_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
@@ -399,4 +455,7 @@ const server=http.createServer(async(req,res)=>{
  const ct=target.endsWith('.html')?'text/html':target.endsWith('.css')?'text/css':target.endsWith('.js')?'text/javascript':target.endsWith('.svg')?'image/svg+xml':'application/octet-stream';
  res.writeHead(200,{'Content-Type':ct,'X-Content-Type-Options':'nosniff'});fs.createReadStream(target).pipe(res);
 });
-server.listen(PORT,'0.0.0.0',()=>console.log(`AI Trust demo available at http://localhost:${PORT}`));
+server.listen(PORT,'0.0.0.0',()=>{console.log(`AI Trust demo available at http://localhost:${PORT}`);monitoringScheduler.start()});
+// QUICKWIN-16: stop periodic evaluation and close the databases cleanly with the process.
+const shutdown=()=>{monitoringScheduler.stop();server.close();try{registryStore?.close()}catch{/* already closed */}try{historyStore?.close()}catch{/* already closed */}process.exit(0)};
+process.once('SIGINT',shutdown);process.once('SIGTERM',shutdown);

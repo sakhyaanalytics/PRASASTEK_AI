@@ -240,6 +240,25 @@ export function createGovernanceReviewOps({ getDb, isAvailable, rollback, readRe
 
   return {
     /**
+     * QUICKWIN-16: read-only review state of one system for governance monitoring — total review count and
+     * the (at most one) open review with its current baseline and findings. Opens NO transaction: it must
+     * be called inside the caller's transaction so it shares one snapshot with the rest of the registry
+     * reads. Throws (never repairs) when a stored row fails its record contract.
+     * @param {string} systemId
+     * @returns {{ total: number, open: Array<{ review: Record<string, any>, baseline: Record<string, any> | null, findings: Array<Record<string, any>> }> }}
+     */
+    reviewStateForMonitoring(systemId) {
+      const total = n(st().reviewCountFor.get(systemId));
+      const active = /** @type {Record<string, unknown> | undefined} */ (st().activeFor.get(systemId));
+      if (!active) return { total, open: [] };
+      const review = readReview(String(active.review_id));
+      if (!review || review.systemId !== systemId) throw new StoreError('UNAVAILABLE');
+      const { findings, unreadable } = findingsOf(review.reviewId, systemId);
+      if (unreadable) throw new StoreError('UNAVAILABLE');
+      return { total, open: [{ review, baseline: readBaseline(review.currentBaselineId), findings }] };
+    },
+
+    /**
      * Create one Draft review and its CREATED event atomically. Inside one IMMEDIATE transaction: replay
      * check, system existence, retired refusal, at most one open review per system, per-system bound.
      * @param {{ systemId: string, submissionKey: string, fingerprint: string, perSystemMax: number,

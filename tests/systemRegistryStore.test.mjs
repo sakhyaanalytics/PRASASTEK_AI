@@ -134,10 +134,10 @@ test('registry has its own file and table, separate from assessment history; SQL
   db.close();
   // QUICKWIN-11 adds the change-history table to the registry database; QUICKWIN-13 adds the control
   // catalog anchor, control mappings and mapping events; QUICKWIN-14 adds evidence records, artifacts and
-  // evidence events; QUICKWIN-15 adds governance reviews, baselines, findings and review events. Still no
-  // assessment-history table.
-  assert.deepEqual(tables, ['evidence_artifacts', 'evidence_events', 'evidence_records', 'governance_control_catalog', 'governance_control_mapping_events', 'governance_control_mappings',
-    'governance_review_baselines', 'governance_review_events', 'governance_review_findings', 'governance_reviews', 'registered_ai_system_changes', 'registered_ai_systems']);
+  // evidence events; QUICKWIN-15 adds governance reviews, baselines, findings and review events; QUICKWIN-16
+  // adds alerts, alert events, monitoring runs and versioned rule definitions. Still no assessment-history table.
+  assert.deepEqual(tables, ['evidence_artifacts', 'evidence_events', 'evidence_records', 'governance_alert_events', 'governance_alerts', 'governance_control_catalog', 'governance_control_mapping_events', 'governance_control_mappings',
+    'governance_monitoring_rules', 'governance_monitoring_runs', 'governance_review_baselines', 'governance_review_events', 'governance_review_findings', 'governance_reviews', 'registered_ai_system_changes', 'registered_ai_systems']);
   assert.equal(fs.existsSync(env.GOVERNANCE_HISTORY_PATH), false, 'registering does not touch the history database');
 });
 

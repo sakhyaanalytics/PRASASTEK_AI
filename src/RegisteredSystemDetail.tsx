@@ -17,6 +17,8 @@ import type {EvidenceRecord} from './evidenceClient.d.mts';
 import RegisteredSystemReviews from './RegisteredSystemReviews';
 import {statusLabel as reviewStatusLabel, ACTIVE_STATUSES as ACTIVE_REVIEW_STATUSES} from './governanceReviewClient.mjs';
 import type {ReviewListItem} from './governanceReviewClient.d.mts';
+import RegisteredSystemAlerts from './RegisteredSystemAlerts';
+import type {AlertSection} from './governanceAlertClient.d.mts';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -36,6 +38,10 @@ import type {ReviewListItem} from './governanceReviewClient.d.mts';
 // QUICKWIN-15 — adds the Governance review section (create, submit, review, findings, non-authorizing
 // outcome, context-change detection, history). Governance authorization stays Not Reviewed: a review
 // is never formal approval.
+// QUICKWIN-16 — adds a concise Governance alerts summary (server-evaluated, read-only) and, when opened
+// from a Monitoring alert, moves focus to the section that holds the alert's source record.
+
+const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title'};
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -55,10 +61,14 @@ interface Props {
   onAssessed?: () => void;
   /** QUICKWIN-12: label of the back action (e.g. when opened from Monitoring). */
   backLabel?: string;
+  /** QUICKWIN-16: section holding the source record of the alert this view was opened from. */
+  focusSection?: AlertSection | null;
+  /** QUICKWIN-16: open Governance Monitoring filtered to this system's alerts. */
+  onOpenMonitoring?: (systemId: string) => void;
 }
 type HistoryState = {phase: 'loading' | 'ready' | 'error'; data: ChangeHistoryResponse | null; message: string};
 
-export default function RegisteredSystemDetail({requestedId, record, onBack, badge, onUpdated, onReload, onAssessed, backLabel = '← Back to AI Registry'}: Props) {
+export default function RegisteredSystemDetail({requestedId, record, onBack, badge, onUpdated, onReload, onAssessed, backLabel = '← Back to AI Registry', focusSection = null, onOpenMonitoring}: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<string | null>(null);
@@ -77,6 +87,19 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
 
   useEffect(() => { updatedRef.current = onUpdated; }, [onUpdated]);
   useEffect(() => { headingRef.current?.focus(); }, [record?.id]);
+  // QUICKWIN-16: once the source section has rendered, scroll to it and move focus to its heading.
+  useEffect(() => {
+    if (!focusSection || !record?.id) return;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = () => {
+      const el = document.getElementById(SECTION_HEADINGS[focusSection]);
+      if (el) { el.scrollIntoView?.({block: 'start'}); el.focus(); return; }
+      if (++tries < 40) timer = setTimeout(attempt, 50);
+    };
+    timer = setTimeout(attempt, 0);
+    return () => clearTimeout(timer);
+  }, [focusSection, record?.id]);
 
   const loadHistory = useCallback(() => {
     if (!systemId) return Promise.resolve();
@@ -206,6 +229,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
           </table></ScrollRegion>)}
         {history.data && history.data.page.total > history.data.records.length && <p className="pulse-fine">Showing the {history.data.records.length} most recent of {history.data.page.total} recorded changes.</p>}
       </section>
+      <RegisteredSystemAlerts key={'ga-' + record.id} systemId={record.id} refreshKey={reviewContextKey + '|' + (reviews ?? []).map(r => `${r.reviewId}:${r.revision}`).join(',')} onOpenMonitoring={onOpenMonitoring}/>
       <RegisteredSystemAssessment key={record.id} record={current} revision={revision} badge={badge} onStatus={setAssessment} onAssessed={onAssessed} onStale={stale}/>
       <RegisteredSystemControls key={'gc-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onOpenAssessment={openAssessment} evidenceByMapping={evidence ? evidenceByMapping(evidence) : null}/>
       <RegisteredSystemEvidence key={'ev-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onRecords={setEvidence}/>

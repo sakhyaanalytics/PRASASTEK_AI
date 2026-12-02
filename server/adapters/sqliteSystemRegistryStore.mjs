@@ -25,6 +25,7 @@ import {
   isEvidenceRecord, isEvidenceEventRecord,
 } from '../contracts/evidenceContract.mjs';
 import { GOVERNANCE_REVIEW_SCHEMA, createGovernanceReviewOps } from './sqliteGovernanceReviewOps.mjs';
+import { GOVERNANCE_ALERT_SCHEMA, createGovernanceAlertOps, seedMonitoringRules } from './sqliteGovernanceAlertOps.mjs';
 import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
@@ -294,6 +295,9 @@ function migrate(db) {
   db.exec(EVIDENCE_SCHEMA);
   // QUICKWIN-15: additive — governance review tables and their retention triggers only.
   db.exec(GOVERNANCE_REVIEW_SCHEMA);
+  // QUICKWIN-16: additive — monitoring rule versions, evaluation runs, alerts and alert history only.
+  db.exec(GOVERNANCE_ALERT_SCHEMA);
+  seedMonitoringRules(db);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -482,9 +486,11 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
     return { record: /** @type {Record<string, any>} */ (record), revision: Number(sys.revision), mappings, evidence, integrity: integrityMap(/** @type {any[]} */ (stmt.eveLatestIntegrityFor.all(systemId))), unreadableRecords: unreadable };
   };
   const reviewOps = createGovernanceReviewOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, StoreError: RegistryStoreError, maxIdAttempts: MAX_ID_ATTEMPTS });
+  const alertOps = createGovernanceAlertOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, reviewStateForMonitoring: reviewOps.reviewStateForMonitoring, StoreError: RegistryStoreError });
 
   return {
     ...reviewOps,
+    ...alertOps,
 
     status() {
       if (!available) return { available: false, recordCount: 0 };

@@ -1,0 +1,229 @@
+/**
+ * QUICKWIN-16 — deterministic governance monitoring rules (pure domain logic, no I/O, no SDKs).
+ *
+ * evaluateConditions(): applies the versioned rule catalog to a snapshot of STORED governance records and
+ * returns the conditions currently present plus the scopes ("systemId|ruleId") that could NOT be
+ * evaluated because a required source was unavailable or only partially readable.
+ *
+ * reconcileAlerts(): compares those conditions with the existing alert records and returns the minimal
+ * set of lifecycle changes. Guarantees:
+ *   - one alert per correlation key; an unchanged condition produces no event and no revision change;
+ *   - an alert is CLEARED only when its scope was successfully evaluated and the condition is absent;
+ *   - an unavailable scope never clears an alert (its evaluation result becomes SOURCE_UNAVAILABLE);
+ *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
+ *   - change detection uses source identifiers and revisions, never timestamps alone.
+ */
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX } from '../contracts/governanceAlertContract.mjs';
+import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
+import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
+
+const FAILED_INTEGRITY = ['MISMATCH', 'ARTIFACT_MISSING'];
+const BASELINED_OPEN_REVIEW = ['SUBMITTED', 'IN_REVIEW', 'CHANGES_REQUESTED'];
+
+/** Small deterministic digest (FNV-1a, 32-bit) used only to keep source revisions bounded. @param {string} s */
+export function shortDigest(s) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, '0');
+}
+/** @param {unknown} s @param {number} max */
+const clip = (s, max) => { const t = String(s ?? ''); return t.length > max ? t.slice(0, max - 1) + '…' : t; };
+
+/**
+ * @typedef {{
+ *   system: { id: string, name: string, lifecycleStage: string, revision: number },
+ *   registry: { record: Record<string, any>, revision: number, mappings: any[], evidence: any[], integrity: Map<string, { eventId: string, result: string, checkedAt: string }>, unreadableRecords: number } | null,
+ *   assessment: { available: boolean, record: Record<string, any> | null },
+ *   reviews: { available: boolean, total: number, open: Array<{ review: Record<string, any>, baseline: Record<string, any> | null, findings: Array<Record<string, any>> }> },
+ * }} SystemSnapshot
+ * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
+ *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
+ */
+
+/**
+ * @param {SystemSnapshot[]} snapshots
+ * @returns {{ conditions: Condition[], unavailable: Set<string>, evaluatedSystems: Set<string>, ruleResults: Array<{ ruleId: string, ruleVersion: number, status: 'EVALUATED' | 'SOURCE_UNAVAILABLE', triggered: number }>, recordsEvaluated: number }}
+ */
+export function evaluateConditions(snapshots) {
+  /** @type {Condition[]} */
+  const conditions = [];
+  const unavailable = new Set();
+  const evaluatedSystems = new Set();
+  let records = 0;
+  /** @param {string} ruleId @param {SystemSnapshot} s @param {string} sourceKey @param {string} sourceRecordId @param {string} sourceRevision @param {string} title @param {string} description @param {Record<string, any>} context */
+  const add = (ruleId, s, sourceKey, sourceRecordId, sourceRevision, title, description, context) => {
+    const r = /** @type {any} */ (ruleById(ruleId));
+    conditions.push({ correlationKey: correlationKey(s.system.id, ruleId, sourceKey), systemId: s.system.id, ruleId, ruleVersion: r.version, severity: r.severity, category: r.category, sourceType: r.sourceType,
+      sourceRecordId: clip(sourceRecordId, 80), sourceRevision: clip(sourceRevision, 200), title: clip(title, 200), description: clip(description, 1000), context });
+  };
+  /** @param {SystemSnapshot} s @param {string[]} ruleIds */
+  const skip = (s, ruleIds) => { for (const id of ruleIds) unavailable.add(`${s.system.id}|${id}`); };
+
+  for (const s of snapshots) {
+    evaluatedSystems.add(s.system.id);
+    const sys = s.system;
+    const registryOk = s.registry !== null && s.registry.unreadableRecords === 0;
+    const a = s.assessment;
+    const latest = a.available ? a.record : null;
+    records += 1 + (a.available && latest ? 1 : 0);
+
+    // GMR-RISK-001 / GMR-RISK-002 / GMR-COV-001 — latest stored risk assessment.
+    if (!a.available) skip(s, ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-COV-001']);
+    else if (latest) {
+      const ctx = { assessmentEventId: String(latest.eventId), decision: String(latest.decision), policyVersion: String(latest.policyVersion), recordedAt: String(latest.recordedAt),
+        authorizationStatus: String(latest.facts?.authorizationStatus ?? 'UNKNOWN'), systemLifecycleStage: sys.lifecycleStage };
+      if (latest.decision === 'BLOCKED') add('GMR-RISK-001', s, sys.id, String(latest.eventId), String(latest.eventId), `Latest risk assessment of ${sys.name} is BLOCKED`,
+        `Assessment ${latest.eventId} (policy ${latest.policyVersion}) recorded the decision BLOCKED at ${latest.recordedAt}. Monitoring does not change this decision; authorization remains Unknown.`, ctx);
+      if (latest.decision === 'REVIEW_REQUIRED') add('GMR-RISK-002', s, sys.id, String(latest.eventId), String(latest.eventId), `Latest risk assessment of ${sys.name} requires review`,
+        `Assessment ${latest.eventId} (policy ${latest.policyVersion}) recorded the decision REVIEW_REQUIRED at ${latest.recordedAt}. This is a recorded need for review, not regulatory noncompliance.`, ctx);
+    } else if (sys.lifecycleStage !== 'RETIRED') {
+      add('GMR-COV-001', s, sys.id, sys.id, `system-r${sys.revision}:no-assessment`, `${sys.name} has no recorded risk assessment`,
+        'No registered-system risk assessment is stored for this AI system. Informational only: no risk decision is inferred and a missing record is not a violation.', { systemLifecycleStage: sys.lifecycleStage });
+    }
+
+    // GMR-CTRL-001 — mappings recorded against an older assessment (or none).
+    if (!registryOk || !a.available) skip(s, ['GMR-CTRL-001']);
+    else {
+      const reg = /** @type {NonNullable<SystemSnapshot['registry']>} */ (s.registry);
+      for (const m of reg.mappings) {
+        records++;
+        const status = deriveContextStatus(m.assessmentContext, { available: true, latestEventId: latest ? String(latest.eventId) : null });
+        if (!REVIEW_REQUIRED_STATUSES.includes(status) || !latest) continue;
+        const linked = m.assessmentContext;
+        add('GMR-CTRL-001', s, String(m.mappingId), String(m.mappingId), `r${m.revision}:${linked ? linked.eventId : 'none'}:${latest.eventId}`,
+          `Control mapping ${m.controlId} requires review against the latest assessment`,
+          `Mapping ${m.mappingId} (${m.controlId}, revision ${m.revision}) records ${linked ? `assessment ${linked.eventId} (${linked.decision})` : 'no assessment'}, but the latest stored assessment is ${latest.eventId} (${latest.decision}). The mapping is unchanged and the control is not declared ineffective.`,
+          { mappingId: String(m.mappingId), controlId: String(m.controlId), mappingRevision: Number(m.revision), contextStatus: status, implementationStatus: String(m.implementationStatus),
+            implementationProvenance: String(m.implementationProvenance), linkedAssessment: linked ? { eventId: linked.eventId, decision: linked.decision, policyVersion: linked.policyVersion } : null,
+            latestAssessment: { eventId: String(latest.eventId), decision: String(latest.decision), policyVersion: String(latest.policyVersion) } });
+      }
+    }
+
+    // GMR-EVID-001 — latest RECORDED integrity check of submitted evidence (never re-hashed here).
+    if (!registryOk) skip(s, ['GMR-EVID-001']);
+    else {
+      const reg = /** @type {NonNullable<SystemSnapshot['registry']>} */ (s.registry);
+      for (const e of reg.evidence) {
+        records++;
+        if (e.status !== 'SUBMITTED') continue;
+        const ic = reg.integrity.get(String(e.evidenceId));
+        if (!ic || !FAILED_INTEGRITY.includes(ic.result)) continue;
+        add('GMR-EVID-001', s, String(e.evidenceId), String(e.evidenceId), `${ic.eventId}:${ic.result}`, `Recorded integrity check of evidence ${e.evidenceId} reported ${ic.result}`,
+          `The latest recorded integrity check (${ic.eventId}, ${ic.checkedAt}) of “${clip(e.title, 120)}” reported ${ic.result}. Stored bytes no longer match the digest recorded at submission${ic.result === 'ARTIFACT_MISSING' ? ' (stored artifact missing)' : ''}. This does not by itself establish tampering or an attack.`,
+          { evidenceId: String(e.evidenceId), evidenceTitle: clip(e.title, 150), controlMappingId: e.controlMapping ? String(e.controlMapping.mappingId) : null, controlId: e.controlMapping ? String(e.controlMapping.controlId) : null,
+            integrityCheckEventId: ic.eventId, integrityResult: ic.result, checkedAt: ic.checkedAt, recordedSha256: String(e.sha256) });
+      }
+    }
+
+    // GMR-REVW-001 / GMR-REVW-002 / GMR-COV-002 — governance reviews.
+    const rv = s.reviews;
+    if (!rv.available) skip(s, ['GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-002']);
+    else {
+      if (rv.total === 0 && sys.lifecycleStage !== 'RETIRED') add('GMR-COV-002', s, sys.id, sys.id, `system-r${sys.revision}:no-review`, `${sys.name} has no recorded governance review`,
+        'No governance review record exists for this AI system. Informational only: not a violation, and no due date is implied.', { systemLifecycleStage: sys.lifecycleStage });
+      const contextOk = registryOk && a.available;
+      if (!contextOk) skip(s, ['GMR-REVW-001']);
+      for (const { review, baseline, findings } of rv.open) {
+        records++;
+        if (contextOk && BASELINED_OPEN_REVIEW.includes(review.status) && baseline) {
+          const current = buildReviewContext(/** @type {any} */ (s.registry), latest);
+          const changes = compareReviewContexts(baseline.context, current);
+          if (changes.length) {
+            const canonical = changes.map((c) => `${c.kind}:${c.subjectId}:${c.previous}:${c.current}`).join('|');
+            add('GMR-REVW-001', s, String(review.reviewId), String(review.reviewId), `r${review.revision}:${baseline.baselineId}:c${changes.length}:${shortDigest(canonical)}`,
+              `Governance context changed for open review ${review.reviewId}`,
+              `Open review “${clip(review.title, 120)}” (${review.status}) has baseline ${baseline.baselineId} captured ${baseline.capturedAt}; ${changes.length} recorded change(s) since then. The review is not reopened or changed by monitoring.`,
+              { reviewId: String(review.reviewId), reviewTitle: clip(review.title, 150), reviewStatus: String(review.status), reviewRevision: Number(review.revision), baselineId: String(baseline.baselineId),
+                baselineCapturedAt: String(baseline.capturedAt), originalBaselineId: review.originalBaselineId, changeCount: changes.length, changes: changes.slice(0, CONTEXT_CHANGES_MAX) });
+          }
+        }
+        if (review.status === 'CHANGES_REQUESTED') {
+          const open = findings.filter((f) => f.status === 'OPEN');
+          add('GMR-REVW-002', s, String(review.reviewId), String(review.reviewId), `r${review.revision}`, `Governance review ${review.reviewId} is awaiting changes`,
+            `Open review “${clip(review.title, 120)}” is in Changes Requested with ${open.length} open finding(s) of ${findings.length} recorded. Findings are reviewer observations, not verified compliance failures.`,
+            { reviewId: String(review.reviewId), reviewTitle: clip(review.title, 150), reviewStatus: 'CHANGES_REQUESTED', reviewRevision: Number(review.revision), findingCount: findings.length, openFindingCount: open.length,
+              findings: findings.slice(0, CONTEXT_FINDINGS_MAX).map((f) => ({ findingId: String(f.findingId), category: String(f.category), priority: String(f.priority), status: String(f.status), description: clip(f.description, 200) })) });
+        }
+      }
+    }
+  }
+
+  const ruleResults = MONITORING_RULES.map((r) => ({
+    ruleId: r.ruleId, ruleVersion: r.version,
+    status: /** @type {'EVALUATED' | 'SOURCE_UNAVAILABLE'} */ ([...unavailable].some((k) => k.endsWith('|' + r.ruleId)) ? 'SOURCE_UNAVAILABLE' : 'EVALUATED'),
+    triggered: conditions.filter((c) => c.ruleId === r.ruleId).length,
+  }));
+  return { conditions, unavailable, evaluatedSystems, ruleResults, recordsEvaluated: records };
+}
+
+/**
+ * @param {{ conditions: Condition[], unavailable: Set<string>, evaluatedSystems: Set<string>, existing: Array<{ correlationKey: string, alert: Record<string, any> }>, at: string, evaluationId: string,
+ *   newAlertId: () => string, newEventId: () => string }} input
+ */
+export function reconcileAlerts({ conditions, unavailable, evaluatedSystems, existing, at, evaluationId, newAlertId, newEventId }) {
+  const byKey = new Map(existing.map((x) => [x.correlationKey, x.alert]));
+  /** @type {Array<{ alert: Record<string, any>, correlationKey: string, event: Record<string, any> }>} */
+  const inserts = [];
+  /** @type {Array<{ alertId: string, expectedRevision: number, next: Record<string, any>, event: Record<string, any> | null }>} */
+  const updates = [];
+  const summary = { newAlerts: 0, recurredAlerts: 0, sourceChanges: 0, existingActive: 0, clearedAlerts: 0, unavailableAlerts: 0 };
+  /** @param {Record<string, any>} prev @param {Record<string, any>} next @param {string} type @param {string | null} note */
+  const ev = (prev, next, type, note) => ({ eventId: newEventId(), alertId: next.alertId, systemId: next.systemId, eventType: type, previousStatus: prev ? alertStatus(/** @type {any} */ (prev)) : null,
+    newStatus: alertStatus(/** @type {any} */ (next)), sourceRevision: next.sourceRevision, evaluationId, note, recordedAt: at, resultingRevision: next.revision, recordedBy: null, actorVerification: 'unverified' });
+  const present = new Set();
+
+  for (const c of conditions) {
+    present.add(c.correlationKey);
+    const prev = byKey.get(c.correlationKey);
+    const facts = { ruleVersion: c.ruleVersion, severity: c.severity, category: c.category, sourceType: c.sourceType, sourceRecordId: c.sourceRecordId, sourceRevision: c.sourceRevision, title: c.title, description: c.description, context: c.context };
+    if (!prev) {
+      const alert = { alertId: newAlertId(), systemId: c.systemId, ruleId: c.ruleId, ...facts, conditionState: 'ACTIVE', acknowledgment: 'UNACKNOWLEDGED', acknowledgedAt: null, acknowledgmentNote: null,
+        acknowledgedBy: null, actorVerification: 'unverified', evaluationResult: 'CONDITION_PRESENT', firstDetectedAt: at, occurrence: 1, occurrenceDetectedAt: at, lastEvaluatedAt: at, lastEvaluationId: evaluationId,
+        clearedAt: null, clearReason: null, updatedAt: at, revision: 1 };
+      inserts.push({ alert, correlationKey: c.correlationKey, event: ev(/** @type {any} */ (null), alert, 'DETECTED', null) });
+      summary.newAlerts++;
+      continue;
+    }
+    if (prev.conditionState === 'CLEARED') {
+      const next = { ...prev, ...facts, conditionState: 'ACTIVE', acknowledgment: 'UNACKNOWLEDGED', acknowledgedAt: null, acknowledgmentNote: null, evaluationResult: 'CONDITION_PRESENT',
+        occurrence: prev.occurrence + 1, occurrenceDetectedAt: at, lastEvaluatedAt: at, lastEvaluationId: evaluationId, clearedAt: null, clearReason: null, updatedAt: at, revision: prev.revision + 1 };
+      updates.push({ alertId: prev.alertId, expectedRevision: prev.revision, next, event: ev(prev, next, 'RECURRED', `Condition detected again (occurrence ${next.occurrence}); prior acknowledgment applies to the earlier occurrence only.`) });
+      summary.recurredAlerts++;
+      continue;
+    }
+    const changed = prev.sourceRevision !== c.sourceRevision || prev.ruleVersion !== c.ruleVersion || prev.severity !== c.severity;
+    const restored = prev.evaluationResult === 'SOURCE_UNAVAILABLE';
+    if (changed || restored) {
+      const next = { ...prev, ...facts, evaluationResult: 'CONDITION_PRESENT', lastEvaluatedAt: at, lastEvaluationId: evaluationId, updatedAt: at, revision: prev.revision + 1 };
+      updates.push({ alertId: prev.alertId, expectedRevision: prev.revision, next,
+        event: ev(prev, next, changed ? 'SOURCE_CHANGED' : 'EVALUATION_RESTORED', changed ? `Source changed from ${prev.sourceRevision} to ${c.sourceRevision}; condition still present.` : 'Source readable again; condition still present.') });
+      if (changed) summary.sourceChanges++;
+    } else {
+      updates.push({ alertId: prev.alertId, expectedRevision: prev.revision, next: { ...prev, lastEvaluatedAt: at, lastEvaluationId: evaluationId }, event: null });
+    }
+    summary.existingActive++;
+  }
+
+  for (const { correlationKey: key, alert: prev } of existing) {
+    if (present.has(key)) continue;
+    const scopeKnown = evaluatedSystems.has(prev.systemId) && !unavailable.has(`${prev.systemId}|${prev.ruleId}`);
+    if (!scopeKnown) {
+      if (prev.conditionState !== 'ACTIVE') continue;
+      summary.unavailableAlerts++;
+      if (prev.evaluationResult === 'SOURCE_UNAVAILABLE') continue;
+      const next = { ...prev, evaluationResult: 'SOURCE_UNAVAILABLE', updatedAt: at, revision: prev.revision + 1 };
+      updates.push({ alertId: prev.alertId, expectedRevision: prev.revision, next, event: ev(prev, next, 'EVALUATION_UNAVAILABLE', 'A required source could not be read; the alert remains active and was not cleared.') });
+      continue;
+    }
+    if (prev.conditionState === 'CLEARED') {
+      updates.push({ alertId: prev.alertId, expectedRevision: prev.revision, next: { ...prev, lastEvaluatedAt: at, lastEvaluationId: evaluationId }, event: null });
+      continue;
+    }
+    const rule = /** @type {any} */ (ruleById(prev.ruleId));
+    const reason = clip(`Condition no longer present in stored records. ${rule ? rule.clearCondition : ''}`, 500);
+    const next = { ...prev, conditionState: 'CLEARED', evaluationResult: 'CONDITION_ABSENT', clearedAt: at, clearReason: reason, lastEvaluatedAt: at, lastEvaluationId: evaluationId, updatedAt: at, revision: prev.revision + 1 };
+    updates.push({ alertId: prev.alertId, expectedRevision: prev.revision, next, event: ev(prev, next, 'CLEARED', reason) });
+    summary.clearedAlerts++;
+  }
+  return { inserts, updates, summary };
+}
