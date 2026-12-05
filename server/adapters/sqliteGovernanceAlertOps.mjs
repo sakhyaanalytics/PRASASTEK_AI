@@ -24,6 +24,15 @@ import {
 
 const list = (/** @type {readonly string[]} */ xs) => xs.map((x) => `'${x}'`).join(',');
 
+const ALERT_TRIGGERS = `
+CREATE TRIGGER IF NOT EXISTS governance_monitoring_rules_no_update BEFORE UPDATE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END;
+CREATE TRIGGER IF NOT EXISTS governance_monitoring_rules_no_delete BEFORE DELETE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END;
+CREATE TRIGGER IF NOT EXISTS governance_monitoring_runs_no_delete BEFORE DELETE ON governance_monitoring_runs BEGIN SELECT RAISE(ABORT, 'evaluation runs are retained'); END;
+CREATE TRIGGER IF NOT EXISTS governance_alerts_no_delete BEFORE DELETE ON governance_alerts BEGIN SELECT RAISE(ABORT, 'governance alerts are retained'); END;
+CREATE TRIGGER IF NOT EXISTS governance_alert_events_no_update BEFORE UPDATE ON governance_alert_events BEGIN SELECT RAISE(ABORT, 'alert history is retained unchanged'); END;
+CREATE TRIGGER IF NOT EXISTS governance_alert_events_no_delete BEFORE DELETE ON governance_alert_events BEGIN SELECT RAISE(ABORT, 'alert history is retained unchanged'); END;
+`;
+
 export const GOVERNANCE_ALERT_SCHEMA = `
 CREATE TABLE IF NOT EXISTS governance_monitoring_rules (
   rule_id              TEXT    NOT NULL,
@@ -55,7 +64,39 @@ CREATE TABLE IF NOT EXISTS governance_monitoring_runs (
   last_repeated_at     TEXT,
   CHECK ((repeat_count = 1) = (last_repeated_at IS NULL))
 ) STRICT;
-CREATE TABLE IF NOT EXISTS governance_alerts (
+${alertsTableSql('governance_alerts')}
+CREATE INDEX IF NOT EXISTS governance_alerts_by_system ON governance_alerts (system_id, seq);
+CREATE TABLE IF NOT EXISTS governance_alert_events (
+  seq                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id             TEXT    NOT NULL UNIQUE,
+  alert_id             TEXT    NOT NULL REFERENCES governance_alerts(alert_id),
+  system_id            TEXT    NOT NULL REFERENCES registered_ai_systems(system_id),
+  event_type           TEXT    NOT NULL CHECK (event_type IN (${list(ALERT_EVENT_TYPES)})),
+  previous_status      TEXT    CHECK (previous_status IS NULL OR previous_status IN (${list(ALERT_STATUSES)})),
+  new_status           TEXT    NOT NULL CHECK (new_status IN (${list(ALERT_STATUSES)})),
+  source_revision      TEXT,
+  evaluation_id        TEXT    REFERENCES governance_monitoring_runs(run_id),
+  note                 TEXT,
+  recorded_at          TEXT    NOT NULL,
+  resulting_revision   INTEGER NOT NULL CHECK (resulting_revision >= 1),
+  recorded_by          TEXT    CHECK (recorded_by IS NULL),
+  actor_verification   TEXT    NOT NULL CHECK (actor_verification = 'unverified'),
+  submission_key       TEXT    UNIQUE,
+  submission_fingerprint TEXT,
+  CHECK ((event_type = 'ACKNOWLEDGED') = (submission_key IS NOT NULL) AND (submission_key IS NULL) = (submission_fingerprint IS NULL)),
+  CHECK ((event_type = 'ACKNOWLEDGED') = (evaluation_id IS NULL))
+) STRICT;
+CREATE INDEX IF NOT EXISTS governance_alert_events_by_alert ON governance_alert_events (alert_id, seq);
+${ALERT_TRIGGERS}
+`;
+
+/**
+ * DDL of the alerts table. QUICKWIN-17 extends the category / source-type CHECK lists (MODEL_DRIFT,
+ * DRIFT_EVALUATION); databases created by QUICKWIN-16 are rebuilt row-for-row by rebuildAlertTableIfNeeded().
+ * @param {string} name
+ */
+function alertsTableSql(name) {
+  return `CREATE TABLE IF NOT EXISTS ${name} (
   seq                  INTEGER PRIMARY KEY AUTOINCREMENT,
   alert_id             TEXT    NOT NULL UNIQUE,
   correlation_key      TEXT    NOT NULL UNIQUE,
@@ -90,36 +131,46 @@ CREATE TABLE IF NOT EXISTS governance_alerts (
   CHECK ((acknowledgment = 'ACKNOWLEDGED') = (acknowledged_at IS NOT NULL) AND (acknowledged_at IS NULL) = (acknowledgment_note IS NULL)),
   CHECK ((condition_state = 'CLEARED') = (cleared_at IS NOT NULL) AND (cleared_at IS NULL) = (clear_reason IS NULL)),
   CHECK (condition_state <> 'CLEARED' OR evaluation_result = 'CONDITION_ABSENT')
-) STRICT;
-CREATE INDEX IF NOT EXISTS governance_alerts_by_system ON governance_alerts (system_id, seq);
-CREATE TABLE IF NOT EXISTS governance_alert_events (
-  seq                  INTEGER PRIMARY KEY AUTOINCREMENT,
-  event_id             TEXT    NOT NULL UNIQUE,
-  alert_id             TEXT    NOT NULL REFERENCES governance_alerts(alert_id),
-  system_id            TEXT    NOT NULL REFERENCES registered_ai_systems(system_id),
-  event_type           TEXT    NOT NULL CHECK (event_type IN (${list(ALERT_EVENT_TYPES)})),
-  previous_status      TEXT    CHECK (previous_status IS NULL OR previous_status IN (${list(ALERT_STATUSES)})),
-  new_status           TEXT    NOT NULL CHECK (new_status IN (${list(ALERT_STATUSES)})),
-  source_revision      TEXT,
-  evaluation_id        TEXT    REFERENCES governance_monitoring_runs(run_id),
-  note                 TEXT,
-  recorded_at          TEXT    NOT NULL,
-  resulting_revision   INTEGER NOT NULL CHECK (resulting_revision >= 1),
-  recorded_by          TEXT    CHECK (recorded_by IS NULL),
-  actor_verification   TEXT    NOT NULL CHECK (actor_verification = 'unverified'),
-  submission_key       TEXT    UNIQUE,
-  submission_fingerprint TEXT,
-  CHECK ((event_type = 'ACKNOWLEDGED') = (submission_key IS NOT NULL) AND (submission_key IS NULL) = (submission_fingerprint IS NULL)),
-  CHECK ((event_type = 'ACKNOWLEDGED') = (evaluation_id IS NULL))
-) STRICT;
-CREATE INDEX IF NOT EXISTS governance_alert_events_by_alert ON governance_alert_events (alert_id, seq);
-CREATE TRIGGER IF NOT EXISTS governance_monitoring_rules_no_update BEFORE UPDATE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END;
-CREATE TRIGGER IF NOT EXISTS governance_monitoring_rules_no_delete BEFORE DELETE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END;
-CREATE TRIGGER IF NOT EXISTS governance_monitoring_runs_no_delete BEFORE DELETE ON governance_monitoring_runs BEGIN SELECT RAISE(ABORT, 'evaluation runs are retained'); END;
-CREATE TRIGGER IF NOT EXISTS governance_alerts_no_delete BEFORE DELETE ON governance_alerts BEGIN SELECT RAISE(ABORT, 'governance alerts are retained'); END;
-CREATE TRIGGER IF NOT EXISTS governance_alert_events_no_update BEFORE UPDATE ON governance_alert_events BEGIN SELECT RAISE(ABORT, 'alert history is retained unchanged'); END;
-CREATE TRIGGER IF NOT EXISTS governance_alert_events_no_delete BEFORE DELETE ON governance_alert_events BEGIN SELECT RAISE(ABORT, 'alert history is retained unchanged'); END;
-`;
+) STRICT;`;
+}
+
+const ALERT_COLUMN_LIST = 'alert_id, correlation_key, system_id, rule_id, rule_version, severity, category, source_type, source_record_id, source_revision, title, description, context, condition_state, acknowledgment, acknowledged_at, acknowledgment_note, acknowledged_by, actor_verification, evaluation_result, first_detected_at, occurrence, occurrence_detected_at, last_evaluated_at, last_evaluation_id, cleared_at, clear_reason, updated_at, revision';
+
+/**
+ * QUICKWIN-17 migration: a governance_alerts table created by QUICKWIN-16 has CHECK lists without the new
+ * MODEL_DRIFT category / DRIFT_EVALUATION source type, and SQLite cannot alter a CHECK in place. The table is
+ * rebuilt with SQLite's documented procedure (foreign keys off, copy every row with its seq, drop, rename,
+ * recreate index and trigger, foreign_key_check, verify row count and content) in ONE transaction. Every alert
+ * row, id, revision and sequence is preserved; alert history rows are not touched. Any failure rolls back and
+ * leaves the original table unchanged. Must be called OUTSIDE any transaction.
+ * @param {import('node:sqlite').DatabaseSync} db
+ * @returns {{ rebuilt: boolean, rows: number }}
+ */
+export function rebuildAlertTableIfNeeded(db) {
+  const row = /** @type {{ sql?: string } | undefined} */ (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'governance_alerts'").get());
+  const sql = String(row?.sql ?? '');
+  if (!sql || (RULE_CATEGORIES.every((c) => sql.includes(`'${c}'`)) && SOURCE_TYPES.every((t) => sql.includes(`'${t}'`)))) return { rebuilt: false, rows: 0 };
+  const digest = (/** @type {string} */ table) => JSON.stringify(db.prepare(`SELECT seq, ${ALERT_COLUMN_LIST} FROM ${table} ORDER BY seq`).all());
+  db.exec('PRAGMA foreign_keys = OFF');
+  try {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const before = digest('governance_alerts');
+      const count = Number(/** @type {any} */ (db.prepare('SELECT COUNT(*) AS n FROM governance_alerts').get()).n);
+      db.exec('DROP TABLE IF EXISTS governance_alerts_qw17_rebuild');
+      db.exec(alertsTableSql('governance_alerts_qw17_rebuild'));
+      db.exec(`INSERT INTO governance_alerts_qw17_rebuild (seq, ${ALERT_COLUMN_LIST}) SELECT seq, ${ALERT_COLUMN_LIST} FROM governance_alerts ORDER BY seq`);
+      db.exec('DROP TABLE governance_alerts');
+      db.exec('ALTER TABLE governance_alerts_qw17_rebuild RENAME TO governance_alerts');
+      db.exec('CREATE INDEX IF NOT EXISTS governance_alerts_by_system ON governance_alerts (system_id, seq)');
+      db.exec(ALERT_TRIGGERS);
+      if (digest('governance_alerts') !== before) throw new Error('alert rows changed during rebuild');
+      if (db.prepare('PRAGMA foreign_key_check').all().length > 0) throw new Error('foreign key check failed after rebuild');
+      db.exec('COMMIT');
+      return { rebuilt: true, rows: count };
+    } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
+  } finally { db.exec('PRAGMA foreign_keys = ON'); }
+}
 
 /** Seed the versioned rule definitions (existing versions are never rewritten). @param {import('node:sqlite').DatabaseSync} db */
 export function seedMonitoringRules(db) {
@@ -161,10 +212,11 @@ const toRun = (r) => ({
  *   rollback: () => void,
  *   readRegistryContext: (systemId: string) => any,
  *   reviewStateForMonitoring: (systemId: string) => { total: number, open: any[] },
+ *   readDriftState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -222,7 +274,7 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
   return {
     /**
      * One evaluation: snapshot read, caller decision and all writes in ONE IMMEDIATE transaction.
-     * @param {{ systemLimit: number, decide: (x: { systems: Array<{ systemId: string, registry: any, reviews: { available: boolean, total: number, open: any[] } }>, existing: Array<{ correlationKey: string, alert: Record<string, any> }>, latestRun: Record<string, any> | null }) =>
+     * @param {{ systemLimit: number, decide: (x: { systems: Array<{ systemId: string, registry: any, reviews: { available: boolean, total: number, open: any[] }, drift: { available: boolean, results: Array<Record<string, any>> } }>, existing: Array<{ correlationKey: string, alert: Record<string, any> }>, latestRun: Record<string, any> | null }) =>
      *   ({ outcome: string } | { run: Record<string, any>, coalesceInto: string | null, inserts: Array<{ alert: Record<string, any>, correlationKey: string, event: Record<string, any> }>, updates: Array<{ alertId: string, expectedRevision: number, next: Record<string, any>, event: Record<string, any> | null }> }) }} input
      */
     evaluate({ systemLimit, decide }) {
@@ -237,7 +289,11 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           /** @type {{ available: boolean, total: number, open: any[] }} */
           let reviews;
           try { reviews = { available: true, ...reviewStateForMonitoring(systemId) }; } catch { reviews = { available: false, total: 0, open: [] }; }
-          return { systemId, registry, reviews };
+          // QUICKWIN-17: latest VALID stored drift results only (bounded; no dataset is read or re-evaluated here).
+          /** @type {{ available: boolean, results: Array<Record<string, any>> }} */
+          let drift;
+          try { drift = readDriftState ? { available: true, ...readDriftState(systemId) } : { available: true, results: [] }; } catch { drift = { available: false, results: [] }; }
+          return { systemId, registry, reviews, drift };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

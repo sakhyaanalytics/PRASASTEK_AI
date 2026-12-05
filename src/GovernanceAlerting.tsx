@@ -20,8 +20,8 @@ const stamp = (iso: string | null | undefined) => {
   return Number.isNaN(d.getTime()) ? 'Unknown time' : d.toLocaleString('en-CA', {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'});
 };
 const domId = (id: string) => 'ga-open-' + id.replace(/[^A-Za-z0-9_-]/g, '-');
-interface AlertFilters {severity: string; status: string; systemId: string; ruleId: string}
-const DEFAULT_ALERT_FILTERS: AlertFilters = {severity: 'All', status: 'ACTIVE', systemId: 'All', ruleId: 'All'};
+interface AlertFilters {severity: string; status: string; systemId: string; ruleId: string; category: string}
+const DEFAULT_ALERT_FILTERS: AlertFilters = {severity: 'All', status: 'ACTIVE', systemId: 'All', ruleId: 'All', category: 'All'};
 
 function SeverityBadge({severity}: {severity: string}) {
   return <span className={'ga-sev ga-sev-' + severity.toLowerCase()}><span className="ga-sev-dot" aria-hidden="true"/>{severityLabel(severity)}<span className="cc-sr"> severity (monitoring rule setting)</span></span>;
@@ -36,7 +36,7 @@ export default function GovernanceAlerting({refreshToken, registeredName, onOpen
   refreshToken: number;
   registeredName?: (id: string) => string | null;
   /** Open the affected registered AI system at the section that holds the source record. */
-  onOpenSource?: (systemId: string, section: AlertSection, returnFocusId: string) => void;
+  onOpenSource?: (systemId: string, section: AlertSection, returnFocusId: string, recordId?: string) => void;
   /** Pre-select one system (e.g. arriving from a registered system's alert summary). */
   initialSystemId?: string | null;
   /** Called after an evaluation attempt so sibling Monitoring panels can re-read the same stored records. */
@@ -147,7 +147,7 @@ export default function GovernanceAlerting({refreshToken, registeredName, onOpen
   const systemOptions = useMemo(() => [...new Set([...allSystems, ...(filters.systemId !== 'All' ? [filters.systemId] : [])])], [allSystems, filters.systemId]);
   const sysLabel = (id: string) => registeredName?.(id) ?? id;
   const set = (patch: Partial<AlertFilters>) => { setSelected(null); setFilters(f => ({...f, ...patch})); };
-  const filtered = filters.severity !== 'All' || filters.status !== 'ACTIVE' || filters.systemId !== 'All' || filters.ruleId !== 'All';
+  const filtered = filters.severity !== 'All' || filters.status !== 'ACTIVE' || filters.systemId !== 'All' || filters.ruleId !== 'All' || filters.category !== 'All';
   const d = detail.data;
   const a = selected && d && d.alert.alertId === selected ? d.alert : null;
 
@@ -185,6 +185,7 @@ export default function GovernanceAlerting({refreshToken, registeredName, onOpen
       <select aria-label="Filter alerts by severity" value={filters.severity} onChange={e => set({severity: e.target.value})}><option value="All">All severities</option>{SEVERITIES.map(s => <option key={s} value={s}>{severityLabel(s)}</option>)}</select>
       <select aria-label="Filter alerts by status" value={filters.status} onChange={e => set({status: e.target.value})}><option value="ACTIVE">Active (open + acknowledged)</option><option value="All">All statuses</option>{Object.entries(STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <select aria-label="Filter alerts by AI system" value={filters.systemId} onChange={e => set({systemId: e.target.value})}><option value="All">All AI systems</option>{systemOptions.map(id => <option key={id} value={id}>{sysLabel(id)}{registeredName?.(id) ? ` (${id})` : ''}</option>)}</select>
+      <select aria-label="Filter alerts by category" value={filters.category} onChange={e => set({category: e.target.value})}><option value="All">All categories</option>{Object.entries(CATEGORY_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
       <select aria-label="Filter alerts by monitoring rule" value={filters.ruleId} onChange={e => set({ruleId: e.target.value})}><option value="All">All rules</option>{(rules?.rules ?? []).map(r => <option key={r.ruleId} value={r.ruleId}>{r.ruleId} · {r.name}</option>)}</select>
       {filtered && <button className="cc-btn subtle" onClick={() => set(DEFAULT_ALERT_FILTERS)}>Reset filters</button>}
     </div>
@@ -233,7 +234,8 @@ export default function GovernanceAlerting({refreshToken, registeredName, onOpen
         {contextFacts(a.context).length > 0 && <><h4 className="ga-h4">Recorded facts</h4><dl className="ga-context">{contextFacts(a.context).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}
         {Array.isArray(a.context.changes) && (a.context.changes as Array<{kind: string; subjectId: string; previous: string | null; current: string | null}>).length > 0 && <><h4 className="ga-h4">Recorded context changes</h4><ul className="ga-list">{(a.context.changes as Array<{kind: string; subjectId: string; previous: string | null; current: string | null}>).map((c, i) => <li key={i}>{c.kind} · {c.subjectId}{c.previous !== null || c.current !== null ? `: ${c.previous ?? '—'} → ${c.current ?? '—'}` : ''}</li>)}</ul></>}
         {Array.isArray(a.context.findings) && (a.context.findings as Array<{findingId: string; category: string; priority: string; status: string; description: string}>).length > 0 && <><h4 className="ga-h4">Recorded review findings <small>(reviewer observations, not verified failures)</small></h4><ul className="ga-list">{(a.context.findings as Array<{findingId: string; category: string; priority: string; status: string; description: string}>).map(f => <li key={f.findingId}><code>{f.findingId}</code> · {f.category} · {f.priority} · {f.status} — {f.description}</li>)}</ul></>}
-        {onOpenSource && registeredName?.(a.systemId) && <div className="gr-nav"><span>Investigate:</span><button id={'ga-src-' + a.alertId} className="cc-btn text" onClick={() => onOpenSource(a.systemId, a.sourceLink.section, domId(a.alertId))}>Open {SECTION_LABELS[a.sourceLink.section]} of {sysLabel(a.systemId)} →</button></div>}
+        {onOpenSource && registeredName?.(a.systemId) && <div className="gr-nav"><span>Investigate:</span><button id={'ga-src-' + a.alertId} className="cc-btn text" onClick={() => (a.sourceLink.section === 'drift' ? onOpenSource(a.systemId, a.sourceLink.section, domId(a.alertId), a.sourceLink.recordId) : onOpenSource(a.systemId, a.sourceLink.section, domId(a.alertId)))}>Open {SECTION_LABELS[a.sourceLink.section]}{a.sourceLink.section === 'drift' ? ` ${a.sourceLink.recordId}` : ''} of {sysLabel(a.systemId)} →</button></div>}
+        {a.category === 'MODEL_DRIFT' && <p className="pulse-fine">A drift alert reports that an internal metric threshold was met or exceeded in a stored evaluation. It is not proof of model failure, unsafe behaviour, unfairness or noncompliance, and only a newer valid evaluation below the threshold clears it — an insufficient-data or failed window never does.</p>}
         {onOpenSource && !registeredName?.(a.systemId) && <p className="pulse-fine">The affected system is not in the loaded registry list, so it cannot be opened from here.</p>}
 
         <div ref={ackRef} tabIndex={-1} role="status">{ackMessage && <div className={'cc-info-strip ' + (ackMessage.error ? 'pulse-warn' : 'cc-risk-confirm')}>{ackMessage.error ? '⚠ ' : '✓ '}{ackMessage.text}</div>}</div>

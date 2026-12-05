@@ -13,7 +13,7 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
@@ -30,11 +30,26 @@ export function shortDigest(s) {
 const clip = (s, max) => { const t = String(s ?? ''); return t.length > max ? t.slice(0, max - 1) + '…' : t; };
 
 /**
+ * QUICKWIN-17: drift rule of a stored result — decided by the CONFIGURED feature type and the metric,
+ * never by a column name. @param {{ metricId: string, featureType: string }} r
+ */
+export function driftRuleFor(r) {
+  if (r.metricId === 'MISSING_RATE_SHIFT') return 'GMR-DRFT-004';
+  if (r.featureType === 'NUMERIC_PREDICTION' || r.featureType === 'CATEGORICAL_PREDICTION') return 'GMR-DRFT-003';
+  return r.featureType === 'NUMERIC' ? 'GMR-DRFT-001' : 'GMR-DRFT-002';
+}
+const METRIC_SHORT = Object.freeze({ PSI: 'PSI', JSD: 'JSD', MISSING_RATE_SHIFT: 'missing-rate shift' });
+const TYPE_TEXT = Object.freeze({ NUMERIC: 'numeric input feature', CATEGORICAL: 'categorical input feature', NUMERIC_PREDICTION: 'numeric prediction output', CATEGORICAL_PREDICTION: 'categorical prediction output' });
+/** @param {number} x */
+const fmt = (x) => (Number.isFinite(x) ? x.toFixed(4) : String(x));
+
+/**
  * @typedef {{
  *   system: { id: string, name: string, lifecycleStage: string, revision: number },
  *   registry: { record: Record<string, any>, revision: number, mappings: any[], evidence: any[], integrity: Map<string, { eventId: string, result: string, checkedAt: string }>, unreadableRecords: number } | null,
  *   assessment: { available: boolean, record: Record<string, any> | null },
  *   reviews: { available: boolean, total: number, open: Array<{ review: Record<string, any>, baseline: Record<string, any> | null, findings: Array<Record<string, any>> }> },
+ *   drift?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -144,6 +159,28 @@ export function evaluateConditions(snapshots) {
             { reviewId: String(review.reviewId), reviewTitle: clip(review.title, 150), reviewStatus: 'CHANGES_REQUESTED', reviewRevision: Number(review.revision), findingCount: findings.length, openFindingCount: open.length,
               findings: findings.slice(0, CONTEXT_FINDINGS_MAX).map((f) => ({ findingId: String(f.findingId), category: String(f.category), priority: String(f.priority), status: String(f.status), description: clip(f.description, 200) })) });
         }
+      }
+    }
+
+    // QUICKWIN-17 GMR-DRFT-001..004 — latest VALID stored drift result per configured feature/metric. The
+    // snapshot never contains insufficient / invalid / failed results, so such windows cannot clear an alert.
+    const d = s.drift;
+    if (d && !d.available) skip(s, [...DRIFT_RULE_IDS]);
+    else if (d) {
+      for (const r of d.results) {
+        records++;
+        if (r.outcome !== 'DRIFT_THRESHOLD_EXCEEDED') continue;
+        const ruleId = driftRuleFor(/** @type {any} */ (r));
+        const metric = METRIC_SHORT[/** @type {'PSI'} */ (r.metricId)] ?? String(r.metricId);
+        const typeText = TYPE_TEXT[/** @type {'NUMERIC'} */ (r.featureType)] ?? 'monitored column';
+        add(ruleId, s, `${r.configurationId}:${r.featureName}`, String(r.evaluationId), `${r.evaluationId}|${r.featureName}|${r.metricId}`,
+          `Drift threshold exceeded: ${r.featureName} (${metric} ${fmt(Number(r.score))} ≥ ${fmt(Number(r.threshold))})`,
+          `Evaluation ${r.evaluationId} of window ${r.windowId} (${r.windowStart} – ${r.windowEnd}) for model “${clip(r.modelName, 80)}” version ${r.modelVersion} found ${metric} = ${fmt(Number(r.score))} for the ${typeText} “${r.featureName}”, at or above the configured internal threshold ${fmt(Number(r.threshold))} (recorded baseline ${r.baselineId}). This is an internal metric threshold breach — not proof of model failure, unsafe behaviour, unfairness or noncompliance. Monitoring does not change the risk decision, authorization, mappings, evidence or reviews.`,
+          { aiSystemId: sys.id, configurationId: String(r.configurationId), configurationRevision: Number(r.configurationRevision), modelName: clip(r.modelName, 100), modelVersion: String(r.modelVersion),
+            monitoringBaselineId: String(r.baselineId), evaluationId: String(r.evaluationId), windowId: String(r.windowId), windowStart: String(r.windowStart), windowEnd: String(r.windowEnd),
+            featureName: String(r.featureName), featureType: String(r.featureType), metricId: String(r.metricId), metricVersion: String(r.metricVersion), metricValue: Number(r.score), threshold: Number(r.threshold),
+            referenceCount: Number(r.referenceCount), currentCount: Number(r.currentCount), referenceMissingRate: Number(r.referenceMissingRate), currentMissingRate: Number(r.currentMissingRate),
+            evaluatedAt: String(r.evaluatedAt), windowSha256: String(r.sourceSha256) });
       }
     }
   }

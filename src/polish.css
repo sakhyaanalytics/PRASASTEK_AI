@@ -869,3 +869,72 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .ga-sys-list small{color:var(--ink-muted)}
 @media (max-width:1260px){.ga-counts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:600px){.ga-counts,.ga-context{grid-template-columns:repeat(2,minmax(0,1fr))}.ga-detail{margin:var(--sp-2)}}
+/* ---- QUICKWIN-17 Model & Data Drift Monitoring ---------------------------------------------------- */
+/* Chart pair validated with the dataviz palette checker (light surface #fff): baseline #8b5cf6, current #0d9488. */
+.dm-section{border-top:1px solid var(--border);padding-top:var(--sp-3)}
+/* Contain absolutely positioned screen-reader captions of wide tables inside their scroll region (same fix as .ev-section). */
+.dm-section .cc-table-scroll{position:relative}
+.dm-facts{padding:0;margin:var(--sp-2) 0}
+.dm-perf{margin:0 0 var(--sp-3);padding:10px var(--sp-3);border:1px dashed var(--border-strong);border-radius:var(--radius-sm);background:var(--bg-panel-alt);color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+.dm-perf b{color:var(--ink-900)}
+.dm-link{margin-left:6px;font-weight:var(--fw-semibold);font-size:var(--fs-meta-sm)}
+.dm-toolrow{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin-bottom:var(--sp-3)}
+.dm-toolrow label{display:flex;gap:6px;align-items:center;font-weight:var(--fw-semibold)}
+.dm-form{border:1px solid var(--border);border-radius:var(--radius-md);background:white;padding:var(--sp-3);margin-bottom:var(--sp-3);display:grid;gap:var(--sp-3)}
+.dm-form h4{margin:0}
+.dm-features{border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--sp-2) var(--sp-3);margin:0;display:grid;gap:var(--sp-2);min-width:0}
+.dm-features legend{font-weight:var(--fw-semibold);padding:0 4px}
+.dm-features legend small{font-weight:var(--fw-regular);color:var(--ink-muted)}
+.dm-feature-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1.4fr) auto;gap:var(--sp-2);align-items:center}
+.dm-feature-row input,.dm-feature-row select{width:100%;box-sizing:border-box;margin-top:0}
+.dm-metric{font-size:var(--fs-meta-sm);color:var(--ink-muted)}
+.dm-thresholds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2) var(--sp-3)}
+.dm-actions{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.dm-cards{margin-bottom:var(--sp-3)}
+.dm-cards h4{margin:0 0 var(--sp-2)}
+.dm-file{display:block;font-weight:var(--fw-semibold);margin:var(--sp-2) 0}
+.dm-file input{display:block;margin-top:6px;max-width:100%}
+.dm-window-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+.dm-window-grid label{font-weight:var(--fw-semibold);min-width:0}
+.dm-window-grid input{display:block;width:100%;box-sizing:border-box;margin-top:6px}
+.dm-preview{font-size:var(--fs-meta-sm);overflow-wrap:anywhere}
+.dm-preview small{color:var(--ink-muted)}
+.dm-bad{color:var(--danger-text);font-weight:var(--fw-semibold)}
+.dm-result .dm-profiles{margin:var(--sp-2) 0 0;padding-left:18px;font-size:var(--fs-meta-sm);display:grid;gap:4px;overflow-wrap:anywhere}
+.dm-outcome{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);white-space:nowrap;border:1px solid transparent}
+.dm-outcome-exceeded{background:var(--status-warn-bg);color:var(--status-warn-text)}
+.dm-outcome-none{background:var(--status-info-bg);color:var(--status-info-text)}
+.dm-outcome-insufficient{background:white;color:var(--ink-muted);border-color:var(--border-strong)}
+.dm-outcome-failed{background:var(--status-bad-bg);color:var(--status-bad-text)}
+.dm-reason{display:block;color:var(--ink-muted);font-size:var(--fs-micro);max-width:320px;white-space:normal}
+.dm-dashboard,.dm-history{margin-top:var(--sp-3)}
+.dm-dashboard h4,.dm-history h4{margin:0 0 var(--sp-2)}
+.dm-eval-meta{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;margin:0 0 var(--sp-1)}
+.dm-eval-meta span:last-child{color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+.dm-contrib{border-left:3px solid var(--status-warn-text);background:var(--status-warn-bg);padding:var(--sp-2) var(--sp-3);border-radius:var(--radius-sm);margin:var(--sp-2) 0}
+.dm-contrib ol{margin:6px 0 0;padding-left:20px}
+.dm-drill{margin-top:var(--sp-3);padding:var(--sp-3);border:1px solid var(--border);border-radius:var(--radius-md);background:white}
+.dm-drill h5{margin:0;font-size:1rem}
+.dm-drill .pulse-facts{padding:var(--sp-2) 0}
+.dm-limits{margin-top:var(--sp-2)}
+.dm-chart{margin:var(--sp-2) 0 0}
+.dm-chart figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-2);font-size:var(--fs-meta-sm)}
+.dm-legend{display:inline-flex;gap:var(--sp-3);color:var(--ink-muted)}
+.dm-legend span{display:inline-flex;align-items:center;gap:6px}
+.dm-key{display:inline-block;width:12px;height:12px;border-radius:3px}
+.dm-key-ref,.dm-bar-ref{background:#8b5cf6}
+.dm-key-cur,.dm-bar-cur{background:#0d9488}
+.dm-bars{display:grid;gap:6px}
+.dm-bar-row{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(0,2.4fr) minmax(108px,auto);gap:var(--sp-2);align-items:center;font-size:var(--fs-meta-sm)}
+.dm-bar-label{overflow-wrap:anywhere;color:var(--ink-900)}
+.dm-bar-pair{display:grid;gap:2px;min-width:0}
+.dm-bar{display:block;height:9px;min-width:2px;border-radius:0 4px 4px 0}
+.dm-bar-vals{color:var(--ink-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dm-bar-vals b{color:var(--ink-900)}
+.dm-table-view{margin-top:var(--sp-2);font-size:var(--fs-meta-sm)}
+.dm-table-view summary{cursor:pointer;color:var(--teal-text);font-weight:var(--fw-semibold)}
+.dm-results td,.dm-history-table td{vertical-align:top}
+@media (max-width:1030px){.dm-thresholds{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-feature-row{grid-template-columns:minmax(0,1.6fr) minmax(0,1.4fr) auto}.dm-feature-row .dm-metric{display:none}}
+@media (max-width:900px){.dm-window-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-bar-row{grid-template-columns:minmax(90px,1fr) minmax(0,1.6fr) auto}}
+@media (max-width:600px){.dm-thresholds,.dm-window-grid{grid-template-columns:1fr}.dm-bar-row{grid-template-columns:1fr}.dm-feature-row{grid-template-columns:1fr auto}}
+@media (forced-colors:active){.dm-bar,.dm-key{forced-color-adjust:none}.dm-bar-cur,.dm-key-cur{background:Highlight}.dm-bar-ref,.dm-key-ref{background:GrayText}}

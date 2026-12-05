@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import {
   MONITORING_RULES, RULE_IDS, RULESET_VERSION, ALERT_ERROR_CATALOG as E, validateAcknowledgmentRequest, validateAlertListQuery, validateAlertHistoryQuery, validateEvaluationRequest,
   resolveMonitoringInterval, correlationKey, alertStatus, isAlertRecord, isAlertEventRecord, generateAlertId, MONITORING_BOUNDARY,
@@ -12,8 +13,12 @@ const KEY = '0f8fad5b-d9cb-469f-a165-70867728950e';
 const q = (s) => new URLSearchParams(s);
 
 test('rule catalog: stable ids, versions, required fields; no compliance claim', () => {
-  assert.deepEqual(RULE_IDS, ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-CTRL-001', 'GMR-EVID-001', 'GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-001', 'GMR-COV-002']);
-  assert.match(RULESET_VERSION, /qw16/);
+  // QUICKWIN-17 extends the catalog with four drift rules; the eight QUICKWIN-16 rules keep their ids, order and
+  // definitions byte-for-byte (SHA-256 of their JSON equals the definitions at QUICKWIN-16 commit 04798c2).
+  assert.deepEqual(RULE_IDS, ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-CTRL-001', 'GMR-EVID-001', 'GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-001', 'GMR-COV-002',
+    'GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
+  assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 8))).digest('hex'), '9fdd3b861d485599035f8b89fa4f6fa0d23286ab381d942e04f0fedb436c4655');
+  assert.match(RULESET_VERSION, /qw17/);
   const sev = Object.fromEntries(MONITORING_RULES.map((r) => [r.ruleId, r.severity]));
   assert.equal(sev['GMR-RISK-001'], 'CRITICAL'); assert.equal(sev['GMR-RISK-002'], 'WARNING'); assert.equal(sev['GMR-EVID-001'], 'HIGH'); assert.equal(sev['GMR-REVW-001'], 'WARNING'); assert.equal(sev['GMR-COV-001'], 'INFO');
   for (const r of MONITORING_RULES) {

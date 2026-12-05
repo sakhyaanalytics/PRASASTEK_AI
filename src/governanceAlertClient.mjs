@@ -19,10 +19,10 @@ export const LATEST_EVALUATION_PATH = `${EVALUATIONS_PATH}/latest`;
 export const alertPath = (id) => `${ALERTS_PATH}/${encodeURIComponent(id)}`;
 export const acknowledgmentsPath = (id) => `${alertPath(id)}/acknowledgments`;
 export const systemAlertsPath = (systemId) => `${REGISTRY_PATH}/${encodeURIComponent(systemId)}/governance-alerts`;
-/** @param {{ severity?: string, status?: string, systemId?: string, ruleId?: string }} f */
+/** @param {{ severity?: string, status?: string, systemId?: string, ruleId?: string, category?: string }} f */
 export function alertListPath(f = {}) {
   const q = new URLSearchParams();
-  for (const k of ['severity', 'status', 'systemId', 'ruleId']) if (f[k] && f[k] !== 'All') q.set(k, f[k]);
+  for (const k of ['severity', 'status', 'systemId', 'ruleId', 'category']) if (f[k] && f[k] !== 'All') q.set(k, f[k]);
   q.set('limit', '200');
   return `${ALERTS_PATH}?${q.toString()}`;
 }
@@ -31,8 +31,8 @@ export const SEVERITY_LABELS = Object.freeze({ CRITICAL: 'Critical', HIGH: 'High
 export const SEVERITIES = Object.freeze(Object.keys(SEVERITY_LABELS));
 export const STATUS_LABELS = Object.freeze({ OPEN: 'Open', ACKNOWLEDGED: 'Acknowledged — condition still present', CLEARED: 'Cleared by evaluation' });
 export const STATUSES = Object.freeze(Object.keys(STATUS_LABELS));
-export const CATEGORY_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence', GOVERNANCE_REVIEW: 'Governance review', COVERAGE: 'Coverage (informational)' });
-export const SOURCE_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence record', GOVERNANCE_REVIEW: 'Governance review', REGISTERED_SYSTEM: 'Registered AI system' });
+export const CATEGORY_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence', GOVERNANCE_REVIEW: 'Governance review', COVERAGE: 'Coverage (informational)', MODEL_DRIFT: 'Model & data drift' });
+export const SOURCE_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence record', GOVERNANCE_REVIEW: 'Governance review', REGISTERED_SYSTEM: 'Registered AI system', DRIFT_EVALUATION: 'Drift evaluation' });
 export const RESULT_LABELS = Object.freeze({ CONDITION_PRESENT: 'Condition present', CONDITION_ABSENT: 'Condition no longer present', SOURCE_UNAVAILABLE: 'Source unavailable — not re-evaluated (not cleared)' });
 export const EVENT_LABELS = Object.freeze({
   DETECTED: 'Condition detected', SOURCE_CHANGED: 'Source record changed (condition still present)', ACKNOWLEDGED: 'Acknowledged locally', CLEARED: 'Cleared by evaluation',
@@ -40,7 +40,7 @@ export const EVENT_LABELS = Object.freeze({
 });
 export const HEALTH_LABELS = Object.freeze({ COMPLETE: 'Complete', PARTIAL: 'Partial — some sources unavailable', FAILED: 'Failed', NOT_EVALUATED: 'Not yet evaluated' });
 export const TRIGGER_LABELS = Object.freeze({ MANUAL: 'Evaluate Now', SCHEDULED: 'Periodic (in-process)', STARTUP: 'Startup catch-up' });
-export const SECTION_LABELS = Object.freeze({ assessment: 'risk assessment', controls: 'governance controls', evidence: 'evidence management', reviews: 'governance review', system: 'system details' });
+export const SECTION_LABELS = Object.freeze({ assessment: 'risk assessment', controls: 'governance controls', evidence: 'evidence management', reviews: 'governance review', system: 'system details', drift: 'drift evaluation' });
 export const ACK_LIMITATION = 'Acknowledged locally — actor identity not verified';
 export const ACK_NOTE_LIMITS = Object.freeze({ min: 10, max: 500 });
 export const SEVERITY_DISCLAIMER = 'Severity is the configured severity of an internal demonstration monitoring rule — not a risk tier, regulatory classification or compliance determination.';
@@ -183,7 +183,12 @@ export function contextFacts(ctx) {
     mappingId: 'Control mapping', controlId: 'Control', mappingRevision: 'Mapping revision', contextStatus: 'Mapping context', implementationStatus: 'Declared implementation (unverified)',
     evidenceId: 'Evidence', evidenceTitle: 'Evidence title', controlMappingId: 'Linked control mapping', integrityCheckEventId: 'Integrity check event', integrityResult: 'Recorded integrity result', checkedAt: 'Checked at',
     reviewId: 'Governance review', reviewTitle: 'Review title', reviewStatus: 'Review status', baselineId: 'Current review baseline', baselineCapturedAt: 'Baseline captured', originalBaselineId: 'Original baseline',
-    changeCount: 'Recorded context changes', findingCount: 'Recorded findings', openFindingCount: 'Open findings', systemLifecycleStage: 'Lifecycle stage' };
+    changeCount: 'Recorded context changes', findingCount: 'Recorded findings', openFindingCount: 'Open findings', systemLifecycleStage: 'Lifecycle stage',
+    // QUICKWIN-17 drift alert references (all resolvable stored identifiers)
+    modelName: 'Monitored model', modelVersion: 'Model version', configurationId: 'Monitoring configuration', configurationRevision: 'Configuration revision', monitoringBaselineId: 'Recorded monitoring baseline',
+    evaluationId: 'Drift evaluation', windowId: 'Monitoring window', windowStart: 'Window start', windowEnd: 'Window end', featureName: 'Monitored column', featureType: 'Column type',
+    metricId: 'Metric', metricVersion: 'Metric version', metricValue: 'Metric value', threshold: 'Configured internal threshold', referenceCount: 'Baseline count', currentCount: 'Current count',
+    evaluatedAt: 'Evaluated at', windowSha256: 'Window data SHA-256' };
   for (const [k, l] of Object.entries(label)) if (ctx[k] !== undefined && ctx[k] !== null && typeof ctx[k] !== 'object') out.push([l, String(ctx[k])]);
   if (isObj(ctx.linkedAssessment)) out.push(['Linked assessment (mapping)', `${ctx.linkedAssessment.eventId} · ${ctx.linkedAssessment.decision}`]);
   else if (ctx.mappingId) out.push(['Linked assessment (mapping)', 'None recorded']);

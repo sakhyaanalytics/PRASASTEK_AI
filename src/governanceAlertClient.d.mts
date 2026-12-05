@@ -2,7 +2,7 @@ import type { ApiOutcome } from './apiClient.d.mts';
 
 export type AlertSeverity = 'CRITICAL' | 'HIGH' | 'WARNING' | 'INFO';
 export type AlertStatus = 'OPEN' | 'ACKNOWLEDGED' | 'CLEARED';
-export type AlertSection = 'assessment' | 'controls' | 'evidence' | 'reviews' | 'system';
+export type AlertSection = 'assessment' | 'controls' | 'evidence' | 'reviews' | 'system' | 'drift';
 export type EvaluationHealth = 'COMPLETE' | 'PARTIAL' | 'FAILED' | 'NOT_EVALUATED';
 export interface GovernanceAlert {
   alertId: string; systemId: string; ruleId: string; ruleVersion: number; ruleName: string; severity: AlertSeverity; category: string; sourceType: string;
@@ -47,7 +47,7 @@ export const LATEST_EVALUATION_PATH: string;
 export function alertPath(id: string): string;
 export function acknowledgmentsPath(id: string): string;
 export function systemAlertsPath(systemId: string): string;
-export function alertListPath(f?: { severity?: string; status?: string; systemId?: string; ruleId?: string }): string;
+export function alertListPath(f?: { severity?: string; status?: string; systemId?: string; ruleId?: string; category?: string }): string;
 export const SEVERITY_LABELS: Readonly<Record<AlertSeverity, string>>;
 export const SEVERITIES: readonly AlertSeverity[];
 export const STATUS_LABELS: Readonly<Record<AlertStatus, string>>;

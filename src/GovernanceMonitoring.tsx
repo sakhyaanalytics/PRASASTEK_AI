@@ -61,7 +61,7 @@ export default function GovernanceMonitoring({alertRaised, refreshToken, filters
   onOpenAudit: () => void;
   badge: (value: string) => ReactNode;
   /** QUICKWIN-16: open the registered system at the section holding an alert's source record. */
-  onOpenAlertSource?: (systemId: string, section: AlertSection, returnFocusId: string) => void;
+  onOpenAlertSource?: (systemId: string, section: AlertSection, returnFocusId: string, recordId?: string) => void;
   /** QUICKWIN-16: pre-select one system in the alert register. */
   alertSystemId?: string | null;
 }) {

@@ -19,6 +19,7 @@ import {statusLabel as reviewStatusLabel, ACTIVE_STATUSES as ACTIVE_REVIEW_STATU
 import type {ReviewListItem} from './governanceReviewClient.d.mts';
 import RegisteredSystemAlerts from './RegisteredSystemAlerts';
 import type {AlertSection} from './governanceAlertClient.d.mts';
+import RegisteredSystemDrift from './RegisteredSystemDrift';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -41,7 +42,9 @@ import type {AlertSection} from './governanceAlertClient.d.mts';
 // QUICKWIN-16 — adds a concise Governance alerts summary (server-evaluated, read-only) and, when opened
 // from a Monitoring alert, moves focus to the section that holds the alert's source record.
 
-const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title'};
+// QUICKWIN-17 — adds the Model & Data Drift Monitoring section (configuration, recorded baseline, windows,
+// server-calculated results, drilldown, history). A drift alert opened from Monitoring focuses its evaluation.
+const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title'};
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -63,12 +66,14 @@ interface Props {
   backLabel?: string;
   /** QUICKWIN-16: section holding the source record of the alert this view was opened from. */
   focusSection?: AlertSection | null;
+  /** QUICKWIN-17: record (e.g. drift evaluation id) of the alert this view was opened from. */
+  focusRecordId?: string | null;
   /** QUICKWIN-16: open Governance Monitoring filtered to this system's alerts. */
   onOpenMonitoring?: (systemId: string) => void;
 }
 type HistoryState = {phase: 'loading' | 'ready' | 'error'; data: ChangeHistoryResponse | null; message: string};
 
-export default function RegisteredSystemDetail({requestedId, record, onBack, badge, onUpdated, onReload, onAssessed, backLabel = '← Back to AI Registry', focusSection = null, onOpenMonitoring}: Props) {
+export default function RegisteredSystemDetail({requestedId, record, onBack, badge, onUpdated, onReload, onAssessed, backLabel = '← Back to AI Registry', focusSection = null, focusRecordId = null, onOpenMonitoring}: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<string | null>(null);
@@ -80,6 +85,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
   const [assessment, setAssessment] = useState<AssessmentStatusState>({phase: 'loading', latest: null});
   const [evidence, setEvidence] = useState<EvidenceRecord[] | null | undefined>(undefined);
   const [reviews, setReviews] = useState<ReviewListItem[] | null | undefined>(undefined);
+  const [driftRuns, setDriftRuns] = useState(0);
   const systemId = record?.id ?? null;
 
   // Move focus to each new confirmation once it is rendered (after the editor has unmounted).
@@ -229,10 +235,11 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
           </table></ScrollRegion>)}
         {history.data && history.data.page.total > history.data.records.length && <p className="pulse-fine">Showing the {history.data.records.length} most recent of {history.data.page.total} recorded changes.</p>}
       </section>
-      <RegisteredSystemAlerts key={'ga-' + record.id} systemId={record.id} refreshKey={reviewContextKey + '|' + (reviews ?? []).map(r => `${r.reviewId}:${r.revision}`).join(',')} onOpenMonitoring={onOpenMonitoring}/>
+      <RegisteredSystemAlerts key={'ga-' + record.id} systemId={record.id} refreshKey={reviewContextKey + '|' + (reviews ?? []).map(r => `${r.reviewId}:${r.revision}`).join(',') + '|d' + driftRuns} onOpenMonitoring={onOpenMonitoring}/>
       <RegisteredSystemAssessment key={record.id} record={current} revision={revision} badge={badge} onStatus={setAssessment} onAssessed={onAssessed} onStale={stale}/>
       <RegisteredSystemControls key={'gc-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onOpenAssessment={openAssessment} evidenceByMapping={evidence ? evidenceByMapping(evidence) : null}/>
       <RegisteredSystemEvidence key={'ev-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onRecords={setEvidence}/>
+      <RegisteredSystemDrift key={'dm-' + record.id} record={current} focusEvaluationId={focusSection === 'drift' ? focusRecordId : null} onEvaluated={() => setDriftRuns(n => n + 1)}/>
       <RegisteredSystemReviews key={'gr-' + record.id} record={current} badge={badge} contextKey={reviewContextKey} onRecords={setReviews} onBackToRegistry={onBack}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>

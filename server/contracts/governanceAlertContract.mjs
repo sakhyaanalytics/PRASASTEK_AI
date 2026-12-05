@@ -23,14 +23,16 @@
 import { FORBIDDEN_CHARS, normalizeText, REGISTERED_ID_PATTERN, isRevision } from './systemRegistrationContract.mjs';
 
 export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
-export const RULESET_VERSION = '2026.12-qw16.1';
+// QUICKWIN-17: ruleset extended with four model & data drift rules (GMR-DRFT-001..004). The eight QUICKWIN-16
+// rules keep their ids, versions and definitions unchanged; their stored rule rows are never rewritten.
+export const RULESET_VERSION = '2026.12-qw17.1';
 
 export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
 export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
-export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE']);
-export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM']);
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION']);
 export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
-export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE']);
 export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
 export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
 /** Derived display status (from condition + acknowledgment). */
@@ -95,7 +97,35 @@ export const MONITORING_RULES = Object.freeze([
     triggerCondition: 'Lifecycle stage ≠ RETIRED and no governance review exists for the system.',
     clearCondition: 'A successful evaluation finds a governance review record, or the system is retired.',
   }),
+  // ---- QUICKWIN-17 model & data drift rules. They read the latest VALID stored drift result per monitored
+  // feature (never datasets, never insufficient / invalid / failed results). A breach is an internal metric
+  // threshold breach — not proof of model failure, unsafe behaviour, unfairness or noncompliance.
+  Object.freeze({
+    ruleId: 'GMR-DRFT-001', version: 1, name: 'Numeric input data drift', category: 'MODEL_DRIFT', sourceType: 'DRIFT_EVALUATION', severity: 'WARNING', correlation: 'MONITORED_FEATURE', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored drift evaluation of a configured Numeric input feature has a Population Stability Index at or above the configured internal threshold. Distribution change is not by itself model failure or concept drift.',
+    triggerCondition: 'Latest valid stored result (PSI) of a currently configured Numeric input feature has outcome DRIFT_THRESHOLD_EXCEEDED (PSI ≥ configured threshold).',
+    clearCondition: 'A successful evaluation finds a newer valid stored result below the threshold, or the feature is no longer configured. Insufficient-data, invalid or failed windows never clear it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-DRFT-002', version: 1, name: 'Categorical input data drift', category: 'MODEL_DRIFT', sourceType: 'DRIFT_EVALUATION', severity: 'WARNING', correlation: 'MONITORED_FEATURE', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored drift evaluation of a configured Categorical input feature has a Jensen–Shannon divergence (log base 2) at or above the configured internal threshold. The threshold requires calibration to the use case.',
+    triggerCondition: 'Latest valid stored result (JSD) of a currently configured Categorical input feature has outcome DRIFT_THRESHOLD_EXCEEDED (JSD ≥ configured threshold).',
+    clearCondition: 'A successful evaluation finds a newer valid stored result below the threshold, or the feature is no longer configured. Insufficient-data, invalid or failed windows never clear it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-DRFT-003', version: 1, name: 'Prediction distribution drift', category: 'MODEL_DRIFT', sourceType: 'DRIFT_EVALUATION', severity: 'WARNING', correlation: 'MONITORED_FEATURE', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored drift evaluation of an explicitly configured prediction output (Numeric Prediction → PSI, Categorical Prediction → JSD) is at or above the configured internal threshold. Prediction drift is not proof of unfairness or performance degradation.',
+    triggerCondition: 'Latest valid stored distribution result of a currently configured Numeric Prediction or Categorical Prediction column has outcome DRIFT_THRESHOLD_EXCEEDED.',
+    clearCondition: 'A successful evaluation finds a newer valid stored result below the threshold, or the prediction column is no longer configured. Insufficient-data, invalid or failed windows never clear it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-DRFT-004', version: 1, name: 'Missing-value rate shift', category: 'MODEL_DRIFT', sourceType: 'DRIFT_EVALUATION', severity: 'WARNING', correlation: 'MONITORED_FEATURE', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored drift evaluation of a configured column shows |current missing rate − baseline missing rate| at or above the configured internal threshold. A data-quality signal, not a verified data-pipeline failure.',
+    triggerCondition: 'Latest valid stored MISSING_RATE_SHIFT result of a currently configured column has outcome DRIFT_THRESHOLD_EXCEEDED.',
+    clearCondition: 'A successful evaluation finds a newer valid stored result below the threshold, or the column is no longer configured. Windows with too few rows never clear it.',
+  }),
 ]);
+export const DRIFT_RULE_IDS = Object.freeze(['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
 export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
 /** @param {string} id */
 export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
@@ -117,7 +147,7 @@ export const ALERT_PROVENANCE = Object.freeze({
   label: 'Governance Alerts',
   storage: 'local-sqlite-database',
   durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
-  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
 });
 
 // ---- bounds -------------------------------------------------------------------------------------
