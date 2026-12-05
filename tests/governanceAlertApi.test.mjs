@@ -51,7 +51,7 @@ test('end-to-end alerting on real stored records — acknowledgment, correlation
 
   // Rule catalog and empty state.
   const rules = await call(base, '/governance/monitoring/rules');
-  assert.equal(rules.status, 200); assert.equal(rules.body.rules.length, 12); assert.deepEqual(rules.body.rules.slice(0, 8).map((r) => r.ruleId), ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-CTRL-001', 'GMR-EVID-001', 'GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-001', 'GMR-COV-002']); assert.equal(rules.body.boundary.authorizationStatus, 'UNKNOWN');
+  assert.equal(rules.status, 200); assert.equal(rules.body.rules.length, 17); /* QUICKWIN-18: +5 performance / fairness rules */ assert.deepEqual(rules.body.rules.slice(8, 12).map((r) => r.ruleId), ['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']); assert.deepEqual(rules.body.rules.slice(0, 8).map((r) => r.ruleId), ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-CTRL-001', 'GMR-EVID-001', 'GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-001', 'GMR-COV-002']); assert.equal(rules.body.boundary.authorizationStatus, 'UNKNOWN');
   assert.equal((await call(base, '/governance/monitoring/evaluations/latest')).body.health, 'NOT_EVALUATED');
 
   // 1. BLOCKED → critical alert with the factual references.

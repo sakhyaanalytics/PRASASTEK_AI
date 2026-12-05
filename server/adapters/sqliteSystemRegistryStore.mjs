@@ -27,6 +27,7 @@ import {
 import { GOVERNANCE_REVIEW_SCHEMA, createGovernanceReviewOps } from './sqliteGovernanceReviewOps.mjs';
 import { GOVERNANCE_ALERT_SCHEMA, createGovernanceAlertOps, seedMonitoringRules, rebuildAlertTableIfNeeded } from './sqliteGovernanceAlertOps.mjs';
 import { DRIFT_MONITORING_SCHEMA, createDriftMonitoringOps } from './sqliteDriftMonitoringOps.mjs';
+import { PERFORMANCE_MONITORING_SCHEMA, createPerformanceMonitoringOps } from './sqlitePerformanceMonitoringOps.mjs';
 import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
@@ -301,6 +302,9 @@ function migrate(db) {
   seedMonitoringRules(db);
   // QUICKWIN-17: additive — drift monitoring configurations, baselines, windows and results only.
   db.exec(DRIFT_MONITORING_SCHEMA);
+  // QUICKWIN-18: additive — performance / fairness configurations, references, evaluations, metrics, group
+  // confusion matrices and findings only. New QUICKWIN-18 rule versions are seeded above (existing ones untouched).
+  db.exec(PERFORMANCE_MONITORING_SCHEMA);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -341,7 +345,8 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
     db.exec(SCHEMA);
     db.exec('BEGIN IMMEDIATE');
     try { migrate(db); db.exec('COMMIT'); } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
-    // QUICKWIN-17: a QUICKWIN-16 alerts table is rebuilt (rows preserved) so drift alerts satisfy its CHECKs.
+    // QUICKWIN-17 / QUICKWIN-18: an older alerts table is rebuilt (rows preserved) so drift, performance and
+    // fairness alerts satisfy its CHECK lists. A failed rebuild rolls back and leaves the store unavailable.
     rebuildAlertTableIfNeeded(db);
     stmt = {
       systemForChange: db.prepare(`SELECT ${COLUMNS}, revision FROM registered_ai_systems WHERE system_id = ?`),
@@ -492,13 +497,15 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
   };
   const reviewOps = createGovernanceReviewOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, StoreError: RegistryStoreError, maxIdAttempts: MAX_ID_ATTEMPTS });
   const driftOps = createDriftMonitoringOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
+  const performanceOps = createPerformanceMonitoringOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const alertOps = createGovernanceAlertOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, reviewStateForMonitoring: reviewOps.reviewStateForMonitoring,
-    readDriftState: driftOps.driftStateForMonitoring, StoreError: RegistryStoreError });
+    readDriftState: driftOps.driftStateForMonitoring, readPerformanceState: performanceOps.performanceStateForMonitoring, StoreError: RegistryStoreError });
 
   return {
     ...reviewOps,
     ...alertOps,
     ...driftOps,
+    ...performanceOps,
 
     status() {
       if (!available) return { available: false, recordCount: 0 };

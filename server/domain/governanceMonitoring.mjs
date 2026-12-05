@@ -13,7 +13,7 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
@@ -44,12 +44,26 @@ const TYPE_TEXT = Object.freeze({ NUMERIC: 'numeric input feature', CATEGORICAL:
 const fmt = (x) => (Number.isFinite(x) ? x.toFixed(4) : String(x));
 
 /**
+ * QUICKWIN-18: performance / fairness rule of a stored finding — decided by the check type, the stored task
+ * type and the metric, never by a column or group name. @param {{ checkType: string, taskType: string, metricId: string }} f
+ */
+export function performanceRuleFor(f) {
+  if (f.checkType === 'PERFORMANCE_COMPARISON') return f.taskType === 'REGRESSION' ? 'GMR-PERF-002' : 'GMR-PERF-001';
+  if (f.metricId === 'EO_DIFFERENCE') return 'GMR-FAIR-002';
+  if (f.metricId === 'FPR_DIFFERENCE') return 'GMR-FAIR-003';
+  return 'GMR-FAIR-001';
+}
+const PERF_METRIC_TEXT = Object.freeze({ ACCURACY: 'accuracy', PRECISION: 'precision', RECALL: 'recall', SPECIFICITY: 'specificity', F1: 'F1', BALANCED_ACCURACY: 'balanced accuracy', MAE: 'MAE', RMSE: 'RMSE',
+  DP_DIFFERENCE: 'demographic parity difference', DP_RATIO: 'demographic parity ratio', EO_DIFFERENCE: 'equal opportunity (TPR) difference', FPR_DIFFERENCE: 'false positive rate difference' });
+
+/**
  * @typedef {{
  *   system: { id: string, name: string, lifecycleStage: string, revision: number },
  *   registry: { record: Record<string, any>, revision: number, mappings: any[], evidence: any[], integrity: Map<string, { eventId: string, result: string, checkedAt: string }>, unreadableRecords: number } | null,
  *   assessment: { available: boolean, record: Record<string, any> | null },
  *   reviews: { available: boolean, total: number, open: Array<{ review: Record<string, any>, baseline: Record<string, any> | null, findings: Array<Record<string, any>> }> },
  *   drift?: { available: boolean, results: Array<Record<string, any>> },
+ *   performance?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -164,9 +178,11 @@ export function evaluateConditions(snapshots) {
 
     // QUICKWIN-17 GMR-DRFT-001..004 — latest VALID stored drift result per configured feature/metric. The
     // snapshot never contains insufficient / invalid / failed results, so such windows cannot clear an alert.
+    // QUICKWIN-18 hardening: a snapshot WITHOUT drift state (provider missing) is unavailable, never "no findings",
+    // so it can never clear an existing drift alert.
     const d = s.drift;
-    if (d && !d.available) skip(s, [...DRIFT_RULE_IDS]);
-    else if (d) {
+    if (!d || !d.available) skip(s, [...DRIFT_RULE_IDS]);
+    else {
       for (const r of d.results) {
         records++;
         if (r.outcome !== 'DRIFT_THRESHOLD_EXCEEDED') continue;
@@ -181,6 +197,41 @@ export function evaluateConditions(snapshots) {
             featureName: String(r.featureName), featureType: String(r.featureType), metricId: String(r.metricId), metricVersion: String(r.metricVersion), metricValue: Number(r.score), threshold: Number(r.threshold),
             referenceCount: Number(r.referenceCount), currentCount: Number(r.currentCount), referenceMissingRate: Number(r.referenceMissingRate), currentMissingRate: Number(r.currentMissingRate),
             evaluatedAt: String(r.evaluatedAt), windowSha256: String(r.sourceSha256) });
+      }
+    }
+
+    // QUICKWIN-18 GMR-PERF-001..002 / GMR-FAIR-001..003 — latest VALID stored finding per configured check. The
+    // snapshot never contains insufficient / not-evaluable findings, so such evaluations cannot clear an alert; a
+    // missing or unreadable provider skips the rules (alerts kept, never cleared).
+    const p = s.performance;
+    if (!p || !p.available) skip(s, [...PERFORMANCE_RULE_IDS]);
+    else {
+      for (const f of p.results) {
+        records++;
+        if (f.outcome !== 'THRESHOLD_EXCEEDED') continue;
+        const ruleId = performanceRuleFor(/** @type {any} */ (f));
+        const metric = PERF_METRIC_TEXT[/** @type {'F1'} */ (f.metricId)] ?? String(f.metricId);
+        const v = Number(f.value), th = Number(f.threshold);
+        const fairness = f.checkType === 'FAIRNESS_DISPARITY';
+        const thText = f.comparison === 'RATIO_OUTSIDE_BAND' ? `outside [${fmt(th)}, ${fmt(Number(f.thresholdUpper))}]` : f.comparison === 'ABSOLUTE_MAX' ? `> bound ${fmt(th)}` : `> ${fmt(th)}`;
+        const what = fairness ? `${metric} of group “${f.groupValue}” vs reference group “${f.referenceGroup}”`
+          : f.comparison === 'ABSOLUTE_DECREASE' ? `${metric} decrease versus the recorded reference` : f.comparison === 'RELATIVE_INCREASE' ? `${metric} relative increase versus the recorded reference` : `${metric} (absolute bound)`;
+        const title = fairness ? `Fairness metric threshold exceeded: ${metric} (${f.groupValue} vs ${f.referenceGroup}) ${fmt(v)} ${thText}`
+          : `Performance deterioration detected: ${metric} ${f.comparison === 'ABSOLUTE_MAX' ? fmt(v) : `change ${fmt(v)}`} ${thText}`;
+        const interpretation = fairness
+          ? 'A recorded statistical disparity under the stated configuration — not proof of unfairness, discrimination or legal noncompliance; other fairness definitions may disagree and no statistical significance is claimed.'
+          : 'A recorded performance finding against a Recorded Performance Reference — not proof of model failure or of business impact; outcome labels are supplied data and were not independently verified.';
+        add(ruleId, s, `${f.configurationId}:${f.checkKey}`, String(f.evaluationId), `${f.evaluationId}|${f.checkKey}`, title,
+          `Evaluation ${f.evaluationId} of window ${f.windowId} (${f.periodStart} – ${f.periodEnd}) for model “${clip(f.modelName, 80)}” version ${f.modelVersion} found ${what} = ${fmt(v)}, ${thText} (configured internal threshold; reference ${f.referenceId}, configuration revision ${f.configurationRevision}). ${interpretation} Monitoring does not change the risk decision, authorization, mappings, evidence or reviews.`,
+          { aiSystemId: sys.id, configurationId: String(f.configurationId), configurationRevision: Number(f.configurationRevision), modelName: clip(f.modelName, 100), modelVersion: String(f.modelVersion), taskType: String(f.taskType),
+            evaluationId: String(f.evaluationId), windowId: String(f.windowId), referenceEvaluationId: String(f.referenceId), periodStart: String(f.periodStart), periodEnd: String(f.periodEnd),
+            checkType: String(f.checkType), checkKey: String(f.checkKey), metricId: String(f.metricId), metricVersion: String(f.metricVersion), comparison: String(f.comparison),
+            groupId: f.groupValue ?? null, referenceGroupId: f.referenceGroup ?? null, metricValue: v, threshold: th, thresholdUpper: f.thresholdUpper ?? null,
+            currentValue: f.currentValue ?? null, referenceValue: f.referenceValue ?? null, evaluatedRecords: Number(f.evaluatedCount), groupObservations: f.support?.groupObservations ?? null,
+            referenceGroupObservations: f.support?.referenceObservations ?? null, groupDenominator: f.support?.groupDenominator ?? null, referenceGroupDenominator: f.support?.referenceDenominator ?? null,
+            evaluatedAt: String(f.evaluatedAt), sourceSha256: String(f.sourceSha256), interpretation,
+            // A later configuration revision never clears a recorded breach; it is only reported here.
+            currentConfigurationRevision: f.currentConfigurationRevision ?? null, checkCurrentlyConfigured: f.checkCurrentlyConfigured ?? null, recordedUnderCurrentSchema: f.recordedUnderCurrentSchema ?? null });
       }
     }
   }

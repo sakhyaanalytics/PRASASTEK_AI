@@ -18,6 +18,10 @@
  * Monitoring never writes to assessments, mappings, evidence, reviews, owner, lifecycle or authorization.
  * QUICKWIN-17: drift rules read the latest VALID stored drift result per monitored feature from the same
  * registry transaction; datasets are never re-parsed and statistics are never recomputed here.
+ * QUICKWIN-18: performance & fairness rules read the latest VALID stored finding per configured check from the
+ * same transaction. Hardening: a snapshot whose drift or performance state is missing (provider not attached)
+ * or unreadable is treated as SOURCE_UNAVAILABLE for those rules — never as "available with no findings" — so
+ * it cannot clear an existing alert, and the run is reported PARTIAL.
  */
 import {
   ALERT_ERROR_CATALOG, MONITORING_RULES, RULESET_ID, RULESET_VERSION, MONITORING_BOUNDARY, ALERT_PROVENANCE, ALERT_ID_PATTERN, ALERT_EVENT_CAPACITY, RUN_ERRORS_MAX,
@@ -27,7 +31,7 @@ import { evaluateConditions, reconcileAlerts } from '../domain/governanceMonitor
 
 const E = ALERT_ERROR_CATALOG;
 const ASSESSMENT_RECHECK_ATTEMPTS = 3;
-const SECTION_BY_SOURCE = Object.freeze({ RISK_ASSESSMENT: 'assessment', CONTROL_MAPPING: 'controls', EVIDENCE: 'evidence', GOVERNANCE_REVIEW: 'reviews', REGISTERED_SYSTEM: 'system', DRIFT_EVALUATION: 'drift' });
+const SECTION_BY_SOURCE = Object.freeze({ RISK_ASSESSMENT: 'assessment', CONTROL_MAPPING: 'controls', EVIDENCE: 'evidence', GOVERNANCE_REVIEW: 'reviews', REGISTERED_SYSTEM: 'system', DRIFT_EVALUATION: 'drift', PERFORMANCE_EVALUATION: 'performance' });
 
 /**
  * @param {{
@@ -96,14 +100,16 @@ export function createGovernanceMonitoringService({ store, resolveSystem, latest
               if (!s.registry) { errors.push(`Registry records of ${s.systemId} could not be read; its alerts were not evaluated.`); continue; }
               if (s.registry.unreadableRecords > 0) errors.push(`Some control mapping or evidence records of ${s.systemId} could not be read completely; dependent rules were not evaluated for it.`);
               if (!s.reviews.available) errors.push(`Governance reviews of ${s.systemId} could not be read; review rules were not evaluated for it.`);
-              if (s.drift && !s.drift.available) errors.push(`Stored drift results of ${s.systemId} could not be read; drift rules were not evaluated for it and its drift alerts were not cleared.`);
+              if (!s.drift || !s.drift.available) errors.push(`Stored drift results of ${s.systemId} could not be read; drift rules were not evaluated for it and its drift alerts were not cleared.`);
+              if (!s.performance || !s.performance.available) errors.push(`Stored performance and fairness findings of ${s.systemId} could not be read; performance and fairness rules were not evaluated for it and their alerts were not cleared.`);
               const rec = s.registry.record;
               snapshots.push({
                 system: { id: s.systemId, name: String(rec.name), lifecycleStage: String(rec.lifecycleStage), revision: Number(s.registry.revision) },
                 registry: s.registry,
                 assessment: assess.ok ? { available: true, record: assess.bySystem?.get(s.systemId) ?? null } : { available: false, record: null },
                 reviews: s.reviews,
-                drift: s.drift ?? { available: true, results: [] },
+                drift: s.drift ?? { available: false, results: [] },
+                performance: s.performance ?? { available: false, results: [] },
               });
             }
             const ev = evaluateConditions(snapshots);

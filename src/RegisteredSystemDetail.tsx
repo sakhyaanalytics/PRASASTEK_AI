@@ -20,6 +20,7 @@ import type {ReviewListItem} from './governanceReviewClient.d.mts';
 import RegisteredSystemAlerts from './RegisteredSystemAlerts';
 import type {AlertSection} from './governanceAlertClient.d.mts';
 import RegisteredSystemDrift from './RegisteredSystemDrift';
+import RegisteredSystemPerformance from './RegisteredSystemPerformance';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -44,7 +45,10 @@ import RegisteredSystemDrift from './RegisteredSystemDrift';
 
 // QUICKWIN-17 — adds the Model & Data Drift Monitoring section (configuration, recorded baseline, windows,
 // server-calculated results, drilldown, history). A drift alert opened from Monitoring focuses its evaluation.
-const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title'};
+// QUICKWIN-18 — adds the Model Performance & Fairness section (configuration, recorded performance reference,
+// labelled evaluation windows, confusion matrix, subgroup disparities, drilldown, history). A performance or fairness
+// alert opened from Monitoring focuses its evaluation.
+const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title', performance: 'pf-section-title'};
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -66,7 +70,7 @@ interface Props {
   backLabel?: string;
   /** QUICKWIN-16: section holding the source record of the alert this view was opened from. */
   focusSection?: AlertSection | null;
-  /** QUICKWIN-17: record (e.g. drift evaluation id) of the alert this view was opened from. */
+  /** QUICKWIN-17 / 18: record (drift or performance evaluation id) of the alert this view was opened from. */
   focusRecordId?: string | null;
   /** QUICKWIN-16: open Governance Monitoring filtered to this system's alerts. */
   onOpenMonitoring?: (systemId: string) => void;
@@ -240,6 +244,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
       <RegisteredSystemControls key={'gc-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onOpenAssessment={openAssessment} evidenceByMapping={evidence ? evidenceByMapping(evidence) : null}/>
       <RegisteredSystemEvidence key={'ev-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onRecords={setEvidence}/>
       <RegisteredSystemDrift key={'dm-' + record.id} record={current} focusEvaluationId={focusSection === 'drift' ? focusRecordId : null} onEvaluated={() => setDriftRuns(n => n + 1)}/>
+      <RegisteredSystemPerformance key={'pf-' + record.id} record={current} focusEvaluationId={focusSection === 'performance' ? focusRecordId : null} onEvaluated={() => setDriftRuns(n => n + 1)}/>
       <RegisteredSystemReviews key={'gr-' + record.id} record={current} badge={badge} contextKey={reviewContextKey} onRecords={setReviews} onBackToRegistry={onBack}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>

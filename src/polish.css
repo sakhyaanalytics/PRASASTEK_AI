@@ -938,3 +938,46 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 @media (max-width:900px){.dm-window-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-bar-row{grid-template-columns:minmax(90px,1fr) minmax(0,1.6fr) auto}}
 @media (max-width:600px){.dm-thresholds,.dm-window-grid{grid-template-columns:1fr}.dm-bar-row{grid-template-columns:1fr}.dm-feature-row{grid-template-columns:1fr auto}}
 @media (forced-colors:active){.dm-bar,.dm-key{forced-color-adjust:none}.dm-bar-cur,.dm-key-cur{background:Highlight}.dm-bar-ref,.dm-key-ref{background:GrayText}}
+/* ---- QUICKWIN-18 Model Performance & Fairness (reuses the dm-* drift language; colour is never the only cue) ---- */
+.pf-label-note{margin:0 0 var(--sp-3);padding:10px var(--sp-3);border:1px dashed var(--border-strong);border-radius:var(--radius-sm);background:var(--bg-panel-alt);color:var(--ink-muted);font-size:var(--fs-meta-sm)}
+.pf-label-note b{color:var(--ink-900)}
+.pf-fieldset{border:1px solid var(--border);border-radius:var(--radius-sm);padding:var(--sp-2) var(--sp-3);margin:0;display:grid;gap:var(--sp-2);min-width:0}
+.pf-fieldset legend{font-weight:var(--fw-semibold);padding:0 4px}
+.pf-fieldset legend small{font-weight:var(--fw-regular);color:var(--ink-muted)}
+.pf-fieldset .reg-grid label,.pf-fieldset .dm-thresholds label{min-width:0}
+.pf-check{display:flex;gap:8px;align-items:center;font-weight:var(--fw-semibold)}
+.pf-h5{margin:var(--sp-3) 0 var(--sp-2);font-size:1rem}
+.pf-h5 small{font-weight:var(--fw-regular);color:var(--ink-muted)}
+.pf-h6{margin:var(--sp-3) 0 var(--sp-1);font-size:var(--fs-meta)}
+.pf-perf-grid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:var(--sp-3);align-items:start}
+.pf-confusion{width:100%;min-width:0;table-layout:fixed} /* a 2×2 matrix: override the generic 640px table minimum so it never overlaps the metric cards */
+.pf-perf-grid>*{min-width:0}
+.pf-confusion caption{text-align:left;font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);padding-bottom:6px}
+.pf-confusion th{font-size:var(--fs-micro);white-space:normal;padding:10px 8px}
+.pf-confusion td{text-align:center;vertical-align:middle}
+.pf-confusion td b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.pf-confusion td small{display:block;color:var(--ink-muted);font-size:var(--fs-micro)}
+.pf-cm-good{background:var(--teal-50)}
+.pf-cm-bad{background:var(--status-warn-bg)}
+.pf-metrics{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp-2)}
+.pf-metrics li{border:1px solid var(--border);border-radius:var(--radius-sm);background:white;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.pf-metrics li b{font-size:1.15rem;font-variant-numeric:tabular-nums;color:var(--ink-900)}
+.pf-metrics li small{color:var(--ink-muted);font-size:var(--fs-micro);overflow-wrap:anywhere}
+.pf-metric-name{font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);color:var(--ink-muted)}
+.pf-metric-na{background:var(--bg-panel-alt)!important;border-style:dashed!important}
+.pf-metric-na b{font-size:var(--fs-meta)!important;color:var(--ink-muted)!important}
+.pf-groups{display:grid;gap:var(--sp-2)}
+.pf-group{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:4px var(--sp-2);align-items:center;font-size:var(--fs-meta-sm)}
+.pf-group .dm-bar-label{grid-row:span 3}
+.pf-bar-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,auto);gap:var(--sp-2);align-items:center;min-width:0}
+.pf-bar{display:block;height:9px;min-width:2px;border-radius:0 4px 4px 0}
+.pf-bar-0,.pf-key-0{background:#0b746f}
+.pf-bar-1,.pf-key-1{background:#7c3aed}
+.pf-bar-2,.pf-key-2{background:#b45309}
+.pf-bar-na{font-size:var(--fs-micro);color:var(--ink-muted);border:1px dashed var(--border-strong);border-radius:var(--radius-sm);padding:0 6px;justify-self:start}
+.pf-groups-table td,.pf-findings td{vertical-align:top;font-variant-numeric:tabular-nums}
+.pf-limits{margin-top:var(--sp-3);font-size:var(--fs-meta-sm)}
+.pf-limits summary{cursor:pointer;color:var(--teal-text);font-weight:var(--fw-semibold)}
+.pf-limits ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+@media (max-width:900px){.pf-perf-grid{grid-template-columns:1fr}.pf-group{grid-template-columns:1fr}.pf-group .dm-bar-label{grid-row:auto}}
+@media (forced-colors:active){.pf-bar,.dm-key{forced-color-adjust:none}.pf-bar-0,.pf-key-0{background:Highlight}.pf-bar-1,.pf-key-1{background:GrayText}.pf-bar-2,.pf-key-2{background:CanvasText}}

@@ -25,14 +25,16 @@ import { FORBIDDEN_CHARS, normalizeText, REGISTERED_ID_PATTERN, isRevision } fro
 export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
 // QUICKWIN-17: ruleset extended with four model & data drift rules (GMR-DRFT-001..004). The eight QUICKWIN-16
 // rules keep their ids, versions and definitions unchanged; their stored rule rows are never rewritten.
-export const RULESET_VERSION = '2026.12-qw17.1';
+// QUICKWIN-18: ruleset extended with two performance rules (GMR-PERF-001..002) and three subgroup fairness rules
+// (GMR-FAIR-001..003). The twelve QUICKWIN-16/17 rules keep their ids, versions and definitions byte-for-byte.
+export const RULESET_VERSION = '2026.12-qw18.1';
 
 export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
 export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
-export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT']);
-export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION']);
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION']);
 export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
-export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON']);
 export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
 export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
 /** Derived display status (from condition + acknowledgment). */
@@ -124,8 +126,43 @@ export const MONITORING_RULES = Object.freeze([
     triggerCondition: 'Latest valid stored MISSING_RATE_SHIFT result of a currently configured column has outcome DRIFT_THRESHOLD_EXCEEDED.',
     clearCondition: 'A successful evaluation finds a newer valid stored result below the threshold, or the column is no longer configured. Windows with too few rows never clear it.',
   }),
+  // ---- QUICKWIN-18 model performance & subgroup fairness rules. They read the latest VALID stored finding per
+  // configured check (never datasets; never insufficient / not-evaluable findings). A breach is a recorded
+  // statistical finding under a stated configuration — not a final governance decision, proof of model failure,
+  // discrimination or legal noncompliance, and its absence does not establish fairness.
+  Object.freeze({
+    ruleId: 'GMR-PERF-001', version: 1, name: 'Classification performance deterioration', category: 'MODEL_PERFORMANCE', sourceType: 'PERFORMANCE_EVALUATION', severity: 'WARNING', correlation: 'MONITORED_METRIC', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a binary classifier shows a configured metric (accuracy, precision, recall, specificity, F1 or balanced accuracy) below its Recorded Performance Reference by more than the configured internal tolerance (absolute proportion points). Outcome labels are supplied data, not independently verified.',
+    triggerCondition: 'Latest valid stored PERFORMANCE_COMPARISON finding (reference − current) of a currently monitored classification metric has outcome THRESHOLD_EXCEEDED (deterioration > configured tolerance).',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding within the tolerance, or the metric is no longer monitored under the current configuration schema. Insufficient-data or not-evaluable evaluations never clear it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-PERF-002', version: 1, name: 'Regression performance deterioration', category: 'MODEL_PERFORMANCE', sourceType: 'PERFORMANCE_EVALUATION', severity: 'WARNING', correlation: 'MONITORED_METRIC', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a regression model shows MAE or RMSE increased beyond the configured relative tolerance versus its Recorded Performance Reference, or above a configured absolute bound (outcome units). Relative and absolute checks are separate findings.',
+    triggerCondition: 'Latest valid stored PERFORMANCE_COMPARISON finding of a currently monitored error metric (MAE / RMSE; relative increase or absolute bound) has outcome THRESHOLD_EXCEEDED.',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding within the tolerance / bound, or the check is no longer configured under the current configuration schema. Insufficient-data or not-evaluable evaluations never clear it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-FAIR-001', version: 1, name: 'Demographic parity disparity', category: 'MODEL_FAIRNESS', sourceType: 'PERFORMANCE_EVALUATION', severity: 'WARNING', correlation: 'GROUP_COMPARISON', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation shows a selection-rate disparity between a configured group and the configured reference group beyond an internal threshold (absolute difference, or a configured parity-ratio band). A recorded statistical disparity — not proof of unfairness, discrimination or legal noncompliance.',
+    triggerCondition: 'Latest valid stored DP_DIFFERENCE (|SR(group) − SR(reference)| > threshold) or DP_RATIO (ratio outside the configured band) finding of a currently configured group comparison has outcome THRESHOLD_EXCEEDED. Both groups met the configured minimum support.',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding within the threshold, or the group comparison is no longer configured under the current schema. Insufficient group support never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-FAIR-002', version: 1, name: 'Equal opportunity disparity', category: 'MODEL_FAIRNESS', sourceType: 'PERFORMANCE_EVALUATION', severity: 'WARNING', correlation: 'GROUP_COMPARISON', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation shows |TPR(group) − TPR(reference)| above the configured internal threshold, where both groups had at least the configured number of actual positive outcomes. A recorded statistical disparity — not a legal determination.',
+    triggerCondition: 'Latest valid stored EO_DIFFERENCE finding of a currently configured group comparison has outcome THRESHOLD_EXCEEDED.',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding within the threshold, or the comparison is no longer configured under the current schema. Insufficient positive-label support never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-FAIR-003', version: 1, name: 'False positive rate disparity', category: 'MODEL_FAIRNESS', sourceType: 'PERFORMANCE_EVALUATION', severity: 'WARNING', correlation: 'GROUP_COMPARISON', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation shows |FPR(group) − FPR(reference)| above the configured internal threshold, where both groups had at least the configured number of actual negative outcomes. A recorded statistical disparity — not a legal determination.',
+    triggerCondition: 'Latest valid stored FPR_DIFFERENCE finding of a currently configured group comparison has outcome THRESHOLD_EXCEEDED.',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding within the threshold, or the comparison is no longer configured under the current schema. Insufficient negative-label support never clears it.',
+  }),
 ]);
 export const DRIFT_RULE_IDS = Object.freeze(['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
+export const PERFORMANCE_RULE_IDS = Object.freeze(['GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003']);
 export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
 /** @param {string} id */
 export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
@@ -147,7 +184,7 @@ export const ALERT_PROVENANCE = Object.freeze({
   label: 'Governance Alerts',
   storage: 'local-sqlite-database',
   durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
-  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
 });
 
 // ---- bounds -------------------------------------------------------------------------------------

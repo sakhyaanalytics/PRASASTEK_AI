@@ -42,6 +42,8 @@ import {createGovernanceMonitoringService} from './application/governanceMonitor
 import {createMonitoringScheduler} from './application/governanceMonitoringScheduler.mjs';
 import {ALERT_ERROR_CATALOG, ALERT_PROVENANCE, MONITORING_BOUNDARY, MONITORING_INTERVAL, resolveMonitoringInterval, validateEvaluationRequest} from './contracts/governanceAlertContract.mjs';
 import {createDriftMonitoringService} from './application/driftMonitoringService.mjs';
+import {createPerformanceMonitoringService} from './application/performanceMonitoringService.mjs';
+import {PERF_ERROR_CATALOG,PERF_PROVENANCE,PERF_LIMITS,PERF_MAX_REQUEST_BYTES,DEFAULT_CLASSIFICATION_THRESHOLDS,DEFAULT_REGRESSION_THRESHOLDS,DEFAULT_FAIRNESS_THRESHOLDS,DEFAULT_MINIMUM_SUPPORT,DEFAULT_MINIMUM_SAMPLES as PERF_DEFAULT_MINIMUM_SAMPLES,RANGES as PERF_RANGES,TASK_TYPES,LABEL_STATEMENT} from './contracts/performanceMonitoringContract.mjs';
 import {DRIFT_ERROR_CATALOG, DRIFT_PROVENANCE, DRIFT_LIMITS, DRIFT_MAX_REQUEST_BYTES, DEFAULT_THRESHOLDS, THRESHOLD_RANGES, DEFAULT_MINIMUM_SAMPLES, MINIMUM_SAMPLES_RANGE, DEFAULT_NUMERIC_BINS, NUMERIC_BINS_RANGE, FEATURE_TYPES} from './contracts/driftMonitoringContract.mjs';
 
 const PORT = Number(process.env.PORT || 3001);
@@ -123,6 +125,13 @@ const driftService=createDriftMonitoringService({resolveSystem:id=>registrationS
  onWindowEvaluated:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' Drift alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
 const DRIFT_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/drift-monitoring(?:\/(configurations|baselines|windows|evaluations)(?:\/([^/]+))?)?$/;
 const DRIFT_UPLOAD_ROUTE=/^\/api\/registry\/systems\/[^/]+\/drift-monitoring\/(baselines|windows)$/;
+// QUICKWIN-18: model performance & subgroup fairness monitoring (registry database, same loopback/JSON guard). A newly
+// stored evaluation runs the QUICKWIN-16 evaluation once so performance / fairness alerts use the established engine.
+const perfService=createPerformanceMonitoringService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date(),
+ onEvaluationRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' Performance and fairness alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
+const PERF_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/performance-monitoring(?:\/(configurations|references|windows|evaluations)(?:\/([^/]+))?)?$/;
+const PERF_UPLOAD_ROUTE=/^\/api\/registry\/systems\/[^/]+\/performance-monitoring\/(references|windows)$/;
+const PERF_SETTINGS={limits:PERF_LIMITS,taskTypes:TASK_TYPES,defaults:{classificationThresholds:DEFAULT_CLASSIFICATION_THRESHOLDS,regressionThresholds:DEFAULT_REGRESSION_THRESHOLDS,fairnessThresholds:DEFAULT_FAIRNESS_THRESHOLDS,minimumSupport:DEFAULT_MINIMUM_SUPPORT,minimumSamples:PERF_DEFAULT_MINIMUM_SAMPLES},ranges:PERF_RANGES,labelStatement:LABEL_STATEMENT};
 const DRIFT_SETTINGS={limits:DRIFT_LIMITS,defaults:{thresholds:DEFAULT_THRESHOLDS,minimumSamples:DEFAULT_MINIMUM_SAMPLES,numericBins:DEFAULT_NUMERIC_BINS},ranges:{thresholds:THRESHOLD_RANGES,minimumSamples:MINIMUM_SAMPLES_RANGE,numericBins:NUMERIC_BINS_RANGE},featureTypes:FEATURE_TYPES};
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
@@ -142,7 +151,7 @@ class BodyTooLarge extends Error {}
 function boundedBody(req,limit){return new Promise((resolve,reject)=>{const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>limit)return reject(new BodyTooLarge());const chunks=[];let n=0,over=false;req.on('data',chunk=>{if(over)return;n+=chunk.length;if(n>limit){over=true;chunks.length=0;reject(new BodyTooLarge());return}chunks.push(chunk)});req.on('end',()=>{if(over)return;try{const raw=Buffer.concat(chunks,n).toString('utf8');resolve(raw?JSON.parse(raw):{})}catch(e){reject(e)}});req.on('error',reject)})}
 // Refuse an oversize upload: the rest of the body is discarded (never stored) so the client can read the 413;
 // a client that keeps sending beyond twice the bound is disconnected.
-function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
+function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -407,6 +416,57 @@ function route(req,res,url,b){
   }
   return send(res,404,{error:'API route not found'});
  }
+ // ---- QUICKWIN-18 model performance & subgroup fairness monitoring ----
+ const perfRoute=PERF_ROUTE.exec(url.pathname);
+ if(perfRoute){
+  const [,systemId,kind,itemId]=perfRoute;const E=PERF_ERROR_CATALOG;
+  const fail=o=>send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.evaluationId?{evaluationId:o.evaluationId}:{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail({error:E.METHOD_NOT_ALLOWED})};
+  const noQuery=()=>[...url.searchParams.keys()].length?fail({error:E.INVALID_INPUT}):null;
+  const meta={boundary:perfService.boundary,provenance:PERF_PROVENANCE};
+  if(!kind){
+   if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;
+   const o=perfService.listConfigurations(systemId);if(!o.ok)return fail(o);
+   return send(res,200,{systemId:o.systemId,configurations:o.configurations,methods:perfService.methods,settings:PERF_SETTINGS,...meta});
+  }
+  if(kind==='configurations'){
+   if(!itemId){
+    if(req.method==='GET'){const q=noQuery();if(q)return q;const o=perfService.listConfigurations(systemId);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,configurations:o.configurations,total:o.configurations.length,...meta})}
+    if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;
+    const o=perfService.createConfiguration(systemId,b);if(!o.ok)return fail(o);
+    return send(res,o.status,{configuration:o.configuration,replayed:o.replayed,...meta});
+   }
+   if(req.method==='GET'){const q=noQuery();if(q)return q;const o=perfService.configurationDetail(systemId,itemId);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,configuration:o.configuration,revisions:o.revisions,...meta})}
+   if(req.method!=='PATCH')return notAllowed('GET, PATCH');const q=noQuery();if(q)return q;
+   const o=perfService.updateConfiguration(systemId,itemId,b);if(!o.ok)return fail(o);
+   return send(res,o.status,{configuration:o.configuration,replayed:o.replayed,...meta});
+  }
+  if(kind==='references'){
+   if(!itemId){
+    if(req.method==='GET'){const q=noQuery();if(q)return q;const o=perfService.listReferences(systemId);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,references:o.references,total:o.references.length,...meta})}
+    if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;
+    const o=perfService.recordReference(systemId,b);if(!o.ok)return fail(o);
+    return send(res,o.status,{reference:o.reference,replayed:o.replayed,...meta});
+   }
+   if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;
+   const o=perfService.referenceDetail(systemId,itemId);if(!o.ok)return fail(o);
+   return send(res,200,{systemId:o.systemId,reference:o.reference,...meta});
+  }
+  if(kind==='windows'&&!itemId){
+   if(req.method==='GET'){const o=perfService.listEvaluations(systemId,url.searchParams);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,evaluations:o.evaluations,page:{limit:o.limit,returned:o.evaluations.length,total:o.total},...meta})}
+   if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;
+   const o=perfService.submitWindow(systemId,b);if(!o.ok)return fail(o);
+   return send(res,o.status,{evaluation:o.evaluation,replayed:o.replayed,monitoring:o.monitoring,...meta});
+  }
+  if(kind==='evaluations'){
+   if(req.method!=='GET')return notAllowed('GET');
+   if(!itemId){const o=perfService.listEvaluations(systemId,url.searchParams);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,evaluations:o.evaluations,page:{limit:o.limit,returned:o.evaluations.length,total:o.total},...meta})}
+   const q=noQuery();if(q)return q;
+   const o=perfService.evaluationDetail(systemId,itemId);if(!o.ok)return fail(o);
+   return send(res,200,{systemId:o.systemId,evaluation:o.evaluation,reference:o.reference,configurationRevision:o.configurationRevision,methods:perfService.methods,...meta});
+  }
+  return send(res,404,{error:'API route not found'});
+ }
  // ---- QUICKWIN-16 governance monitoring & alerting ----
  {
   const E=ALERT_ERROR_CATALOG;const fail=(e,extra)=>send(res,e.status,{error:e.message,code:e.code,...(extra||{})});
@@ -504,6 +564,11 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&DRIFT_UPLOAD_ROUTE.test(url.pathname)){
    const E=DRIFT_ERROR_CATALOG;let parsed;
    try{parsed=await boundedBody(req,DRIFT_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+   try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+  }
+  if(req.method==='POST'&&PERF_UPLOAD_ROUTE.test(url.pathname)){
+   const E=PERF_ERROR_CATALOG;let parsed;
+   try{parsed=await boundedBody(req,PERF_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
    try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
   }
   if(req.method==='POST'&&EVIDENCE_UPLOAD_ROUTE.test(url.pathname)){

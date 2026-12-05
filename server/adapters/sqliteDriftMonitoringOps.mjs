@@ -583,6 +583,10 @@ export function createDriftMonitoringOps({ getDb, isAvailable, rollback, StoreEr
      */
     driftStateForMonitoring(systemId) {
       const configs = st().configsFor.all(systemId, DRIFT_LIMITS.configurationsPerSystemMax);
+      // QUICKWIN-18 hardening (QW17 provider): fail closed when the bounded read missed stored configurations —
+      // their results would otherwise look "not configured" and their drift alerts would be cleared.
+      // Configurations are never deleted, so any shortfall is unreadable state. Calculations are unchanged.
+      if (n(st().configCountFor.get(systemId)) !== configs.length) throw new StoreError('UNAVAILABLE');
       /** @type {Map<string, Record<string, any>>} */
       const current = new Map();
       for (const c of configs) {
@@ -597,7 +601,8 @@ export function createDriftMonitoringOps({ getDb, isAvailable, rollback, StoreEr
         const r = toResult(row, false);
         if (!r) throw new StoreError('UNAVAILABLE');
         const rev = current.get(String(row.configuration_id));
-        if (!rev || !rev.features.some((/** @type {any} */ f) => f.name === r.featureName && f.type === r.featureType)) continue; // feature no longer configured
+        if (!rev) throw new StoreError('UNAVAILABLE'); // QUICKWIN-18 hardening: a result of an unread configuration is never "no findings"
+        if (!rev.features.some((/** @type {any} */ f) => f.name === r.featureName && f.type === r.featureType)) continue; // feature no longer configured (QW17 semantics, unchanged)
         if (!windows.has(r.evaluationId)) { const w = /** @type {Record<string, unknown> | undefined} */ (st().windowByEvaluation.get(r.evaluationId)); windows.set(r.evaluationId, w ? toWindow(w) : null); }
         const w = windows.get(r.evaluationId);
         if (!w) throw new StoreError('UNAVAILABLE');

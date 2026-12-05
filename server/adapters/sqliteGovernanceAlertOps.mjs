@@ -137,12 +137,14 @@ function alertsTableSql(name) {
 const ALERT_COLUMN_LIST = 'alert_id, correlation_key, system_id, rule_id, rule_version, severity, category, source_type, source_record_id, source_revision, title, description, context, condition_state, acknowledgment, acknowledged_at, acknowledgment_note, acknowledged_by, actor_verification, evaluation_result, first_detected_at, occurrence, occurrence_detected_at, last_evaluated_at, last_evaluation_id, cleared_at, clear_reason, updated_at, revision';
 
 /**
- * QUICKWIN-17 migration: a governance_alerts table created by QUICKWIN-16 has CHECK lists without the new
- * MODEL_DRIFT category / DRIFT_EVALUATION source type, and SQLite cannot alter a CHECK in place. The table is
+ * QUICKWIN-17 migration (reused by QUICKWIN-18 for MODEL_PERFORMANCE / MODEL_FAIRNESS / PERFORMANCE_EVALUATION):
+ * a governance_alerts table created by an earlier build has CHECK lists without the newer categories / source
+ * types, and SQLite cannot alter a CHECK in place. The table is
  * rebuilt with SQLite's documented procedure (foreign keys off, copy every row with its seq, drop, rename,
  * recreate index and trigger, foreign_key_check, verify row count and content) in ONE transaction. Every alert
  * row, id, revision and sequence is preserved; alert history rows are not touched. Any failure rolls back and
- * leaves the original table unchanged. Must be called OUTSIDE any transaction.
+ * leaves the original table unchanged; the connection's prior foreign-key setting is restored either way. Must
+ * be called OUTSIDE any transaction.
  * @param {import('node:sqlite').DatabaseSync} db
  * @returns {{ rebuilt: boolean, rows: number }}
  */
@@ -151,12 +153,19 @@ export function rebuildAlertTableIfNeeded(db) {
   const sql = String(row?.sql ?? '');
   if (!sql || (RULE_CATEGORIES.every((c) => sql.includes(`'${c}'`)) && SOURCE_TYPES.every((t) => sql.includes(`'${t}'`)))) return { rebuilt: false, rows: 0 };
   const digest = (/** @type {string} */ table) => JSON.stringify(db.prepare(`SELECT seq, ${ALERT_COLUMN_LIST} FROM ${table} ORDER BY seq`).all());
+  // QUICKWIN-18: remember the connection's foreign-key setting and restore exactly that afterwards.
+  const priorForeignKeys = Number(/** @type {any} */ (db.prepare('PRAGMA foreign_keys').get())?.foreign_keys) === 1;
   db.exec('PRAGMA foreign_keys = OFF');
   try {
     db.exec('BEGIN IMMEDIATE');
     try {
       const before = digest('governance_alerts');
       const count = Number(/** @type {any} */ (db.prepare('SELECT COUNT(*) AS n FROM governance_alerts').get()).n);
+      // QUICKWIN-18: also verify, inside the transaction, that no named index / trigger of the table is lost and
+      // the AUTOINCREMENT counter never moves backwards (a lower counter could re-issue an earlier seq).
+      const objects = () => /** @type {any[]} */ (db.prepare("SELECT type || ':' || name AS k FROM sqlite_master WHERE tbl_name = 'governance_alerts' AND type IN ('index', 'trigger') AND sql IS NOT NULL").all()).map((r) => String(r.k)).sort();
+      const sequence = () => { const r = /** @type {any} */ (db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'governance_alerts'").get()); return r ? Number(r.seq) : null; };
+      const objectsBefore = objects(), sequenceBefore = sequence();
       db.exec('DROP TABLE IF EXISTS governance_alerts_qw17_rebuild');
       db.exec(alertsTableSql('governance_alerts_qw17_rebuild'));
       db.exec(`INSERT INTO governance_alerts_qw17_rebuild (seq, ${ALERT_COLUMN_LIST}) SELECT seq, ${ALERT_COLUMN_LIST} FROM governance_alerts ORDER BY seq`);
@@ -164,12 +173,19 @@ export function rebuildAlertTableIfNeeded(db) {
       db.exec('ALTER TABLE governance_alerts_qw17_rebuild RENAME TO governance_alerts');
       db.exec('CREATE INDEX IF NOT EXISTS governance_alerts_by_system ON governance_alerts (system_id, seq)');
       db.exec(ALERT_TRIGGERS);
+      if (sequenceBefore !== null && (sequence() ?? -1) < sequenceBefore) {
+        if (sequence() === null) db.prepare("INSERT INTO sqlite_sequence (name, seq) VALUES ('governance_alerts', ?)").run(sequenceBefore);
+        else db.prepare("UPDATE sqlite_sequence SET seq = ? WHERE name = 'governance_alerts'").run(sequenceBefore);
+      }
       if (digest('governance_alerts') !== before) throw new Error('alert rows changed during rebuild');
+      if (sequenceBefore !== null && sequence() !== sequenceBefore) throw new Error('alert sequence changed during rebuild');
+      const objectsAfter = objects();
+      if (!objectsBefore.every((k) => objectsAfter.includes(k))) throw new Error(`index or trigger lost during rebuild: ${objectsBefore.filter((k) => !objectsAfter.includes(k)).join(', ')}`);
       if (db.prepare('PRAGMA foreign_key_check').all().length > 0) throw new Error('foreign key check failed after rebuild');
       db.exec('COMMIT');
       return { rebuilt: true, rows: count };
     } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
-  } finally { db.exec('PRAGMA foreign_keys = ON'); }
+  } finally { db.exec(`PRAGMA foreign_keys = ${priorForeignKeys ? 'ON' : 'OFF'}`); }
 }
 
 /** Seed the versioned rule definitions (existing versions are never rewritten). @param {import('node:sqlite').DatabaseSync} db */
@@ -206,6 +222,22 @@ const toRun = (r) => ({
 });
 
 /**
+ * QUICKWIN-18 hardening of the optional monitoring providers (drift, performance / fairness): the state is
+ * available ONLY when the provider exists, does not throw and returns an object whose `results` is an array of
+ * objects. Anything else is unavailable, so its rules are skipped and their alerts are never cleared.
+ * @param {((systemId: string) => unknown) | undefined} provider @param {string} systemId
+ * @returns {{ available: boolean, results: Array<Record<string, any>> }}
+ */
+export function providerState(provider, systemId) {
+  if (typeof provider !== 'function') return { available: false, results: [] };
+  let state;
+  try { state = provider(systemId); } catch { return { available: false, results: [] }; }
+  const results = state !== null && typeof state === 'object' ? /** @type {any} */ (state).results : undefined;
+  if (!Array.isArray(results) || !results.every((r) => r !== null && typeof r === 'object' && !Array.isArray(r))) return { available: false, results: [] };
+  return { available: true, results };
+}
+
+/**
  * @param {{
  *   getDb: () => import('node:sqlite').DatabaseSync | null,
  *   isAvailable: () => boolean,
@@ -213,10 +245,11 @@ const toRun = (r) => ({
  *   readRegistryContext: (systemId: string) => any,
  *   reviewStateForMonitoring: (systemId: string) => { total: number, open: any[] },
  *   readDriftState?: (systemId: string) => { results: Array<Record<string, any>> },
+ *   readPerformanceState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -274,7 +307,7 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
   return {
     /**
      * One evaluation: snapshot read, caller decision and all writes in ONE IMMEDIATE transaction.
-     * @param {{ systemLimit: number, decide: (x: { systems: Array<{ systemId: string, registry: any, reviews: { available: boolean, total: number, open: any[] }, drift: { available: boolean, results: Array<Record<string, any>> } }>, existing: Array<{ correlationKey: string, alert: Record<string, any> }>, latestRun: Record<string, any> | null }) =>
+     * @param {{ systemLimit: number, decide: (x: { systems: Array<{ systemId: string, registry: any, reviews: { available: boolean, total: number, open: any[] }, drift: { available: boolean, results: Array<Record<string, any>> }, performance: { available: boolean, results: Array<Record<string, any>> } }>, existing: Array<{ correlationKey: string, alert: Record<string, any> }>, latestRun: Record<string, any> | null }) =>
      *   ({ outcome: string } | { run: Record<string, any>, coalesceInto: string | null, inserts: Array<{ alert: Record<string, any>, correlationKey: string, event: Record<string, any> }>, updates: Array<{ alertId: string, expectedRevision: number, next: Record<string, any>, event: Record<string, any> | null }> }) }} input
      */
     evaluate({ systemLimit, decide }) {
@@ -290,10 +323,13 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           let reviews;
           try { reviews = { available: true, ...reviewStateForMonitoring(systemId) }; } catch { reviews = { available: false, total: 0, open: [] }; }
           // QUICKWIN-17: latest VALID stored drift results only (bounded; no dataset is read or re-evaluated here).
-          /** @type {{ available: boolean, results: Array<Record<string, any>> }} */
-          let drift;
-          try { drift = readDriftState ? { available: true, ...readDriftState(systemId) } : { available: true, results: [] }; } catch { drift = { available: false, results: [] }; }
-          return { systemId, registry, reviews, drift };
+          // QUICKWIN-18 hardening: a MISSING provider, a provider that throws or one that returns anything other
+          // than { results: [...] } is reported unavailable (never "available with no results"), so it can never
+          // clear an existing drift alert.
+          const drift = providerState(readDriftState, systemId);
+          // QUICKWIN-18: latest VALID stored performance / fairness findings only (same rules).
+          const performance = providerState(readPerformanceState, systemId);
+          return { systemId, registry, reviews, drift, performance };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

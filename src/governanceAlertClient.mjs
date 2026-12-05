@@ -31,8 +31,8 @@ export const SEVERITY_LABELS = Object.freeze({ CRITICAL: 'Critical', HIGH: 'High
 export const SEVERITIES = Object.freeze(Object.keys(SEVERITY_LABELS));
 export const STATUS_LABELS = Object.freeze({ OPEN: 'Open', ACKNOWLEDGED: 'Acknowledged — condition still present', CLEARED: 'Cleared by evaluation' });
 export const STATUSES = Object.freeze(Object.keys(STATUS_LABELS));
-export const CATEGORY_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence', GOVERNANCE_REVIEW: 'Governance review', COVERAGE: 'Coverage (informational)', MODEL_DRIFT: 'Model & data drift' });
-export const SOURCE_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence record', GOVERNANCE_REVIEW: 'Governance review', REGISTERED_SYSTEM: 'Registered AI system', DRIFT_EVALUATION: 'Drift evaluation' });
+export const CATEGORY_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence', GOVERNANCE_REVIEW: 'Governance review', COVERAGE: 'Coverage (informational)', MODEL_DRIFT: 'Model & data drift', MODEL_PERFORMANCE: 'Model performance', MODEL_FAIRNESS: 'Subgroup fairness' });
+export const SOURCE_LABELS = Object.freeze({ RISK_ASSESSMENT: 'Risk assessment', CONTROL_MAPPING: 'Control mapping', EVIDENCE: 'Evidence record', GOVERNANCE_REVIEW: 'Governance review', REGISTERED_SYSTEM: 'Registered AI system', DRIFT_EVALUATION: 'Drift evaluation', PERFORMANCE_EVALUATION: 'Performance & fairness evaluation' });
 export const RESULT_LABELS = Object.freeze({ CONDITION_PRESENT: 'Condition present', CONDITION_ABSENT: 'Condition no longer present', SOURCE_UNAVAILABLE: 'Source unavailable — not re-evaluated (not cleared)' });
 export const EVENT_LABELS = Object.freeze({
   DETECTED: 'Condition detected', SOURCE_CHANGED: 'Source record changed (condition still present)', ACKNOWLEDGED: 'Acknowledged locally', CLEARED: 'Cleared by evaluation',
@@ -40,7 +40,7 @@ export const EVENT_LABELS = Object.freeze({
 });
 export const HEALTH_LABELS = Object.freeze({ COMPLETE: 'Complete', PARTIAL: 'Partial — some sources unavailable', FAILED: 'Failed', NOT_EVALUATED: 'Not yet evaluated' });
 export const TRIGGER_LABELS = Object.freeze({ MANUAL: 'Evaluate Now', SCHEDULED: 'Periodic (in-process)', STARTUP: 'Startup catch-up' });
-export const SECTION_LABELS = Object.freeze({ assessment: 'risk assessment', controls: 'governance controls', evidence: 'evidence management', reviews: 'governance review', system: 'system details', drift: 'drift evaluation' });
+export const SECTION_LABELS = Object.freeze({ assessment: 'risk assessment', controls: 'governance controls', evidence: 'evidence management', reviews: 'governance review', system: 'system details', drift: 'drift evaluation', performance: 'performance & fairness evaluation' });
 export const ACK_LIMITATION = 'Acknowledged locally — actor identity not verified';
 export const ACK_NOTE_LIMITS = Object.freeze({ min: 10, max: 500 });
 export const SEVERITY_DISCLAIMER = 'Severity is the configured severity of an internal demonstration monitoring rule — not a risk tier, regulatory classification or compliance determination.';
@@ -188,7 +188,13 @@ export function contextFacts(ctx) {
     modelName: 'Monitored model', modelVersion: 'Model version', configurationId: 'Monitoring configuration', configurationRevision: 'Configuration revision', monitoringBaselineId: 'Recorded monitoring baseline',
     evaluationId: 'Drift evaluation', windowId: 'Monitoring window', windowStart: 'Window start', windowEnd: 'Window end', featureName: 'Monitored column', featureType: 'Column type',
     metricId: 'Metric', metricVersion: 'Metric version', metricValue: 'Metric value', threshold: 'Configured internal threshold', referenceCount: 'Baseline count', currentCount: 'Current count',
-    evaluatedAt: 'Evaluated at', windowSha256: 'Window data SHA-256' };
+    evaluatedAt: 'Evaluated at', windowSha256: 'Window data SHA-256',
+    // QUICKWIN-18 performance / fairness alert references (stored identifiers and the recorded calculation)
+    taskType: 'Model task type', referenceEvaluationId: 'Recorded performance reference', periodStart: 'Evaluation period start', periodEnd: 'Evaluation period end', checkKey: 'Monitored check',
+    comparison: 'Comparison', groupId: 'Group', referenceGroupId: 'Reference group', thresholdUpper: 'Upper band limit', currentValue: 'Current / group value', referenceValue: 'Reference value',
+    evaluatedRecords: 'Evaluated labelled records', groupObservations: 'Group observations', referenceGroupObservations: 'Reference group observations', groupDenominator: 'Group rate denominator',
+    referenceGroupDenominator: 'Reference group rate denominator', sourceSha256: 'Dataset SHA-256', interpretation: 'Supported interpretation' };
+  if (ctx.checkKey !== undefined) label.evaluationId = 'Performance & fairness evaluation';
   for (const [k, l] of Object.entries(label)) if (ctx[k] !== undefined && ctx[k] !== null && typeof ctx[k] !== 'object') out.push([l, String(ctx[k])]);
   if (isObj(ctx.linkedAssessment)) out.push(['Linked assessment (mapping)', `${ctx.linkedAssessment.eventId} · ${ctx.linkedAssessment.decision}`]);
   else if (ctx.mappingId) out.push(['Linked assessment (mapping)', 'None recorded']);
