@@ -247,10 +247,11 @@ export function providerState(provider, systemId) {
  *   readDriftState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readPerformanceState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readLlmRagState?: (systemId: string) => { results: Array<Record<string, any>> },
+ *   readAgentRuntimeState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -332,7 +333,9 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           const performance = providerState(readPerformanceState, systemId);
           // QUICKWIN-19: latest VALID stored LLM / RAG test-case findings of CURRENT evaluations only (same rules).
           const llmRag = providerState(readLlmRagState, systemId);
-          return { systemId, registry, reviews, drift, performance, llmRag };
+          // QUICKWIN-20: stored agentic runtime findings of CURRENT retrospective evaluations only (same rules).
+          const agentRuntime = providerState(readAgentRuntimeState, systemId);
+          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

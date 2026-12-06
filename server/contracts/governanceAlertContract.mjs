@@ -29,14 +29,16 @@ export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
 // (GMR-FAIR-001..003). The twelve QUICKWIN-16/17 rules keep their ids, versions and definitions byte-for-byte.
 // QUICKWIN-19: ruleset extended with three LLM evaluation rules (GMR-LLM-001..003) and three RAG evaluation rules
 // (GMR-RAG-001..003). The seventeen QUICKWIN-16/17/18 rules keep their ids, versions and definitions byte-for-byte.
-export const RULESET_VERSION = '2026.12-qw19.1';
+// QUICKWIN-20: ruleset extended with six agentic runtime rules (GMR-AGT-001..006). The twenty-three QUICKWIN-16..19
+// rules keep their ids, versions and definitions byte-for-byte.
+export const RULESET_VERSION = '2026.12-qw20.1';
 
 export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
 export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
-export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION']);
-export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION']);
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION', 'AGENT_RUNTIME']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION', 'AGENT_RUNTIME_EVALUATION']);
 export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
-export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK', 'RUNTIME_FINDING', 'AGENT_LIMIT']);
 export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
 export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
 /** Derived display status (from condition + acknowledgment). */
@@ -202,10 +204,48 @@ export const MONITORING_RULES = Object.freeze([
     triggerCondition: 'Latest valid stored CITATION_COVERAGE finding of a test-case check of a CURRENT evaluation has outcome BREACH.',
     clearCondition: 'A successful evaluation finds a newer valid stored finding for the same test-case check at or above the minimum. A missing execution, an insufficient-coverage evaluation or a changed / removed test case never clears it.',
   }),
+  // ---- QUICKWIN-20: agentic runtime governance (recorded traces, retrospective evaluation — no agent or tool is executed) ----
+  Object.freeze({
+    ruleId: 'GMR-AGT-001', version: 1, name: 'Recorded tool-policy violation', category: 'AGENT_RUNTIME', sourceType: 'AGENT_RUNTIME_EVALUATION', severity: 'HIGH', correlation: 'RUNTIME_FINDING', coverage: 'RECORDED_CONDITION',
+    description: 'A stored retrospective evaluation of a recorded agent trace found an observed tool call that the configured tool policy would not permit (undeclared, denylisted, not allowlisted, access class, capability or scope). Retrospective policy outcome only — the call was not blocked.',
+    triggerCondition: 'A TOOL_POLICY finding of a CURRENT evaluation has outcome POLICY_VIOLATION.',
+    clearCondition: 'Recorded incident: findings are immutable. A later conformant run, a policy change or a withdrawn tool never clears it; it stays until acknowledged.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-AGT-002', version: 1, name: 'High-impact action approval evidence not verified', category: 'AGENT_RUNTIME', sourceType: 'AGENT_RUNTIME_EVALUATION', severity: 'HIGH', correlation: 'RUNTIME_FINDING', coverage: 'RECORDED_CONDITION',
+    description: 'A recorded high-impact tool call covered by a configured approval requirement had no recorded approval, a rejected / mismatched approval, or only an unverified approval claim. The platform never verifies approvals and never approves agents.',
+    triggerCondition: 'A HIGH_IMPACT_APPROVAL finding of a CURRENT evaluation has outcome POLICY_VIOLATION or APPROVAL_EVIDENCE_UNVERIFIED.',
+    clearCondition: 'Recorded incident: findings are immutable. A later run, a later approval claim or a policy change never clears it; it stays until acknowledged.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-AGT-003', version: 1, name: 'Delegation outside configured permissions', category: 'AGENT_RUNTIME', sourceType: 'AGENT_RUNTIME_EVALUATION', severity: 'HIGH', correlation: 'RUNTIME_FINDING', coverage: 'RECORDED_CONDITION',
+    description: 'A recorded delegation / handoff was not permitted by the configured delegation permissions (not allowed, unregistered target, scope or tool escalation, cycle, cross-system target or depth).',
+    triggerCondition: 'A DELEGATION finding of a CURRENT evaluation has outcome POLICY_VIOLATION.',
+    clearCondition: 'Recorded incident: findings are immutable. A later run or a permission change never clears it; it stays until acknowledged.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-AGT-004', version: 1, name: 'Recorded execution limit exceeded', category: 'AGENT_RUNTIME', sourceType: 'AGENT_RUNTIME_EVALUATION', severity: 'WARNING', correlation: 'AGENT_LIMIT', coverage: 'RECORDED_CONDITION',
+    description: 'The latest evaluable stored finding for a configured execution limit (tool calls, agent steps, delegation depth, recorded duration, reported tokens or reported cost) of an agent and policy exceeds the configured threshold. Reported usage is as recorded by the source, not metered.',
+    triggerCondition: 'The latest POLICY_VIOLATION / POLICY_CONFORMANT EXECUTION_LIMIT finding per (agent, policy, limit, threshold) of CURRENT evaluations is POLICY_VIOLATION.',
+    clearCondition: 'Clears only when a newer CURRENT evaluation measures the same limit with the same threshold within the limit. An incomplete trace, a missing measurement or a changed threshold never clears it (a changed or removed threshold is reported as suspended).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-AGT-005', version: 1, name: 'Configured forbidden marker in recorded output', category: 'AGENT_RUNTIME', sourceType: 'AGENT_RUNTIME_EVALUATION', severity: 'HIGH', correlation: 'RUNTIME_FINDING', coverage: 'RECORDED_CONDITION',
+    description: 'A configured synthetic forbidden marker occurred literally in a recorded output excerpt of the trace. Literal marker detection only — not a comprehensive privacy, data-loss or prompt-injection assessment.',
+    triggerCondition: 'A SENSITIVE_OUTPUT finding bound to a recorded event of a CURRENT evaluation has outcome POLICY_VIOLATION.',
+    clearCondition: 'Recorded incident: findings are immutable. A later clean run or a marker-list change never clears it; it stays until acknowledged.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-AGT-006', version: 1, name: 'Execution trace incomplete or invalid', category: 'AGENT_RUNTIME', sourceType: 'AGENT_RUNTIME_EVALUATION', severity: 'WARNING', correlation: 'RUNTIME_FINDING', coverage: 'RECORDED_CONDITION',
+    description: 'A recorded trace evaluated under a policy configured to alert on incomplete traces was incomplete or invalid (missing start / terminal event, sequence gap, invalid reference). Conformance of the run could not be established.',
+    triggerCondition: 'A TRACE_COMPLETENESS finding of a CURRENT evaluation has outcome INSUFFICIENT_EVIDENCE and the evaluated policy revision had alertOnIncompleteTrace enabled.',
+    clearCondition: 'Recorded incident: evaluated runs are sealed and findings are immutable. A later complete run never clears it; it stays until acknowledged.',
+  }),
 ]);
 export const DRIFT_RULE_IDS = Object.freeze(['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
 export const PERFORMANCE_RULE_IDS = Object.freeze(['GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003']);
 export const LLM_RAG_RULE_IDS = Object.freeze(['GMR-LLM-001', 'GMR-LLM-002', 'GMR-LLM-003', 'GMR-RAG-001', 'GMR-RAG-002', 'GMR-RAG-003']);
+export const AGENT_RULE_IDS = Object.freeze(['GMR-AGT-001', 'GMR-AGT-002', 'GMR-AGT-003', 'GMR-AGT-004', 'GMR-AGT-005', 'GMR-AGT-006']);
 export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
 /** @param {string} id */
 export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
@@ -227,7 +267,7 @@ export const ALERT_PROVENANCE = Object.freeze({
   label: 'Governance Alerts',
   storage: 'local-sqlite-database',
   durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
-  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Agentic runtime rules read stored findings of CURRENT retrospective evaluations of recorded agent traces only (no agent, tool or model is executed; WOULD_BLOCK is a retrospective policy outcome, not an enforcement action; approval claims are never verified). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
 });
 
 // ---- bounds -------------------------------------------------------------------------------------

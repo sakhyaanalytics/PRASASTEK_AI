@@ -1296,3 +1296,38 @@ Branch `feature/quickwin-19-llm-rag-governance`, base `b48a76e` (QUICKWIN-18). N
 - UI: "LLM & RAG Governance" on the registered-system detail (facts, configuration form, prompt governance with text diff, knowledge sources / documents (JSON + CSV) / snapshots, suite workspace with JSON preview, recorded-execution upload with key matching, dashboard with counts and metric means with n, reference comparison, per-test results, keyboard drilldown with inert recorded text and retrieval / citation provenance, history); LLM / RAG alerts in the existing register with provenance facts and navigation. Visual review fix: stacked labels and full-width cards.
 - Tests updated (extended, not weakened): rule catalog 17→23 with a third pin; registry table inventory +18; rule count / ruleset version in the QW16 and QW18 API tests.
 - Tests: API 578, Web 214, UI 246 = 1038 (baseline 998; +40). Typecheck (app/server/test), lint, build, secret scan, `git diff --check` pass. Chrome: 48/48 at 1440/820 incl. hard restart. Baseline note: one QW18 API test showed a pre-existing intermittent restart timeout under parallel load (passed 3/3 alone, and in every later full run). Evidence: `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW19_verification_evidence\`.
+
+## QUICKWIN-20 — Enterprise agentic runtime governance of recorded traces (2026-12-06) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-20-agentic-runtime-governance`, base `4aa8345` (QUICKWIN-19). Not committed, pushed or deployed. Retrospective evaluation of RECORDED agent traces only: no live enforcement, tool interception, orchestration or model call. `WOULD_BLOCK` is a policy-evaluation outcome only. Approval claims are never verified.
+
+- **Pure domain** (`server/domain/agentRuntimeEvaluation.mjs`, `agent-runtime-eval-v1`):
+  - Trace reconstruction by sequence, with trace states COMPLETE_RECORDED / FAILED_RECORDED / INCOMPLETE / INVALID / NOT_EVALUATED. Missing events are never inferred.
+  - Tool policy: allowlist, denylist (deny overrides), agent scope.
+  - Delegation: permission, scope and tool escalation, depth, cycles, cross-system.
+  - High-impact approval evidence: never verified; at best REPORTED_UNVERIFIED.
+  - Execution limits: tool calls, steps, depth, duration, reported tokens and cost. Missing usage is INSUFFICIENT_EVIDENCE.
+  - Configured forbidden markers, masked in details.
+- **Contract** (`agentRuntimeContract.mjs`): refuses forged results, outcomes, approvals, verification, actors, fetch / URL fields, executable code fields and credential-shaped values.
+- **SQLite** (additive, 16 `agent_rt_*` tables):
+  - Agents, tools and policies, each with revisions and a catalog revision.
+  - Runs pin the catalog revision; evaluation is AS OF the pinned revisions.
+  - Evaluating a run seals it: appending returns 409 `AGENT_RT_RUN_SEALED`; re-evaluating replays.
+  - Immutability triggers.
+  - Migration verified on a byte-copy of a real QW19 database, including injected-failure rollback.
+- **Alerts on the existing QW16 engine:** GMR-AGT-001..006 (category AGENT_RUNTIME, correlation RUNTIME_FINDING, ruleset `2026.12-qw20.1`; the first 23 rules are unchanged).
+  - Recorded incidents never clear.
+  - GMR-AGT-004 limit conditions clear only on the latest compatible evaluable finding. A limit no longer configured is suspended.
+  - A missing, throwing or malformed provider gives SOURCE_UNAVAILABLE. The provider fails closed above 5000 findings.
+- **Routes:** `/api/registry/systems/{id}/agent-runtime[/agents|tools|policies|runs|evaluations|events|monitoring-status[/{id}[/events|evaluate]]]`. They use the registry loopback / JSON / origin guards and bounded bodies (413).
+- **UI:** the "Agentic Runtime Governance" section on the registered-system detail page. It covers:
+  - tool catalog, agents with revisions, and a JSON policy editor
+  - trace upload (JSON / JSONL) with a browser preview
+  - trace explorer with timeline and WOULD_BLOCK chips
+  - keyboard investigation Finding → Rule → Agent → Run → Event → Evidence, with inert excerpts
+  - AGT alerts in the existing register, with navigation to the exact event
+- **Changes to existing tests (extended, not weakened):** rule catalog 23→29; the QW19 contract loop is bounded to `slice(17, 23)`; table inventory +16; rule counts / ruleset in the QW16, QW18 and QW19 API tests.
+- **Tests:** API 603, Web 220, UI 251 = 1074 (baseline 1038; +36). Typecheck (app/server/test), lint, build, secret scan and `git diff --check` pass.
+- **Chrome:** 45/45 at 1440/820, including the hard restart.
+- **Flake note:** one pre-existing `controlMappingApi` test hit a random-port collision once (409); it passed 3/3 alone and in the full re-run.
+- **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW20_verification_evidence\`.

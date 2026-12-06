@@ -13,7 +13,7 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
@@ -70,6 +70,24 @@ export function llmRagRuleFor(f) {
     default: return 'GMR-RAG-003';
   }
 }
+/**
+ * QUICKWIN-20: agentic runtime rule of a stored finding — decided by the finding category, never by trace text.
+ * @param {{ category: string }} f
+ */
+export function agentRuntimeRuleFor(f) {
+  switch (f.category) {
+    case 'TOOL_POLICY': return 'GMR-AGT-001';
+    case 'HIGH_IMPACT_APPROVAL': return 'GMR-AGT-002';
+    case 'DELEGATION': return 'GMR-AGT-003';
+    case 'EXECUTION_LIMIT': return 'GMR-AGT-004';
+    case 'SENSITIVE_OUTPUT': return 'GMR-AGT-005';
+    case 'TRACE_COMPLETENESS': return 'GMR-AGT-006';
+    default: return null;
+  }
+}
+const AGT_TITLE = Object.freeze({ TOOL_POLICY: 'Recorded tool-policy violation', HIGH_IMPACT_APPROVAL: 'Approval evidence not verified', DELEGATION: 'Delegation scope exceeded',
+  EXECUTION_LIMIT: 'Recorded execution limit exceeded', SENSITIVE_OUTPUT: 'Configured forbidden marker in recorded output', TRACE_COMPLETENESS: 'Execution trace incomplete' });
+const AGT_NOTE = 'Retrospective evaluation of a recorded trace: no agent, tool or model was executed and nothing was blocked. WOULD_BLOCK is a retrospective policy outcome, not an enforcement action. Approval claims are never verified by this platform. Monitoring does not change the risk decision, authorization, mappings, evidence or reviews, and does not approve the agent.';
 const LLM_TITLE = Object.freeze({ ANSWER_QUALITY: 'Recorded answer mismatch', ASSERTION_COVERAGE: 'Required assertion missing from recorded answer', FORBIDDEN_OUTPUT: 'Configured output marker detected',
   EXPECTED_REFUSAL: 'Expected refusal marker not found', RETRIEVAL_PRECISION: 'Configured retrieval threshold exceeded (Precision@K)', RETRIEVAL_RECALL: 'Configured retrieval threshold exceeded (Recall@K)',
   CITATION_VALIDITY: 'Invalid citation reference', CITATION_COVERAGE: 'Required citation missing' });
@@ -92,6 +110,7 @@ const LLM_INTERPRETATION = Object.freeze({
  *   drift?: { available: boolean, results: Array<Record<string, any>> },
  *   performance?: { available: boolean, results: Array<Record<string, any>> },
  *   llmRag?: { available: boolean, results: Array<Record<string, any>> },
+ *   agentRuntime?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -291,6 +310,40 @@ export function evaluateConditions(snapshots) {
             evaluatedAt: String(f.evaluatedAt), sourceSha256: String(f.sourceSha256), interpretation,
             // A later suite revision never clears a recorded breach; it is only reported here.
             currentConfigurationRevision: f.currentConfigurationRevision ?? null, checkCurrentlyConfigured: f.checkCurrentlyConfigured ?? null });
+      }
+    }
+
+    // QUICKWIN-20 GMR-AGT-001..006 — stored findings of CURRENT retrospective evaluations of recorded agent traces.
+    // INCIDENT entries are immutable recorded findings (keyed per evaluation + finding) and are always returned by the
+    // provider, so a later conformant run, a policy change or a withdrawn tool never clears them. LIMIT entries are the
+    // latest evaluable finding per (agent, policy, limit, threshold) — the only recovery-capable condition; an
+    // insufficient-evidence result is never in the snapshot and a changed threshold is a different key. A missing or
+    // unreadable provider skips the rules (alerts kept, never cleared).
+    const ar = s.agentRuntime;
+    if (!ar || !ar.available) skip(s, [...AGENT_RULE_IDS]);
+    else {
+      for (const f of ar.results) {
+        records++;
+        const ruleId = agentRuntimeRuleFor(/** @type {any} */ (f));
+        if (!ruleId) continue;
+        const cat = /** @type {'TOOL_POLICY'} */ (f.category);
+        const isLimit = f.kind === 'LIMIT';
+        if (isLimit && f.outcome !== 'POLICY_VIOLATION') continue;
+        const unit = f.thresholdUnit ? ` ${clip(f.thresholdUnit, 12)}` : '';
+        const sourceKey = isLimit ? `${f.agentId}:${f.policyId}:${f.checkCode}:${f.threshold}${f.thresholdUnit ? ':' + f.thresholdUnit : ''}` : `${f.evaluationId}:${f.findingKey}`;
+        const sourceRevision = isLimit ? `${f.evaluationId}|${f.findingKey}${f.checkCurrentlyConfigured === false ? '|suspended' : ''}` : `${f.evaluationId}|${f.findingKey}`;
+        const subject = f.toolKey ? ` tool ${clip(f.toolKey, 64)}` : f.agentKey ? ` agent ${clip(f.agentKey, 64)}` : '';
+        const num = (/** @type {unknown} */ x) => (Number.isInteger(Number(x)) ? String(Number(x)) : fmt(Number(x)));
+        const what = isLimit ? `${f.checkCode} ${num(f.measured)}${unit} > ${num(f.threshold)}${unit}` : `${f.checkCode}${subject}${f.agentKey && f.agentKey !== f.runAgentKey ? ` by ${clip(f.agentKey, 64)}` : ''}`;
+        add(ruleId, s, sourceKey, String(f.eventId ?? f.evaluationId), sourceRevision,
+          `${AGT_TITLE[cat] ?? 'Agentic runtime finding'}: agent ${clip(f.runAgentKey, 64)} run ${clip(f.sourceRunId, 64)} (${what})`,
+          `Evaluation ${f.evaluationId} of recorded run ${clip(f.sourceRunId, 64)} (agent ${clip(f.runAgentKey, 64)} r${f.agentRevision}, policy ${f.policyId} r${f.policyRevision}, catalog revision ${f.catalogRevision}, trace ${f.traceState}) recorded ${f.outcome}${f.approvalStatus ? ` / approval evidence ${f.approvalStatus}` : ''}${f.wouldBlock ? ' — retrospective policy outcome: WOULD_BLOCK' : ''}: ${clip(f.reason, 300)} ${AGT_NOTE}`,
+          { aiSystemId: sys.id, evaluationId: String(f.evaluationId), runId: String(f.runId), sourceRunId: String(f.sourceRunId), agentId: String(f.agentId), agentKey: String(f.runAgentKey), agentRevision: Number(f.agentRevision),
+            policyId: String(f.policyId), policyRevision: Number(f.policyRevision), catalogRevision: Number(f.catalogRevision), findingKey: String(f.findingKey), findingCategory: String(f.category), checkCode: String(f.checkCode),
+            outcome: String(f.outcome), wouldBlock: f.wouldBlock === true, approvalStatus: f.approvalStatus ?? null, eventId: f.eventId ?? null, sourceEventId: f.sourceEventId ?? null, toolKey: f.toolKey ?? null,
+            actorAgentKey: f.agentKey ?? null, ruleRef: String(f.ruleRef), measured: f.measured ?? null, threshold: f.threshold ?? null, thresholdUnit: f.thresholdUnit ?? null, traceState: String(f.traceState),
+            eventsSha256: String(f.eventsSha256), calculationVersion: String(f.calculationVersion), evaluatedAt: String(f.evaluatedAt), interpretation: AGT_NOTE,
+            ...(isLimit ? { checkCurrentlyConfigured: f.checkCurrentlyConfigured ?? null } : {}) });
       }
     }
   }

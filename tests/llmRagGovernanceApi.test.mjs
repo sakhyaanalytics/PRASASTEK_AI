@@ -167,7 +167,7 @@ test('end-to-end LLM & RAG governance: server metrics, QW16 alerts, acknowledgme
   assert.deepEqual(Buffer.from(await dl.arrayBuffer()), TXT, 'evidence bytes unchanged');
   const stateAfter = (await call(base, '/state')).body;
   assert.deepEqual(stateAfter.systems, stateBefore.systems, 'Governance Pulse fixtures unchanged'); assert.deepEqual(stateAfter.evidence, stateBefore.evidence);
-  assert.equal((await call(base, '/governance/monitoring/rules')).body.rulesetVersion, '2026.12-qw19.1');
+  assert.equal((await call(base, '/governance/monitoring/rules')).body.rulesetVersion, '2026.12-qw20.1'); // QUICKWIN-20 extends the ruleset (the 23 earlier rule definitions are pinned unchanged)
 
   // 5. Hard kill, connection refused, restart on the same files: everything recovered.
   const ovBefore = (await call(base, lr(sys.id))).body, alertsBefore = await llmAlerts(base), detailBefore = (await call(base, lr(sys.id, `/evaluations/${E1.evaluationId}`))).body;

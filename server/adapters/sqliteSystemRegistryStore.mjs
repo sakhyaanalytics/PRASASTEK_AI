@@ -29,6 +29,7 @@ import { GOVERNANCE_ALERT_SCHEMA, createGovernanceAlertOps, seedMonitoringRules,
 import { DRIFT_MONITORING_SCHEMA, createDriftMonitoringOps } from './sqliteDriftMonitoringOps.mjs';
 import { PERFORMANCE_MONITORING_SCHEMA, createPerformanceMonitoringOps } from './sqlitePerformanceMonitoringOps.mjs';
 import { LLM_RAG_GOVERNANCE_SCHEMA, createLlmRagGovernanceOps } from './sqliteLlmRagGovernanceOps.mjs';
+import { AGENT_RUNTIME_SCHEMA, createAgentRuntimeOps } from './sqliteAgentRuntimeOps.mjs';
 import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
@@ -310,6 +311,10 @@ function migrate(db) {
   // snapshots, suite revisions, test cases, evaluations, recorded executions, metric results, findings and submission
   // keys only. New QUICKWIN-19 rule versions are seeded above (existing ones untouched).
   db.exec(LLM_RAG_GOVERNANCE_SCHEMA);
+  // QUICKWIN-20: additive — agent runtime catalog (agents, tools, policies and their revisions), recorded runs,
+  // event batches, events, retrospective evaluations, findings and submission keys only. New QUICKWIN-20 rule
+  // versions are seeded above (existing ones untouched).
+  db.exec(AGENT_RUNTIME_SCHEMA);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -504,9 +509,10 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
   const driftOps = createDriftMonitoringOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const performanceOps = createPerformanceMonitoringOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const llmRagOps = createLlmRagGovernanceOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
+  const agentRuntimeOps = createAgentRuntimeOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const alertOps = createGovernanceAlertOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, reviewStateForMonitoring: reviewOps.reviewStateForMonitoring,
     readDriftState: driftOps.driftStateForMonitoring, readPerformanceState: performanceOps.performanceStateForMonitoring,
-    readLlmRagState: llmRagOps.llmRagStateForMonitoring, StoreError: RegistryStoreError });
+    readLlmRagState: llmRagOps.llmRagStateForMonitoring, readAgentRuntimeState: agentRuntimeOps.agentRuntimeStateForMonitoring, StoreError: RegistryStoreError });
 
   return {
     ...reviewOps,
@@ -514,6 +520,7 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
     ...driftOps,
     ...performanceOps,
     ...llmRagOps,
+    ...agentRuntimeOps,
 
     status() {
       if (!available) return { available: false, recordCount: 0 };

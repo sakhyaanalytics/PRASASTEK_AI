@@ -1023,3 +1023,46 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 @media (max-width:900px){.llm-exec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.llm-exec-grid,.llm-row{grid-template-columns:1fr}}
 @media (forced-colors:active){.llm-diff-added{border-left:3px solid Highlight}.llm-diff-removed{border-left:3px solid GrayText}}
+
+/* QUICKWIN-20 — Agentic Runtime Governance */
+.agt-cards{grid-template-columns:minmax(0,1fr)}
+.agt-cards .agt-wide{grid-column:1/-1}
+.agt-cards .chg-card{min-width:0}
+.agt-section label{display:grid;gap:4px;min-width:0;align-content:start}
+.agt-section label>input:not([type=checkbox]):not([type=file]),.agt-section label>select,.agt-section label>textarea{width:100%;max-width:100%;box-sizing:border-box}
+.agt-section textarea{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:var(--fs-meta-sm)}
+.agt-facts dd small{display:block;overflow-wrap:anywhere;color:var(--ink-muted)}
+.agt-tally{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.agt-tally-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--sp-2);margin:var(--sp-2) 0}
+.agt-tally-card{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-panel-alt);font-size:var(--fs-meta-sm);min-width:0}
+.agt-table{min-width:0;width:100%}
+.agt-table td,.agt-table th{vertical-align:top;overflow-wrap:anywhere}
+.agt-table td small{display:block;color:var(--ink-muted);font-size:var(--fs-micro)}
+.agt-selected{outline:2px solid var(--teal-text);outline-offset:-2px}
+.agt-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px var(--sp-3);margin:6px 0}
+.agt-kv dt{font-size:var(--fs-micro);color:var(--ink-muted);text-transform:uppercase;letter-spacing:.03em}
+.agt-kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.agt-kv dd small{display:block;color:var(--ink-muted);font-size:var(--fs-micro)}
+.agt-scope{display:flex;flex-wrap:wrap;gap:4px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px}
+.agt-section .agt-check{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-meta-sm)}
+.agt-preview{font-size:var(--fs-meta-sm);overflow-wrap:anywhere}
+.agt-timeline{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.agt-ev{border-left:3px solid var(--border);border-radius:var(--radius-sm)}
+.agt-ev-bad{border-left-color:var(--status-bad,#b42318)}
+.agt-ev-warn{border-left-color:var(--status-warn,#b54708)}
+.agt-ev-btn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;text-align:left;background:none;border:0;padding:5px 8px;font:inherit;font-size:var(--fs-meta-sm);color:inherit;cursor:pointer;min-width:0}
+.agt-ev-btn:hover,.agt-ev-btn:focus-visible{background:var(--bg-panel-alt)}
+.agt-seq{font-variant-numeric:tabular-nums;color:var(--ink-muted);min-width:2.5em}
+.agt-agent{color:var(--teal-text)}
+.agt-ev-sum{overflow-wrap:anywhere;min-width:0}
+.agt-wb{display:inline-block;padding:0 6px;border:1px solid var(--status-bad,#b42318);border-radius:999px;font-size:var(--fs-micro);font-weight:var(--fw-semibold)}
+.agt-flag{display:inline-block;padding:0 6px;border:1px dashed var(--border-strong);border-radius:999px;font-size:var(--fs-micro)}
+.agt-finding{padding:6px 10px;margin:6px 0;border-left:3px solid var(--border);background:var(--bg-panel-alt);border-radius:var(--radius-sm)}
+.agt-finding.agt-bad{border-left-color:var(--status-bad,#b42318)}
+.agt-finding.agt-warn{border-left-color:var(--status-warn,#b54708)}
+.agt-excerpt{margin:var(--sp-2) 0}
+.agt-excerpt figcaption{font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);margin-bottom:4px}
+.agt-revs{margin-top:var(--sp-2)}
+.agt-policy summary small{font-weight:var(--fw-regular);color:var(--ink-muted)}
+@media (max-width:600px){.agt-kv{grid-template-columns:1fr}}
+@media (forced-colors:active){.agt-ev-bad,.agt-ev-warn,.agt-finding.agt-bad,.agt-finding.agt-warn{border-left-color:Highlight}.agt-wb{border-color:Highlight}}
