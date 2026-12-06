@@ -21,6 +21,7 @@ import RegisteredSystemAlerts from './RegisteredSystemAlerts';
 import type {AlertSection} from './governanceAlertClient.d.mts';
 import RegisteredSystemDrift from './RegisteredSystemDrift';
 import RegisteredSystemPerformance from './RegisteredSystemPerformance';
+import RegisteredSystemLlmRag from './RegisteredSystemLlmRag';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -48,7 +49,10 @@ import RegisteredSystemPerformance from './RegisteredSystemPerformance';
 // QUICKWIN-18 — adds the Model Performance & Fairness section (configuration, recorded performance reference,
 // labelled evaluation windows, confusion matrix, subgroup disparities, drilldown, history). A performance or fairness
 // alert opened from Monitoring focuses its evaluation.
-const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title', performance: 'pf-section-title'};
+// QUICKWIN-19 — adds the LLM & RAG Governance section (configuration, prompt revisions, knowledge sources and snapshots,
+// evaluation suites, recorded-execution evaluation, dashboard, drilldown, history). An LLM / RAG alert opened from
+// Monitoring focuses its evaluation.
+const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title', performance: 'pf-section-title', llmRag: 'llm-section-title'};
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -245,6 +249,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
       <RegisteredSystemEvidence key={'ev-' + record.id} record={current} badge={badge} assessmentKey={assessment.phase === 'ready' ? assessment.latest?.eventId ?? 'none' : null} onRecords={setEvidence}/>
       <RegisteredSystemDrift key={'dm-' + record.id} record={current} focusEvaluationId={focusSection === 'drift' ? focusRecordId : null} onEvaluated={() => setDriftRuns(n => n + 1)}/>
       <RegisteredSystemPerformance key={'pf-' + record.id} record={current} focusEvaluationId={focusSection === 'performance' ? focusRecordId : null} onEvaluated={() => setDriftRuns(n => n + 1)}/>
+      <RegisteredSystemLlmRag key={'llm-' + record.id} record={current} focusEvaluationId={focusSection === 'llmRag' ? focusRecordId : null} onEvaluated={() => setDriftRuns(n => n + 1)}/>
       <RegisteredSystemReviews key={'gr-' + record.id} record={current} badge={badge} contextKey={reviewContextKey} onRecords={setReviews} onBackToRegistry={onBack}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>

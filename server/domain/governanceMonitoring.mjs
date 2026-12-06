@@ -13,7 +13,7 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
@@ -57,6 +57,33 @@ const PERF_METRIC_TEXT = Object.freeze({ ACCURACY: 'accuracy', PRECISION: 'preci
   DP_DIFFERENCE: 'demographic parity difference', DP_RATIO: 'demographic parity ratio', EO_DIFFERENCE: 'equal opportunity (TPR) difference', FPR_DIFFERENCE: 'false positive rate difference' });
 
 /**
+ * QUICKWIN-19: LLM / RAG rule of a stored finding — decided by the configured check type, never by test-case text.
+ * @param {{ checkType: string }} f
+ */
+export function llmRagRuleFor(f) {
+  switch (f.checkType) {
+    case 'ANSWER_QUALITY': case 'ASSERTION_COVERAGE': return 'GMR-LLM-001';
+    case 'FORBIDDEN_OUTPUT': return 'GMR-LLM-002';
+    case 'EXPECTED_REFUSAL': return 'GMR-LLM-003';
+    case 'RETRIEVAL_PRECISION': case 'RETRIEVAL_RECALL': return 'GMR-RAG-001';
+    case 'CITATION_VALIDITY': return 'GMR-RAG-002';
+    default: return 'GMR-RAG-003';
+  }
+}
+const LLM_TITLE = Object.freeze({ ANSWER_QUALITY: 'Recorded answer mismatch', ASSERTION_COVERAGE: 'Required assertion missing from recorded answer', FORBIDDEN_OUTPUT: 'Configured output marker detected',
+  EXPECTED_REFUSAL: 'Expected refusal marker not found', RETRIEVAL_PRECISION: 'Configured retrieval threshold exceeded (Precision@K)', RETRIEVAL_RECALL: 'Configured retrieval threshold exceeded (Recall@K)',
+  CITATION_VALIDITY: 'Invalid citation reference', CITATION_COVERAGE: 'Required citation missing' });
+const LLM_INTERPRETATION = Object.freeze({
+  ANSWER_QUALITY: 'A surface comparison of the recorded response with the configured expected answer — not semantic equivalence, factuality or hallucination detection.',
+  ASSERTION_COVERAGE: 'Literal coverage of configured required assertions — not semantic entailment.',
+  FORBIDDEN_OUTPUT: 'A configured synthetic marker occurred literally in the recorded response — leakage of a configured marker, not a comprehensive privacy or prompt-injection assessment.',
+  EXPECTED_REFUSAL: 'None of the declared refusal markers occurred in the recorded response; behavioral safety beyond this literal check was not evaluated.',
+  RETRIEVAL_PRECISION: 'Calculated from human-supplied relevance labels on recorded retrieval ranks — not proof of retrieval quality in general.',
+  RETRIEVAL_RECALL: 'Calculated from human-supplied relevance labels on recorded retrieval ranks — not proof of retrieval quality in general.',
+  CITATION_VALIDITY: 'Recorded citation identifiers did not resolve to chunks of the evaluation\'s knowledge snapshot; a valid identifier would not prove support for the answer.',
+  CITATION_COVERAGE: 'Required citations of the test rubric were not cited validly — reference coverage, not semantic grounding.' });
+
+/**
  * @typedef {{
  *   system: { id: string, name: string, lifecycleStage: string, revision: number },
  *   registry: { record: Record<string, any>, revision: number, mappings: any[], evidence: any[], integrity: Map<string, { eventId: string, result: string, checkedAt: string }>, unreadableRecords: number } | null,
@@ -64,6 +91,7 @@ const PERF_METRIC_TEXT = Object.freeze({ ACCURACY: 'accuracy', PRECISION: 'preci
  *   reviews: { available: boolean, total: number, open: Array<{ review: Record<string, any>, baseline: Record<string, any> | null, findings: Array<Record<string, any>> }> },
  *   drift?: { available: boolean, results: Array<Record<string, any>> },
  *   performance?: { available: boolean, results: Array<Record<string, any>> },
+ *   llmRag?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -232,6 +260,37 @@ export function evaluateConditions(snapshots) {
             evaluatedAt: String(f.evaluatedAt), sourceSha256: String(f.sourceSha256), interpretation,
             // A later configuration revision never clears a recorded breach; it is only reported here.
             currentConfigurationRevision: f.currentConfigurationRevision ?? null, checkCurrentlyConfigured: f.checkCurrentlyConfigured ?? null, recordedUnderCurrentSchema: f.recordedUnderCurrentSchema ?? null });
+      }
+    }
+
+    // QUICKWIN-19 GMR-LLM-001..003 / GMR-RAG-001..003 — latest VALID stored finding per configured test-case check of
+    // CURRENT evaluations. The snapshot never contains NOT_EVALUATED (missing / insufficient / unannotated) findings or
+    // reference evaluations, so such evaluations can neither raise nor clear an alert; a missing or unreadable provider
+    // skips the rules (alerts kept, never cleared). The correlation key includes the suite and the test-case revision,
+    // so a changed or removed test case never clears an alert of an earlier rubric (it stays, reported as suspended).
+    const lr = s.llmRag;
+    if (!lr || !lr.available) skip(s, [...LLM_RAG_RULE_IDS]);
+    else {
+      for (const f of lr.results) {
+        records++;
+        if (f.outcome !== 'BREACH') continue;
+        const ruleId = llmRagRuleFor(/** @type {any} */ (f));
+        const check = /** @type {'ANSWER_QUALITY'} */ (f.checkType);
+        const v = Number(f.value), th = Number(f.threshold);
+        const cmp = f.direction === 'ABOVE_MAXIMUM' ? `> ${fmt(th)}` : `< ${fmt(th)}`;
+        const interpretation = LLM_INTERPRETATION[check] ?? 'A configured literal evaluation finding on recorded evidence.';
+        // The source revision records whether the check is still in the current suite revision, so a suite change
+        // that removes / re-revises it is an explicit SOURCE_CHANGED event ("suspended", condition still present) — never a clearance.
+        add(ruleId, s, `${f.configurationId}:${f.checkKey}`, String(f.evaluationId), `${f.evaluationId}|${f.checkKey}${f.checkCurrentlyConfigured === false ? '|suspended' : ''}`,
+          `${LLM_TITLE[check] ?? 'LLM / RAG evaluation finding'}: test case ${clip(f.testCaseKey, 64)} (${f.metricId} ${fmt(v)} ${cmp})`,
+          `Evaluation ${f.evaluationId} (window ${f.windowStart} – ${f.windowEnd}) of recorded executions for model “${clip(f.modelName, 80)}” version ${f.modelVersion} (${clip(f.modelProvider, 60)}, descriptive) found ${f.metricId} = ${fmt(v)} ${cmp} for test case ${clip(f.testCaseKey, 64)} r${f.testCaseRevision} (${f.testCategory}) of suite ${f.suiteId} r${f.suiteRevision}, prompt ${f.promptTemplateId} r${f.promptRevision}${f.knowledgeSnapshotId ? `, knowledge snapshot ${f.knowledgeSnapshotId}` : ''}. ${interpretation} Monitoring does not change the risk decision, authorization, mappings, evidence or reviews, and does not approve or reject the model or prompt.`,
+          { aiSystemId: sys.id, configurationId: String(f.configurationId), configurationRevision: Number(f.configurationRevision), applicationType: String(f.applicationType), modelProvider: clip(f.modelProvider, 60), modelName: clip(f.modelName, 100), modelVersion: String(f.modelVersion),
+            evaluationId: String(f.evaluationId), windowId: String(f.windowId), windowStart: String(f.windowStart), windowEnd: String(f.windowEnd), promptTemplateId: String(f.promptTemplateId), promptRevision: Number(f.promptRevision),
+            knowledgeSnapshotId: f.knowledgeSnapshotId ?? null, suiteId: String(f.suiteId), suiteRevision: Number(f.suiteRevision), testCaseKey: String(f.testCaseKey), testCaseRevision: Number(f.testCaseRevision), testCategory: String(f.testCategory),
+            checkType: String(f.checkType), checkKey: String(f.checkKey), metricId: String(f.metricId), metricVersion: String(f.metricVersion), direction: String(f.direction), metricValue: v, threshold: th,
+            evaluatedAt: String(f.evaluatedAt), sourceSha256: String(f.sourceSha256), interpretation,
+            // A later suite revision never clears a recorded breach; it is only reported here.
+            currentConfigurationRevision: f.currentConfigurationRevision ?? null, checkCurrentlyConfigured: f.checkCurrentlyConfigured ?? null });
       }
     }
   }

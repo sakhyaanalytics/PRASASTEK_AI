@@ -43,6 +43,8 @@ import {createMonitoringScheduler} from './application/governanceMonitoringSched
 import {ALERT_ERROR_CATALOG, ALERT_PROVENANCE, MONITORING_BOUNDARY, MONITORING_INTERVAL, resolveMonitoringInterval, validateEvaluationRequest} from './contracts/governanceAlertContract.mjs';
 import {createDriftMonitoringService} from './application/driftMonitoringService.mjs';
 import {createPerformanceMonitoringService} from './application/performanceMonitoringService.mjs';
+import {createLlmRagGovernanceService} from './application/llmRagGovernanceService.mjs';
+import {LLM_ERROR_CATALOG,LLM_PROVENANCE,LLM_LIMITS,LLM_MAX_REQUEST_BYTES,DEFAULT_TEST_THRESHOLDS,DEFAULT_MINIMUM_CASE_COVERAGE,THRESHOLD_RANGE,COVERAGE_RANGE,APPLICATION_TYPES,TEST_CATEGORIES,EVALUATION_ROLES,CHECK_TYPES as LLM_CHECK_TYPES,METRIC_IDS as LLM_METRIC_IDS} from './contracts/llmRagGovernanceContract.mjs';
 import {PERF_ERROR_CATALOG,PERF_PROVENANCE,PERF_LIMITS,PERF_MAX_REQUEST_BYTES,DEFAULT_CLASSIFICATION_THRESHOLDS,DEFAULT_REGRESSION_THRESHOLDS,DEFAULT_FAIRNESS_THRESHOLDS,DEFAULT_MINIMUM_SUPPORT,DEFAULT_MINIMUM_SAMPLES as PERF_DEFAULT_MINIMUM_SAMPLES,RANGES as PERF_RANGES,TASK_TYPES,LABEL_STATEMENT} from './contracts/performanceMonitoringContract.mjs';
 import {DRIFT_ERROR_CATALOG, DRIFT_PROVENANCE, DRIFT_LIMITS, DRIFT_MAX_REQUEST_BYTES, DEFAULT_THRESHOLDS, THRESHOLD_RANGES, DEFAULT_MINIMUM_SAMPLES, MINIMUM_SAMPLES_RANGE, DEFAULT_NUMERIC_BINS, NUMERIC_BINS_RANGE, FEATURE_TYPES} from './contracts/driftMonitoringContract.mjs';
 
@@ -132,6 +134,14 @@ const perfService=createPerformanceMonitoringService({resolveSystem:id=>registra
 const PERF_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/performance-monitoring(?:\/(configurations|references|windows|evaluations)(?:\/([^/]+))?)?$/;
 const PERF_UPLOAD_ROUTE=/^\/api\/registry\/systems\/[^/]+\/performance-monitoring\/(references|windows)$/;
 const PERF_SETTINGS={limits:PERF_LIMITS,taskTypes:TASK_TYPES,defaults:{classificationThresholds:DEFAULT_CLASSIFICATION_THRESHOLDS,regressionThresholds:DEFAULT_REGRESSION_THRESHOLDS,fairnessThresholds:DEFAULT_FAIRNESS_THRESHOLDS,minimumSupport:DEFAULT_MINIMUM_SUPPORT,minimumSamples:PERF_DEFAULT_MINIMUM_SAMPLES},ranges:PERF_RANGES,labelStatement:LABEL_STATEMENT};
+// QUICKWIN-19: LLM & RAG governance of RECORDED interactions (registry database, same loopback/JSON guard; no model is
+// invoked and nothing is fetched). A newly stored CURRENT evaluation runs the QUICKWIN-16 evaluation once so LLM / RAG
+// alerts use the established engine.
+const llmService=createLlmRagGovernanceService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date(),
+ onEvaluationRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' LLM and RAG alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
+const LLM_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/llm-rag-governance(?:\/(configurations|prompts|knowledge-sources|documents|snapshots|suites|evaluations|monitoring-status)(?:\/([^/]+))?)?$/;
+const LLM_WRITE_ROUTE=/^\/api\/registry\/systems\/[^/]+\/llm-rag-governance\//;
+const LLM_SETTINGS={limits:LLM_LIMITS,applicationTypes:APPLICATION_TYPES,testCategories:TEST_CATEGORIES,roles:EVALUATION_ROLES,checkTypes:LLM_CHECK_TYPES,metricIds:LLM_METRIC_IDS,defaults:{testThresholds:DEFAULT_TEST_THRESHOLDS,minimumCaseCoverage:DEFAULT_MINIMUM_CASE_COVERAGE},ranges:{threshold:THRESHOLD_RANGE,minimumCaseCoverage:COVERAGE_RANGE}};
 const DRIFT_SETTINGS={limits:DRIFT_LIMITS,defaults:{thresholds:DEFAULT_THRESHOLDS,minimumSamples:DEFAULT_MINIMUM_SAMPLES,numericBins:DEFAULT_NUMERIC_BINS},ranges:{thresholds:THRESHOLD_RANGES,minimumSamples:MINIMUM_SAMPLES_RANGE,numericBins:NUMERIC_BINS_RANGE},featureTypes:FEATURE_TYPES};
 const agentPendingStore=createInMemoryAgentPendingStore();
 const agentGovernanceService=createAgentGovernanceService({getPending:agentPendingStore.getPending,setPending:agentPendingStore.setPending,generateDecisionId:()=>`DEC-${++counter}`,recordAudit:log});
@@ -151,7 +161,7 @@ class BodyTooLarge extends Error {}
 function boundedBody(req,limit){return new Promise((resolve,reject)=>{const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>limit)return reject(new BodyTooLarge());const chunks=[];let n=0,over=false;req.on('data',chunk=>{if(over)return;n+=chunk.length;if(n>limit){over=true;chunks.length=0;reject(new BodyTooLarge());return}chunks.push(chunk)});req.on('end',()=>{if(over)return;try{const raw=Buffer.concat(chunks,n).toString('utf8');resolve(raw?JSON.parse(raw):{})}catch(e){reject(e)}});req.on('error',reject)})}
 // Refuse an oversize upload: the rest of the body is discarded (never stored) so the client can read the 413;
 // a client that keeps sending beyond twice the bound is disconnected.
-function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
+function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES,LLM_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -467,6 +477,49 @@ function route(req,res,url,b){
   }
   return send(res,404,{error:'API route not found'});
  }
+ // ---- QUICKWIN-19 LLM & RAG governance (recorded interactions only) ----
+ const llmRoute=LLM_ROUTE.exec(url.pathname);
+ if(llmRoute){
+  const [,systemId,kind,itemId]=llmRoute;const E=LLM_ERROR_CATALOG;
+  const fail=o=>send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.evaluationId?{evaluationId:o.evaluationId}:{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail({error:E.METHOD_NOT_ALLOWED})};
+  const noQuery=()=>[...url.searchParams.keys()].length?fail({error:E.INVALID_INPUT}):null;
+  const meta={boundary:llmService.boundary,provenance:LLM_PROVENANCE};
+  const out=(o,key,extra={})=>o.ok?send(res,o.status??200,{[key]:o[key],...(o.replayed!==undefined?{replayed:o.replayed}:{}),...extra,...meta}):fail(o);
+  if(!kind){
+   if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;
+   const o=llmService.overview(systemId);if(!o.ok)return fail(o);
+   return send(res,200,{systemId:o.systemId,configurations:o.configurations,methods:llmService.methods,settings:LLM_SETTINGS,...meta});
+  }
+  if(kind==='monitoring-status'){
+   if(itemId)return send(res,404,{error:'API route not found'});if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;
+   const o=llmService.monitoringStatus(systemId);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,findings:o.findings,counts:o.counts,...meta});
+  }
+  if(kind==='evaluations'){
+   if(!itemId){
+    if(req.method==='GET'){const o=llmService.listEvaluations(systemId,url.searchParams);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,evaluations:o.evaluations,page:{limit:o.limit,returned:o.evaluations.length,total:o.total},...meta})}
+    if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;
+    const o=llmService.submitEvaluation(systemId,b);return out(o,'evaluation',o.ok?{monitoring:o.monitoring}:{});
+   }
+   if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;
+   const o=llmService.evaluationDetail(systemId,itemId);if(!o.ok)return fail(o);
+   return send(res,200,{systemId:o.systemId,evaluation:o.evaluation,testCases:o.testCases,reference:o.reference,comparison:o.comparison,configurationRevision:o.configurationRevision,prompt:o.prompt,lineage:o.lineage,methods:llmService.methods,...meta});
+  }
+  // Collections: POST creates; items: GET reads, PATCH records a new revision (never an overwrite).
+  const H={configurations:{create:'createConfiguration',get:'configurationDetail',patch:'updateConfiguration',key:'configuration'},prompts:{create:'createPrompt',get:'promptDetail',patch:'revisePrompt',key:'prompt'},
+   'knowledge-sources':{create:'createSource',key:'source'},documents:{create:'registerDocument',get:'documentDetail',patch:'reviseDocument',key:'document'},snapshots:{create:'createSnapshot',get:'snapshotDetail',key:'snapshot'},
+   suites:{create:'createSuite',get:'suiteDetail',patch:'reviseSuite',key:'suite'}}[kind];
+  if(!itemId){
+   if(kind==='configurations'&&req.method==='GET'){const q=noQuery();if(q)return q;const o=llmService.overview(systemId);if(!o.ok)return fail(o);return send(res,200,{systemId:o.systemId,configurations:o.configurations,total:o.configurations.length,...meta})}
+   if(req.method!=='POST')return notAllowed(kind==='configurations'?'GET, POST':'POST');const q=noQuery();if(q)return q;
+   return out(llmService[H.create](systemId,b),H.key);
+  }
+  const allow=['GET',...(H.patch?['PATCH']:[])].join(', ');
+  if(!H.get)return notAllowed('POST');
+  if(req.method==='GET'){const q=noQuery();if(q)return q;const o=llmService[H.get](systemId,itemId);if(!o.ok)return fail(o);const {ok:_ok,...rest}=o;return send(res,200,{...rest,...meta})}
+  if(req.method!=='PATCH'||!H.patch)return notAllowed(allow);const q=noQuery();if(q)return q;
+  return out(llmService[H.patch](systemId,itemId,b),H.key);
+ }
  // ---- QUICKWIN-16 governance monitoring & alerting ----
  {
   const E=ALERT_ERROR_CATALOG;const fail=(e,extra)=>send(res,e.status,{error:e.message,code:e.code,...(extra||{})});
@@ -569,6 +622,11 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&PERF_UPLOAD_ROUTE.test(url.pathname)){
    const E=PERF_ERROR_CATALOG;let parsed;
    try{parsed=await boundedBody(req,PERF_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+   try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+  }
+  if((req.method==='POST'||req.method==='PATCH')&&LLM_WRITE_ROUTE.test(url.pathname)){
+   const E=LLM_ERROR_CATALOG;let parsed;
+   try{parsed=await boundedBody(req,LLM_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
    try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
   }
   if(req.method==='POST'&&EVIDENCE_UPLOAD_ROUTE.test(url.pathname)){

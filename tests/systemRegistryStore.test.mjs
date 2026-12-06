@@ -138,10 +138,16 @@ test('registry has its own file and table, separate from assessment history; SQL
   // adds alerts, alert events, monitoring runs and versioned rule definitions; QUICKWIN-17 adds drift monitoring
   // configurations, revisions, feature definitions, baselines, distributions, windows, results and submission keys;
   // QUICKWIN-18 adds performance / fairness configurations, revisions, subgroup definitions, references, evaluation
-  // windows, metric results, group results, findings and submission keys. Still no assessment-history table.
+  // windows, metric results, group results, findings and submission keys; QUICKWIN-19 adds LLM / RAG configurations,
+  // revisions, prompt templates and revisions, knowledge sources, documents, document revisions, chunks, snapshots,
+  // snapshot documents, suites, suite revisions, test cases, evaluations, recorded executions, metric results, findings
+  // and submission keys. Still no assessment-history table.
   assert.deepEqual(tables, ['drift_baseline_distributions', 'drift_feature_definitions', 'drift_feature_results', 'drift_monitoring_configuration_revisions', 'drift_monitoring_configurations',
     'drift_monitoring_submissions', 'drift_monitoring_windows', 'drift_reference_baselines', 'evidence_artifacts', 'evidence_events', 'evidence_records', 'governance_alert_events', 'governance_alerts', 'governance_control_catalog', 'governance_control_mapping_events', 'governance_control_mappings',
     'governance_monitoring_rules', 'governance_monitoring_runs', 'governance_review_baselines', 'governance_review_events', 'governance_review_findings', 'governance_reviews',
+    'llm_rag_chunks', 'llm_rag_configuration_revisions', 'llm_rag_configurations', 'llm_rag_document_revisions', 'llm_rag_documents', 'llm_rag_evaluations', 'llm_rag_executions', 'llm_rag_findings',
+    'llm_rag_knowledge_sources', 'llm_rag_metric_results', 'llm_rag_prompt_revisions', 'llm_rag_prompt_templates', 'llm_rag_snapshot_documents', 'llm_rag_snapshots', 'llm_rag_submissions',
+    'llm_rag_suite_revisions', 'llm_rag_suites', 'llm_rag_test_cases',
     'performance_configuration_revisions', 'performance_evaluation_windows', 'performance_findings', 'performance_group_definitions', 'performance_group_results', 'performance_metric_results',
     'performance_monitoring_configurations', 'performance_monitoring_submissions', 'performance_references', 'registered_ai_system_changes', 'registered_ai_systems']);
   assert.equal(fs.existsSync(env.GOVERNANCE_HISTORY_PATH), false, 'registering does not touch the history database');

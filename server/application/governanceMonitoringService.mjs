@@ -22,6 +22,9 @@
  * same transaction. Hardening: a snapshot whose drift or performance state is missing (provider not attached)
  * or unreadable is treated as SOURCE_UNAVAILABLE for those rules — never as "available with no findings" — so
  * it cannot clear an existing alert, and the run is reported PARTIAL.
+ * QUICKWIN-19: LLM & RAG rules read the latest VALID stored test-case finding of CURRENT evaluations from the same
+ * transaction (recorded executions are never re-processed and no model is invoked); an unavailable provider is
+ * SOURCE_UNAVAILABLE for those rules, exactly like drift and performance.
  */
 import {
   ALERT_ERROR_CATALOG, MONITORING_RULES, RULESET_ID, RULESET_VERSION, MONITORING_BOUNDARY, ALERT_PROVENANCE, ALERT_ID_PATTERN, ALERT_EVENT_CAPACITY, RUN_ERRORS_MAX,
@@ -31,7 +34,7 @@ import { evaluateConditions, reconcileAlerts } from '../domain/governanceMonitor
 
 const E = ALERT_ERROR_CATALOG;
 const ASSESSMENT_RECHECK_ATTEMPTS = 3;
-const SECTION_BY_SOURCE = Object.freeze({ RISK_ASSESSMENT: 'assessment', CONTROL_MAPPING: 'controls', EVIDENCE: 'evidence', GOVERNANCE_REVIEW: 'reviews', REGISTERED_SYSTEM: 'system', DRIFT_EVALUATION: 'drift', PERFORMANCE_EVALUATION: 'performance' });
+const SECTION_BY_SOURCE = Object.freeze({ RISK_ASSESSMENT: 'assessment', CONTROL_MAPPING: 'controls', EVIDENCE: 'evidence', GOVERNANCE_REVIEW: 'reviews', REGISTERED_SYSTEM: 'system', DRIFT_EVALUATION: 'drift', PERFORMANCE_EVALUATION: 'performance', LLM_RAG_EVALUATION: 'llmRag' });
 
 /**
  * @param {{
@@ -102,6 +105,7 @@ export function createGovernanceMonitoringService({ store, resolveSystem, latest
               if (!s.reviews.available) errors.push(`Governance reviews of ${s.systemId} could not be read; review rules were not evaluated for it.`);
               if (!s.drift || !s.drift.available) errors.push(`Stored drift results of ${s.systemId} could not be read; drift rules were not evaluated for it and its drift alerts were not cleared.`);
               if (!s.performance || !s.performance.available) errors.push(`Stored performance and fairness findings of ${s.systemId} could not be read; performance and fairness rules were not evaluated for it and their alerts were not cleared.`);
+              if (!s.llmRag || !s.llmRag.available) errors.push(`Stored LLM & RAG evaluation findings of ${s.systemId} could not be read; LLM and RAG rules were not evaluated for it and their alerts were not cleared.`);
               const rec = s.registry.record;
               snapshots.push({
                 system: { id: s.systemId, name: String(rec.name), lifecycleStage: String(rec.lifecycleStage), revision: Number(s.registry.revision) },
@@ -110,6 +114,7 @@ export function createGovernanceMonitoringService({ store, resolveSystem, latest
                 reviews: s.reviews,
                 drift: s.drift ?? { available: false, results: [] },
                 performance: s.performance ?? { available: false, results: [] },
+                llmRag: s.llmRag ?? { available: false, results: [] },
               });
             }
             const ev = evaluateConditions(snapshots);

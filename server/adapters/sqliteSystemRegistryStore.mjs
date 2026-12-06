@@ -28,6 +28,7 @@ import { GOVERNANCE_REVIEW_SCHEMA, createGovernanceReviewOps } from './sqliteGov
 import { GOVERNANCE_ALERT_SCHEMA, createGovernanceAlertOps, seedMonitoringRules, rebuildAlertTableIfNeeded } from './sqliteGovernanceAlertOps.mjs';
 import { DRIFT_MONITORING_SCHEMA, createDriftMonitoringOps } from './sqliteDriftMonitoringOps.mjs';
 import { PERFORMANCE_MONITORING_SCHEMA, createPerformanceMonitoringOps } from './sqlitePerformanceMonitoringOps.mjs';
+import { LLM_RAG_GOVERNANCE_SCHEMA, createLlmRagGovernanceOps } from './sqliteLlmRagGovernanceOps.mjs';
 import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
@@ -305,6 +306,10 @@ function migrate(db) {
   // QUICKWIN-18: additive — performance / fairness configurations, references, evaluations, metrics, group
   // confusion matrices and findings only. New QUICKWIN-18 rule versions are seeded above (existing ones untouched).
   db.exec(PERFORMANCE_MONITORING_SCHEMA);
+  // QUICKWIN-19: additive — LLM / RAG configurations, prompt revisions, knowledge sources, document revisions, chunks,
+  // snapshots, suite revisions, test cases, evaluations, recorded executions, metric results, findings and submission
+  // keys only. New QUICKWIN-19 rule versions are seeded above (existing ones untouched).
+  db.exec(LLM_RAG_GOVERNANCE_SCHEMA);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -498,14 +503,17 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
   const reviewOps = createGovernanceReviewOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, StoreError: RegistryStoreError, maxIdAttempts: MAX_ID_ATTEMPTS });
   const driftOps = createDriftMonitoringOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const performanceOps = createPerformanceMonitoringOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
+  const llmRagOps = createLlmRagGovernanceOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const alertOps = createGovernanceAlertOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, reviewStateForMonitoring: reviewOps.reviewStateForMonitoring,
-    readDriftState: driftOps.driftStateForMonitoring, readPerformanceState: performanceOps.performanceStateForMonitoring, StoreError: RegistryStoreError });
+    readDriftState: driftOps.driftStateForMonitoring, readPerformanceState: performanceOps.performanceStateForMonitoring,
+    readLlmRagState: llmRagOps.llmRagStateForMonitoring, StoreError: RegistryStoreError });
 
   return {
     ...reviewOps,
     ...alertOps,
     ...driftOps,
     ...performanceOps,
+    ...llmRagOps,
 
     status() {
       if (!available) return { available: false, recordCount: 0 };

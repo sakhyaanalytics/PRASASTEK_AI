@@ -981,3 +981,45 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .pf-limits ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 @media (max-width:900px){.pf-perf-grid{grid-template-columns:1fr}.pf-group{grid-template-columns:1fr}.pf-group .dm-bar-label{grid-row:auto}}
 @media (forced-colors:active){.pf-bar,.dm-key{forced-color-adjust:none}.pf-bar-0,.pf-key-0{background:Highlight}.pf-bar-1,.pf-key-1{background:GrayText}.pf-bar-2,.pf-key-2{background:CanvasText}}
+/* ---- QUICKWIN-19 LLM & RAG Governance (reuses the dm-* / pf-* language; untrusted text is plain, wrapped and never rendered as HTML) ---- */
+.llm-cards .llm-wide{grid-column:1/-1}
+.llm-cards .chg-card{min-width:0}
+.llm-facts dd small{overflow-wrap:anywhere}
+.llm-table{min-width:0;width:100%}
+.llm-table td,.llm-table th{vertical-align:top;overflow-wrap:anywhere}
+.llm-table td small{display:block;color:var(--ink-muted);font-size:var(--fs-micro)}
+.llm-findings td{vertical-align:top;font-variant-numeric:tabular-nums}
+.llm-findings td small{display:block;color:var(--ink-muted);font-size:var(--fs-micro)}
+.llm-inline-form{display:grid;gap:var(--sp-2);margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--border);min-width:0}
+.llm-inline-form .reg-grid label{min-width:0}
+.llm-inline-form textarea{width:100%;min-width:0;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:var(--fs-meta-sm)}
+.llm-inline-form>button{justify-self:start}
+.llm-row{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.llm-row>[role=status]{grid-column:1/-1}
+.llm-exec-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.llm-pre{margin:0;padding:10px 12px;max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:var(--bg-panel-alt);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:var(--fs-meta-sm);color:var(--ink-900)}
+.llm-untrusted{border-left:3px solid var(--border-strong)}
+.llm-diff{margin:var(--sp-2) 0}
+.llm-diff figcaption{font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);margin-bottom:4px}
+.llm-diff figcaption small{font-weight:var(--fw-regular);color:var(--ink-muted)}
+.llm-diff-added{display:block;background:var(--teal-50)}
+.llm-diff-removed{display:block;background:var(--status-warn-bg);text-decoration:line-through;text-decoration-thickness:1px}
+.llm-diff-same{display:block;color:var(--ink-muted)}
+.llm-details{font-size:var(--fs-meta-sm)}
+.llm-details summary{cursor:pointer;color:var(--teal-text);font-weight:var(--fw-semibold)}
+.llm-details textarea{margin-top:6px}
+.llm-list{margin:4px 0 0;padding-left:18px;display:grid;gap:3px;font-size:var(--fs-meta-sm);overflow-wrap:anywhere}
+.llm-list small{color:var(--ink-muted)}
+.llm-k{font-weight:var(--fw-semibold)}
+.llm-cite{display:inline-block;margin-right:var(--sp-2)}
+.llm-counts{margin-bottom:var(--sp-2)}
+.llm-compare{margin-top:var(--sp-2)}
+.llm-drill dd{min-width:0}
+/* QW19 visual review: stack every label / control / hint, and give each LLM & RAG card the full width (tables need it). */
+.llm-cards{grid-template-columns:minmax(0,1fr)}
+.llm-section label{display:grid;gap:4px;min-width:0;align-content:start}
+.llm-section label>input:not([type=checkbox]):not([type=file]),.llm-section label>select,.llm-section label>textarea{width:100%;max-width:100%;box-sizing:border-box}
+.llm-row{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:900px){.llm-exec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.llm-exec-grid,.llm-row{grid-template-columns:1fr}}
+@media (forced-colors:active){.llm-diff-added{border-left:3px solid Highlight}.llm-diff-removed{border-left:3px solid GrayText}}

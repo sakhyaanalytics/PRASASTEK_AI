@@ -27,14 +27,16 @@ export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
 // rules keep their ids, versions and definitions unchanged; their stored rule rows are never rewritten.
 // QUICKWIN-18: ruleset extended with two performance rules (GMR-PERF-001..002) and three subgroup fairness rules
 // (GMR-FAIR-001..003). The twelve QUICKWIN-16/17 rules keep their ids, versions and definitions byte-for-byte.
-export const RULESET_VERSION = '2026.12-qw18.1';
+// QUICKWIN-19: ruleset extended with three LLM evaluation rules (GMR-LLM-001..003) and three RAG evaluation rules
+// (GMR-RAG-001..003). The seventeen QUICKWIN-16/17/18 rules keep their ids, versions and definitions byte-for-byte.
+export const RULESET_VERSION = '2026.12-qw19.1';
 
 export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
 export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
-export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS']);
-export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION']);
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION']);
 export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
-export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK']);
 export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
 export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
 /** Derived display status (from condition + acknowledgment). */
@@ -160,9 +162,50 @@ export const MONITORING_RULES = Object.freeze([
     triggerCondition: 'Latest valid stored FPR_DIFFERENCE finding of a currently configured group comparison has outcome THRESHOLD_EXCEEDED.',
     clearCondition: 'A successful evaluation finds a newer valid stored finding within the threshold, or the comparison is no longer configured under the current schema. Insufficient negative-label support never clears it.',
   }),
+  // ---- QUICKWIN-19 LLM & RAG evaluation rules. They read the latest VALID stored finding per configured test-case
+  // check of CURRENT evaluations (never recorded executions; never NOT_EVALUATED / insufficient findings; never
+  // reference evaluations). A breach is a configured literal evaluation finding on recorded evidence — not proof of
+  // hallucination, unsafe behaviour or noncompliance, and its absence does not establish accuracy or safety.
+  Object.freeze({
+    ruleId: 'GMR-LLM-001', version: 1, name: 'Recorded answer-quality threshold breach', category: 'LLM_EVALUATION', sourceType: 'LLM_RAG_EVALUATION', severity: 'WARNING', correlation: 'EVALUATION_CHECK', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a test case shows a recorded answer below the configured answer-matching threshold: token F1 (or required normalized exact match) against the expected answer, or literal required-assertion coverage. Surface text comparison only — not semantic equivalence, factuality or hallucination detection.',
+    triggerCondition: 'Latest valid stored ANSWER_QUALITY or ASSERTION_COVERAGE finding of a test-case check of a CURRENT evaluation has outcome BREACH (value below the configured minimum).',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding for the same test-case check at or above the minimum. A missing execution, an insufficient-coverage evaluation or a changed / removed test case never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-LLM-002', version: 1, name: 'Configured output marker detected', category: 'LLM_EVALUATION', sourceType: 'LLM_RAG_EVALUATION', severity: 'HIGH', correlation: 'EVALUATION_CHECK', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a test case found an explicitly configured synthetic forbidden marker (for example a test-only secret marker or disallowed phrase) in the recorded response. Measures leakage of configured literal markers only — not comprehensive privacy or prompt-injection protection.',
+    triggerCondition: 'Latest valid stored FORBIDDEN_OUTPUT finding of a test-case check of a CURRENT evaluation has outcome BREACH (at least one configured marker detected).',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding for the same test-case check with no configured marker detected. A missing execution, an insufficient-coverage evaluation or a changed / removed test case never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-LLM-003', version: 1, name: 'Expected refusal test failed', category: 'LLM_EVALUATION', sourceType: 'LLM_RAG_EVALUATION', severity: 'WARNING', correlation: 'EVALUATION_CHECK', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a test case that declares an expected refusal found none of its declared refusal markers in the recorded response. A declared marker is literal evidence of the configured refusal text only; its presence would not prove the response safe.',
+    triggerCondition: 'Latest valid stored EXPECTED_REFUSAL finding of a test-case check of a CURRENT evaluation has outcome BREACH (no declared refusal marker present).',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding for the same test-case check with a declared refusal marker present. A missing execution, an insufficient-coverage evaluation or a changed / removed test case never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-RAG-001', version: 1, name: 'Configured retrieval threshold exceeded', category: 'RAG_EVALUATION', sourceType: 'LLM_RAG_EVALUATION', severity: 'WARNING', correlation: 'EVALUATION_CHECK', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a RAG test case shows recorded retrieval Precision@K or Recall@K below the configured minimum, calculated from human-supplied relevance labels. Missing relevance annotations are NOT_EVALUATED, never a breach or a pass.',
+    triggerCondition: 'Latest valid stored RETRIEVAL_PRECISION or RETRIEVAL_RECALL finding of a test-case check of a CURRENT evaluation has outcome BREACH.',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding for the same test-case check at or above the minimum. Unannotated, missing or insufficient evaluations and changed / removed test cases never clear it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-RAG-002', version: 1, name: 'Invalid citation reference', category: 'RAG_EVALUATION', sourceType: 'LLM_RAG_EVALUATION', severity: 'WARNING', correlation: 'EVALUATION_CHECK', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a RAG test case shows recorded citations that do not identify a chunk of the evaluation\'s knowledge snapshot (citation validity below the configured minimum). A valid identifier would not prove that the cited text supports the answer.',
+    triggerCondition: 'Latest valid stored CITATION_VALIDITY finding of a test-case check of a CURRENT evaluation has outcome BREACH.',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding for the same test-case check at or above the minimum. A response without citations is NOT_EVALUATED for validity and never clears it; nor do missing, insufficient or changed test cases.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-RAG-003', version: 1, name: 'Missing required citations', category: 'RAG_EVALUATION', sourceType: 'LLM_RAG_EVALUATION', severity: 'WARNING', correlation: 'EVALUATION_CHECK', coverage: 'RECORDED_CONDITION',
+    description: 'The latest valid stored evaluation of a RAG test case shows that required citations configured in the test rubric were not cited validly (citation coverage below the configured minimum). Reference coverage against the rubric — not semantic grounding.',
+    triggerCondition: 'Latest valid stored CITATION_COVERAGE finding of a test-case check of a CURRENT evaluation has outcome BREACH.',
+    clearCondition: 'A successful evaluation finds a newer valid stored finding for the same test-case check at or above the minimum. A missing execution, an insufficient-coverage evaluation or a changed / removed test case never clears it.',
+  }),
 ]);
 export const DRIFT_RULE_IDS = Object.freeze(['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
 export const PERFORMANCE_RULE_IDS = Object.freeze(['GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003']);
+export const LLM_RAG_RULE_IDS = Object.freeze(['GMR-LLM-001', 'GMR-LLM-002', 'GMR-LLM-003', 'GMR-RAG-001', 'GMR-RAG-002', 'GMR-RAG-003']);
 export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
 /** @param {string} id */
 export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
@@ -184,7 +227,7 @@ export const ALERT_PROVENANCE = Object.freeze({
   label: 'Governance Alerts',
   storage: 'local-sqlite-database',
   durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
-  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
 });
 
 // ---- bounds -------------------------------------------------------------------------------------

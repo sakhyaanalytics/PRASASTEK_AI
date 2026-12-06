@@ -246,10 +246,11 @@ export function providerState(provider, systemId) {
  *   reviewStateForMonitoring: (systemId: string) => { total: number, open: any[] },
  *   readDriftState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readPerformanceState?: (systemId: string) => { results: Array<Record<string, any>> },
+ *   readLlmRagState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -307,7 +308,7 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
   return {
     /**
      * One evaluation: snapshot read, caller decision and all writes in ONE IMMEDIATE transaction.
-     * @param {{ systemLimit: number, decide: (x: { systems: Array<{ systemId: string, registry: any, reviews: { available: boolean, total: number, open: any[] }, drift: { available: boolean, results: Array<Record<string, any>> }, performance: { available: boolean, results: Array<Record<string, any>> } }>, existing: Array<{ correlationKey: string, alert: Record<string, any> }>, latestRun: Record<string, any> | null }) =>
+     * @param {{ systemLimit: number, decide: (x: { systems: Array<{ systemId: string, registry: any, reviews: { available: boolean, total: number, open: any[] }, drift: { available: boolean, results: Array<Record<string, any>> }, performance: { available: boolean, results: Array<Record<string, any>> }, llmRag: { available: boolean, results: Array<Record<string, any>> } }>, existing: Array<{ correlationKey: string, alert: Record<string, any> }>, latestRun: Record<string, any> | null }) =>
      *   ({ outcome: string } | { run: Record<string, any>, coalesceInto: string | null, inserts: Array<{ alert: Record<string, any>, correlationKey: string, event: Record<string, any> }>, updates: Array<{ alertId: string, expectedRevision: number, next: Record<string, any>, event: Record<string, any> | null }> }) }} input
      */
     evaluate({ systemLimit, decide }) {
@@ -329,7 +330,9 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           const drift = providerState(readDriftState, systemId);
           // QUICKWIN-18: latest VALID stored performance / fairness findings only (same rules).
           const performance = providerState(readPerformanceState, systemId);
-          return { systemId, registry, reviews, drift, performance };
+          // QUICKWIN-19: latest VALID stored LLM / RAG test-case findings of CURRENT evaluations only (same rules).
+          const llmRag = providerState(readLlmRagState, systemId);
+          return { systemId, registry, reviews, drift, performance, llmRag };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

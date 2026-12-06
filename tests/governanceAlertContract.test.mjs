@@ -17,14 +17,22 @@ test('rule catalog: stable ids, versions, required fields; no compliance claim',
   // definitions byte-for-byte (SHA-256 of their JSON equals the definitions at QUICKWIN-16 commit 04798c2).
   // QUICKWIN-18 adds five performance / fairness rules; the twelve QUICKWIN-16/17 rules stay byte-for-byte identical
   // (second pin: SHA-256 of the first twelve definitions at QUICKWIN-17 commit 4c713bc).
+  // QUICKWIN-19 adds six LLM / RAG rules; the seventeen QUICKWIN-16/17/18 rules stay byte-for-byte identical
+  // (third pin: SHA-256 of the seventeen definitions at QUICKWIN-18 commit b48a76e).
   assert.deepEqual(RULE_IDS, ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-CTRL-001', 'GMR-EVID-001', 'GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-001', 'GMR-COV-002',
-    'GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004', 'GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003']);
+    'GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004', 'GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003',
+    'GMR-LLM-001', 'GMR-LLM-002', 'GMR-LLM-003', 'GMR-RAG-001', 'GMR-RAG-002', 'GMR-RAG-003']);
   assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 8))).digest('hex'), '9fdd3b861d485599035f8b89fa4f6fa0d23286ab381d942e04f0fedb436c4655');
   assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 12))).digest('hex'), '4492eb06fa32eb29578c4c82e9c69c7375ab4330515988112ed6f515c7b1c9ee');
-  assert.match(RULESET_VERSION, /qw18/);
-  for (const r of MONITORING_RULES.slice(12)) {
+  assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 17))).digest('hex'), '2dc75be1585e531a0feb772814404808b0015ebcb82a61fe6159cc520c6c4a85');
+  assert.match(RULESET_VERSION, /qw19/);
+  for (const r of MONITORING_RULES.slice(12, 17)) {
     assert.ok(['MODEL_PERFORMANCE', 'MODEL_FAIRNESS'].includes(r.category), r.ruleId); assert.equal(r.sourceType, 'PERFORMANCE_EVALUATION');
     assert.match(r.clearCondition, /never clear/); assert.doesNotMatch(r.description, /Bias Free|Certified Fair|Legally Compliant|Model Approved|Safe for Production/);
+  }
+  for (const r of MONITORING_RULES.slice(17)) {
+    assert.ok(['LLM_EVALUATION', 'RAG_EVALUATION'].includes(r.category), r.ruleId); assert.equal(r.sourceType, 'LLM_RAG_EVALUATION'); assert.equal(r.correlation, 'EVALUATION_CHECK');
+    assert.match(r.clearCondition, /never clears?/); assert.doesNotMatch(`${r.name} ${r.description}`, /Hallucination Free|Prompt Injection Proof|Certified Safe|\bCompliant\b|Model Approved/);
   }
   const sev = Object.fromEntries(MONITORING_RULES.map((r) => [r.ruleId, r.severity]));
   assert.equal(sev['GMR-RISK-001'], 'CRITICAL'); assert.equal(sev['GMR-RISK-002'], 'WARNING'); assert.equal(sev['GMR-EVID-001'], 'HIGH'); assert.equal(sev['GMR-REVW-001'], 'WARNING'); assert.equal(sev['GMR-COV-001'], 'INFO');
