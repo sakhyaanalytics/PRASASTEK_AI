@@ -13,7 +13,7 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS, THIRD_PARTY_RULE_IDS, REGULATORY_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS, THIRD_PARTY_RULE_IDS, REGULATORY_RULE_IDS, INCIDENT_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
@@ -116,6 +116,7 @@ const LLM_INTERPRETATION = Object.freeze({
  *   aiLineage?: { available: boolean, results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean },
  *   thirdPartyRisk?: { available: boolean, results: Array<Record<string, any>> },
  *   regulatoryCrosswalk?: { available: boolean, results: Array<Record<string, any>> },
+ *   incidentManagement?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -438,6 +439,21 @@ export function evaluateConditions(snapshots) {
         if (!REGULATORY_RULE_IDS.includes(String(r.ruleId))) continue;
         add(String(r.ruleId), s, String(r.sourceKey), String(r.sourceRecordId), String(r.sourceRevision), String(r.title), String(r.description),
           { aiSystemId: sys.id, ...(r.context ?? {}), legalDetermination: 'NOT_PERFORMED', complianceDetermination: 'NOT_PERFORMED' });
+      }
+    }
+
+    // QUICKWIN-24 GMR-INC-001..003 — recorded incident statuses, triage due dates, response-action target dates and
+    // reporting-review dispositions of incidents whose PRIMARY system is this one. The provider pre-computes each
+    // condition (pure domain/incidentManagement.mjs) and fails closed: unreadable / truncated ⇒ rules skipped, alerts
+    // kept. Nothing here confirms an incident, infers severity or determines a reporting obligation or deadline.
+    const im = s.incidentManagement;
+    if (!im || !im.available) skip(s, [...INCIDENT_RULE_IDS]);
+    else {
+      for (const r of im.results) {
+        records++;
+        if (!INCIDENT_RULE_IDS.includes(String(r.ruleId))) continue;
+        add(String(r.ruleId), s, String(r.sourceKey), String(r.sourceRecordId), String(r.sourceRevision), String(r.title), String(r.description),
+          { aiSystemId: sys.id, ...(r.context ?? {}), incidentConfirmation: 'NOT_PERFORMED', legalDetermination: 'NOT_PERFORMED', deadlineCalculation: 'NOT_PERFORMED' });
       }
     }
   }

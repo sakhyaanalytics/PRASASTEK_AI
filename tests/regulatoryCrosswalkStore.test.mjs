@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { createSqliteSystemRegistryStore } from '../server/adapters/sqliteSystemRegistryStore.mjs';
+import { INCIDENT_MANAGEMENT_TABLES } from '../server/adapters/sqliteIncidentManagementOps.mjs';
 import { REGULATORY_CROSSWALK_TABLES } from '../server/adapters/sqliteRegulatoryCrosswalkOps.mjs';
 import { THIRD_PARTY_RISK_TABLES } from '../server/adapters/sqliteThirdPartyRiskOps.mjs';
 import { createSystemRegistrationService } from '../server/application/systemRegistrationService.mjs';
@@ -58,15 +59,17 @@ const row = (o, reqId) => o.requirements.find((r) => r.requirement.requirementId
 /** A genuine QUICKWIN-22 database: no regulatory CHECK values, rcw_ tables or GMR-REG rule versions. */
 function downgradeToQw22(path) {
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
-  const qw22 = ddl.replaceAll(",'REGULATORY_CROSSWALK_RECORD'", '').replaceAll(",'REGULATORY_TRACEABILITY'", '').replace('CREATE TABLE governance_alerts', 'CREATE TABLE governance_alerts_v22');
+  const qw22 = ddl.replaceAll(",'INCIDENT_RECORD'", '').replaceAll(",'INCIDENT_MANAGEMENT'", '').replaceAll(",'REGULATORY_CROSSWALK_RECORD'", '').replaceAll(",'REGULATORY_TRACEABILITY'", '').replace('CREATE TABLE governance_alerts', 'CREATE TABLE governance_alerts_v22');
   assert.notEqual(qw22, ddl);
   const rcw = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'rcw_%'").map((r) => r.name);
+  const inc = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'inc_%'").map((r) => r.name);
+  assert.deepEqual([...inc].sort(), [...INCIDENT_MANAGEMENT_TABLES].sort());
   assert.deepEqual([...rcw].sort(), [...REGULATORY_CROSSWALK_TABLES].sort());
   exec(path, `PRAGMA foreign_keys=OFF; BEGIN; ${qw22}; INSERT INTO governance_alerts_v22 SELECT * FROM governance_alerts; DROP TABLE governance_alerts; ALTER TABLE governance_alerts_v22 RENAME TO governance_alerts;
     CREATE INDEX governance_alerts_by_system ON governance_alerts (system_id, seq);
     CREATE TRIGGER governance_alerts_no_delete BEFORE DELETE ON governance_alerts BEGIN SELECT RAISE(ABORT, 'governance alerts are retained'); END;
-    ${rcw.map((t) => `DROP TABLE ${t};`).join(' ')}
-    DROP TRIGGER governance_monitoring_rules_no_delete; DELETE FROM governance_monitoring_rules WHERE rule_id LIKE 'GMR-REG-%';
+    ${[...inc, ...rcw].map((t) => `DROP TABLE ${t};`).join(' ')}
+    DROP TRIGGER governance_monitoring_rules_no_delete; DELETE FROM governance_monitoring_rules WHERE rule_id LIKE 'GMR-REG-%' OR rule_id LIKE 'GMR-INC-%';
     CREATE TRIGGER governance_monitoring_rules_no_delete BEFORE DELETE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END; COMMIT;`);
   const after = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   assert.match(after, /'THIRD_PARTY_RISK'/); assert.doesNotMatch(after, /REGULATORY/);
@@ -89,8 +92,8 @@ test('[66, 56, 57, 41, 42] QUICKWIN-22 database migrates additively: QW14 eviden
   const before = Object.fromEntries(T.map((t) => [t, raw(path, `SELECT * FROM ${t} ORDER BY rowid`)]));
   const rulesBefore = raw(path, 'SELECT * FROM governance_monitoring_rules ORDER BY rowid');
   assert.equal(rulesBefore.length, 37);
-  const seqBefore = raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'rcw_%' ORDER BY name");
-  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'rcw_%' ORDER BY name");
+  const seqBefore = raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'rcw_%' AND name NOT LIKE 'inc_%' ORDER BY name");
+  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'rcw_%' AND tbl_name NOT LIKE 'inc_%' ORDER BY name");
   const objectsBefore = objects();
 
   const b = setup(path); // QUICKWIN-23 opens the QUICKWIN-22 database
@@ -98,8 +101,8 @@ test('[66, 56, 57, 41, 42] QUICKWIN-22 database migrates additively: QW14 eviden
   for (const t of T) assert.deepEqual(raw(path, `SELECT * FROM ${t} ORDER BY rowid`), before[t], t);
   const rulesAfter = raw(path, 'SELECT * FROM governance_monitoring_rules ORDER BY rowid');
   assert.deepEqual(rulesAfter.slice(0, 37), rulesBefore, 'the 37 earlier rule versions are untouched');
-  assert.deepEqual(rulesAfter.slice(37).map((r) => r.rule_id), ['GMR-REG-001', 'GMR-REG-002', 'GMR-REG-003', 'GMR-REG-004']);
-  assert.deepEqual(raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'rcw_%' ORDER BY name"), seqBefore, 'sequences preserved');
+  assert.deepEqual(rulesAfter.slice(37).map((r) => r.rule_id), ['GMR-REG-001', 'GMR-REG-002', 'GMR-REG-003', 'GMR-REG-004', 'GMR-INC-001', 'GMR-INC-002', 'GMR-INC-003']); // QUICKWIN-24 appends GMR-INC
+  assert.deepEqual(raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'rcw_%' AND name NOT LIKE 'inc_%' ORDER BY name"), seqBefore, 'sequences preserved');
   assert.deepEqual(objects(), objectsBefore, 'indexes and triggers preserved');
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   assert.match(ddl, /'REGULATORY_TRACEABILITY'/); assert.match(ddl, /'REGULATORY_CROSSWALK_RECORD'/);
@@ -110,7 +113,7 @@ test('[66, 56, 57, 41, 42] QUICKWIN-22 database migrates additively: QW14 eviden
   assert.equal(b.store.listAlerts().alerts.find((x) => x.alertId === tprAlert.alertId)?.acknowledgment, 'ACKNOWLEDGED', 'alert history continuity');
   b.store.close();
   const c = setup(path); // idempotent re-open: no duplicate seed, no duplicate rules
-  assert.equal(raw(path, 'SELECT count(*) AS n FROM governance_monitoring_rules')[0].n, 41);
+  assert.equal(raw(path, 'SELECT count(*) AS n FROM governance_monitoring_rules')[0].n, 44);
   assert.equal(raw(path, 'SELECT count(*) AS n FROM rcw_documents')[0].n, 7);
   assert.equal(raw(path, 'SELECT count(*) AS n FROM rcw_catalog_versions')[0].n, 1);
   c.store.close();

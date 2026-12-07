@@ -26,6 +26,7 @@ import RegisteredSystemAgentRuntime from './RegisteredSystemAgentRuntime';
 import RegisteredSystemAiLineage from './RegisteredSystemAiLineage';
 import RegisteredSystemThirdPartyRisk from './RegisteredSystemThirdPartyRisk';
 import RegisteredSystemRegulatoryCrosswalks from './RegisteredSystemRegulatoryCrosswalks';
+import RegisteredSystemIncidents from './RegisteredSystemIncidents';
 
 // QUICKWIN-10 — detail view of a locally registered AI system. Shows exactly what was entered plus
 // server-generated id/time. Risk, authorization and evidence are shown as absent (Not Assessed /
@@ -59,7 +60,7 @@ import RegisteredSystemRegulatoryCrosswalks from './RegisteredSystemRegulatoryCr
 // QUICKWIN-21 — adds the AI Lineage & AI-BOM section (read-only discovery of QW10–QW20 records, declared components and
 // relationships, lineage viewer, impact analysis, immutable AI-BOM snapshots, comparison and JSON / CSV export). A GMR-LIN
 // alert opened from Monitoring focuses its declared relationship or snapshot.
-const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title', performance: 'pf-section-title', llmRag: 'llm-section-title', agentRuntime: 'agt-section-title', aiLineage: 'lin-section-title', thirdPartyRisk: 'tpr-section-title', regulatoryCrosswalk: 'rcw-section-title'};
+const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title', performance: 'pf-section-title', llmRag: 'llm-section-title', agentRuntime: 'agt-section-title', aiLineage: 'lin-section-title', thirdPartyRisk: 'tpr-section-title', regulatoryCrosswalk: 'rcw-section-title', incidents: 'inc-section-title'};
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -261,6 +262,7 @@ export default function RegisteredSystemDetail({requestedId, record, onBack, bad
       <RegisteredSystemAiLineage key={'lin-' + record.id} record={current} focusRecordId={focusSection === 'aiLineage' ? focusRecordId : null} onRecorded={() => setDriftRuns(n => n + 1)}/>
       <RegisteredSystemThirdPartyRisk key={'tpr-' + record.id} record={current} focusRecordId={focusSection === 'thirdPartyRisk' ? focusRecordId : null} onRecorded={() => setDriftRuns(n => n + 1)} onOpenMonitoring={onOpenMonitoring}/>
       <RegisteredSystemRegulatoryCrosswalks key={'rcw-' + record.id} record={current} focusRecordId={focusSection === 'regulatoryCrosswalk' ? focusRecordId : null} onRecorded={() => setDriftRuns(n => n + 1)} onOpenMonitoring={onOpenMonitoring}/>
+      <RegisteredSystemIncidents key={'inc-' + record.id} record={current} focusRecordId={focusSection === 'incidents' ? focusRecordId : null} onRecorded={() => setDriftRuns(n => n + 1)} onOpenMonitoring={onOpenMonitoring}/>
       <RegisteredSystemReviews key={'gr-' + record.id} record={current} badge={badge} contextKey={reviewContextKey} onRecords={setReviews} onBackToRegistry={onBack}/>
       <div className="pulse-detail-body">
         <h3>Description</h3>

@@ -148,7 +148,9 @@ test('registry has its own file and table, separate from assessment history; SQL
   // adds suppliers, offerings, subprocessor declarations, system dependencies (and their revisions), questionnaire
   // versions, assessment revisions, evidence links and submission keys; QUICKWIN-23 adds the regulatory reference
   // catalog (catalog versions, documents, editions, requirements and their revisions), applicability and crosswalk
-  // records with their revisions, evidence / record links and submission keys. Still no assessment-history table.
+  // records with their revisions, evidence / record links and submission keys; QUICKWIN-24 adds incidents (and their revisions),
+  // affected systems, source links, response actions (revisions, evidence links), reporting reviews, post-incident
+  // reviews, timeline events and submission keys. Still no assessment-history table.
   assert.deepEqual(tables, ['agent_rt_agent_revisions', 'agent_rt_agent_tools', 'agent_rt_agents', 'agent_rt_approval_requirements', 'agent_rt_catalog', 'agent_rt_delegation_permissions',
     'agent_rt_evaluations', 'agent_rt_event_batches', 'agent_rt_events', 'agent_rt_findings', 'agent_rt_policies', 'agent_rt_policy_revisions', 'agent_rt_runs', 'agent_rt_submissions',
     'agent_rt_tool_revisions', 'agent_rt_tools',
@@ -156,6 +158,8 @@ test('registry has its own file and table, separate from assessment history; SQL
     'ai_lineage_relationship_revisions', 'ai_lineage_relationships', 'ai_lineage_submissions', 'drift_baseline_distributions', 'drift_feature_definitions', 'drift_feature_results', 'drift_monitoring_configuration_revisions', 'drift_monitoring_configurations',
     'drift_monitoring_submissions', 'drift_monitoring_windows', 'drift_reference_baselines', 'evidence_artifacts', 'evidence_events', 'evidence_records', 'governance_alert_events', 'governance_alerts', 'governance_control_catalog', 'governance_control_mapping_events', 'governance_control_mappings',
     'governance_monitoring_rules', 'governance_monitoring_runs', 'governance_review_baselines', 'governance_review_events', 'governance_review_findings', 'governance_reviews',
+    'inc_action_evidence', 'inc_action_revisions', 'inc_actions', 'inc_affected_systems', 'inc_events', 'inc_incident_revisions', 'inc_incidents', 'inc_post_reviews', 'inc_reporting_reviews',
+    'inc_source_links', 'inc_submissions',
     'llm_rag_chunks', 'llm_rag_configuration_revisions', 'llm_rag_configurations', 'llm_rag_document_revisions', 'llm_rag_documents', 'llm_rag_evaluations', 'llm_rag_executions', 'llm_rag_findings',
     'llm_rag_knowledge_sources', 'llm_rag_metric_results', 'llm_rag_prompt_revisions', 'llm_rag_prompt_templates', 'llm_rag_snapshot_documents', 'llm_rag_snapshots', 'llm_rag_submissions',
     'llm_rag_suite_revisions', 'llm_rag_suites', 'llm_rag_test_cases',

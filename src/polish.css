@@ -1143,3 +1143,12 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .rcw-paths{margin:var(--sp-2) 0;padding-left:18px;display:grid;gap:6px}
 .rcw-paths li{overflow-wrap:anywhere}
 .rcw-section .tpr-actions label{display:grid;gap:4px;min-width:min(100%,220px)}
+/* QUICKWIN-24 incident management */
+.inc-lifecycle{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp-2) 0;padding:0;list-style:none}
+.inc-lifecycle li{padding:2px 8px;border:1px solid currentColor;border-radius:999px;opacity:.7;overflow-wrap:anywhere}
+.inc-lifecycle li[aria-current="step"]{opacity:1}
+.inc-timeline{margin:var(--sp-2) 0;padding-left:18px;display:grid;gap:6px}
+.inc-timeline li{overflow-wrap:anywhere}
+.inc-timeline small{display:block}
+.inc-section .tpr-actions label{display:grid;gap:4px;min-width:min(100%,200px)}
+.inc-section fieldset{border:1px solid var(--line, #ccc);padding:var(--sp-2);min-width:0}

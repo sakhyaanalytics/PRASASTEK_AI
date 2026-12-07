@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { createSqliteSystemRegistryStore } from '../server/adapters/sqliteSystemRegistryStore.mjs';
+import { INCIDENT_MANAGEMENT_TABLES } from '../server/adapters/sqliteIncidentManagementOps.mjs';
 import { THIRD_PARTY_RISK_TABLES } from '../server/adapters/sqliteThirdPartyRiskOps.mjs';
 import { REGULATORY_CROSSWALK_TABLES } from '../server/adapters/sqliteRegulatoryCrosswalkOps.mjs';
 import { AI_LINEAGE_TABLES } from '../server/adapters/sqliteAiLineageOps.mjs';
@@ -54,18 +55,20 @@ function chain(a, sysId, depOver = {}, supOver = {}) {
 
 function downgradeToQw21(path) {
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
-  const qw21 = ddl.replaceAll(",'REGULATORY_CROSSWALK_RECORD'", '').replaceAll(",'REGULATORY_TRACEABILITY'", '').replaceAll(",'THIRD_PARTY_RECORD'", '').replaceAll(",'THIRD_PARTY_RISK'", '').replace('CREATE TABLE governance_alerts', 'CREATE TABLE governance_alerts_v21');
+  const qw21 = ddl.replaceAll(",'INCIDENT_RECORD'", '').replaceAll(",'INCIDENT_MANAGEMENT'", '').replaceAll(",'REGULATORY_CROSSWALK_RECORD'", '').replaceAll(",'REGULATORY_TRACEABILITY'", '').replaceAll(",'THIRD_PARTY_RECORD'", '').replaceAll(",'THIRD_PARTY_RISK'", '').replace('CREATE TABLE governance_alerts', 'CREATE TABLE governance_alerts_v21');
   assert.notEqual(qw21, ddl);
   const tpr = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'tpr_%'").map((r) => r.name);
   assert.deepEqual([...tpr].sort(), [...THIRD_PARTY_RISK_TABLES].sort());
   // QUICKWIN-23: nor the regulatory crosswalk tables / GMR-REG rule versions.
   const rcw = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'rcw_%'").map((r) => r.name);
+  const inc = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'inc_%'").map((r) => r.name);
+  assert.deepEqual([...inc].sort(), [...INCIDENT_MANAGEMENT_TABLES].sort());
   assert.deepEqual([...rcw].sort(), [...REGULATORY_CROSSWALK_TABLES].sort());
   exec(path, `PRAGMA foreign_keys=OFF; BEGIN; ${qw21}; INSERT INTO governance_alerts_v21 SELECT * FROM governance_alerts; DROP TABLE governance_alerts; ALTER TABLE governance_alerts_v21 RENAME TO governance_alerts;
     CREATE INDEX governance_alerts_by_system ON governance_alerts (system_id, seq);
     CREATE TRIGGER governance_alerts_no_delete BEFORE DELETE ON governance_alerts BEGIN SELECT RAISE(ABORT, 'governance alerts are retained'); END;
-    ${[...rcw, ...tpr].map((t) => `DROP TABLE ${t};`).join(' ')}
-    DROP TRIGGER governance_monitoring_rules_no_delete; DELETE FROM governance_monitoring_rules WHERE rule_id LIKE 'GMR-TPR-%' OR rule_id LIKE 'GMR-REG-%';
+    ${[...inc, ...rcw, ...tpr].map((t) => `DROP TABLE ${t};`).join(' ')}
+    DROP TRIGGER governance_monitoring_rules_no_delete; DELETE FROM governance_monitoring_rules WHERE rule_id LIKE 'GMR-TPR-%' OR rule_id LIKE 'GMR-REG-%' OR rule_id LIKE 'GMR-INC-%';
     CREATE TRIGGER governance_monitoring_rules_no_delete BEFORE DELETE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END; COMMIT;`);
   const after = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   assert.match(after, /'AI_LINEAGE'/); assert.doesNotMatch(after, /THIRD_PARTY|REGULATORY/);
@@ -92,8 +95,8 @@ test('QUICKWIN-21 database migrates additively: QW14 evidence, QW21 lineage, ale
   const before = Object.fromEntries(T.map((t) => [t, raw(path, `SELECT * FROM ${t} ORDER BY rowid`)]));
   const rulesBefore = raw(path, 'SELECT * FROM governance_monitoring_rules ORDER BY rowid');
   assert.equal(rulesBefore.length, 32);
-  const seqBefore = raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'tpr_%' AND name NOT LIKE 'rcw_%' ORDER BY name");
-  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'tpr_%' AND tbl_name NOT LIKE 'rcw_%' ORDER BY name");
+  const seqBefore = raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'tpr_%' AND name NOT LIKE 'rcw_%' AND name NOT LIKE 'inc_%' ORDER BY name");
+  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'tpr_%' AND tbl_name NOT LIKE 'rcw_%' AND tbl_name NOT LIKE 'inc_%' ORDER BY name");
   const objectsBefore = objects();
 
   const b = setup(path); // QUICKWIN-22 opens the QUICKWIN-21 database
@@ -101,8 +104,8 @@ test('QUICKWIN-21 database migrates additively: QW14 evidence, QW21 lineage, ale
   for (const t of T) assert.deepEqual(raw(path, `SELECT * FROM ${t} ORDER BY rowid`), before[t], `${t} preserved row-for-row`);
   const rulesAfter = raw(path, 'SELECT * FROM governance_monitoring_rules ORDER BY rowid');
   assert.deepEqual(rulesAfter.slice(0, 32), rulesBefore, 'the 32 earlier rule versions are untouched');
-  assert.deepEqual(rulesAfter.slice(32).map((r) => r.rule_id), ['GMR-TPR-001', 'GMR-TPR-002', 'GMR-TPR-003', 'GMR-TPR-004', 'GMR-TPR-005', 'GMR-REG-001', 'GMR-REG-002', 'GMR-REG-003', 'GMR-REG-004']);
-  assert.deepEqual(raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'tpr_%' AND name NOT LIKE 'rcw_%' ORDER BY name"), seqBefore, 'sequences preserved');
+  assert.deepEqual(rulesAfter.slice(32).map((r) => r.rule_id), ['GMR-TPR-001', 'GMR-TPR-002', 'GMR-TPR-003', 'GMR-TPR-004', 'GMR-TPR-005', 'GMR-REG-001', 'GMR-REG-002', 'GMR-REG-003', 'GMR-REG-004', 'GMR-INC-001', 'GMR-INC-002', 'GMR-INC-003']);
+  assert.deepEqual(raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'tpr_%' AND name NOT LIKE 'rcw_%' AND name NOT LIKE 'inc_%' ORDER BY name"), seqBefore, 'sequences preserved');
   assert.deepEqual(objects(), objectsBefore, 'indexes and triggers preserved');
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   assert.match(ddl, /'THIRD_PARTY_RISK'/); assert.match(ddl, /'THIRD_PARTY_RECORD'/);
@@ -117,7 +120,7 @@ test('QUICKWIN-21 database migrates additively: QW14 evidence, QW21 lineage, ale
   assert.equal(c.dep.lineageComponentId, null);
   b.store.close();
   const d = setup(path); // idempotent re-open
-  assert.equal(raw(path, 'SELECT count(*) AS n FROM governance_monitoring_rules')[0].n, 41);
+  assert.equal(raw(path, 'SELECT count(*) AS n FROM governance_monitoring_rules')[0].n, 44); // QUICKWIN-24: +3 GMR-INC
   assert.equal(raw(path, 'SELECT count(*) AS n FROM tpr_questionnaire_versions')[0].n, 1);
   d.store.close();
 });

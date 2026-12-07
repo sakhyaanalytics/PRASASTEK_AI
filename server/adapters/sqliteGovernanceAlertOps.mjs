@@ -266,10 +266,11 @@ export function lineageProviderState(provider, systemId) {
  *   readLineageState?: (systemId: string) => { results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean },
  *   readThirdPartyState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readRegulatoryState?: (systemId: string) => { results: Array<Record<string, any>> },
+ *   readIncidentState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, readLineageState, readThirdPartyState, readRegulatoryState, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, readLineageState, readThirdPartyState, readRegulatoryState, readIncidentState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -359,7 +360,9 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           const thirdPartyRisk = providerState(readThirdPartyState, systemId);
           // QUICKWIN-23: recorded applicability / crosswalk state; fail-closed like every other provider.
           const regulatoryCrosswalk = providerState(readRegulatoryState, systemId);
-          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime, aiLineage, thirdPartyRisk, regulatoryCrosswalk };
+          // QUICKWIN-24: recorded incident / action / reporting-review state of incidents whose primary system this is.
+          const incidentManagement = providerState(readIncidentState, systemId);
+          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime, aiLineage, thirdPartyRisk, regulatoryCrosswalk, incidentManagement };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

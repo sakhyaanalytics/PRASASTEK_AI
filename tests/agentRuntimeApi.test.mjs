@@ -145,7 +145,7 @@ test('end-to-end agentic runtime governance: exact findings, GMR-AGT alerts, dri
   assert.equal(evt.event.sourceEventId, 'e10'); assert.equal(evt.run.runId, run1.runId); assert.match(evt.event.outputExcerpt, new RegExp(MARKER));
   assert.ok(evt.findings.some((f) => f.findingKey === 'SOUT:e10'));
   const rules = ok(await call(base, '/governance/monitoring/rules'), 200);
-  assert.equal(rules.rulesetVersion, '2026.12-qw23.1'); // QUICKWIN-21 extends the ruleset (the 29 earlier rule definitions are pinned unchanged)
+  assert.equal(rules.rulesetVersion, '2026.12-qw24.1'); // QUICKWIN-21..24 extend the ruleset (the 29 earlier rule definitions are pinned unchanged)
   assert.ok(rules.rules.find((r) => r.ruleId === 'GMR-AGT-005'));
   const det = ok(await call(base, ar(sys.id, `/evaluations/${E1.evaluationId}`)), 200);
   assert.equal(det.comparison.status, 'NO_REFERENCE');

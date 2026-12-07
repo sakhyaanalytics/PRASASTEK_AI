@@ -1510,3 +1510,83 @@ Records are internal references, recorded human applicability determinations and
   - No production source changed after the bundle used for run 1 was built.
 - **Disclosure:** opening the QW22 Chrome database read-only, to copy it for the migration check, rebuilt its `-shm` WAL-index file in the QW22 worktree's git-ignored `.local-data`. The `.sqlite` and `-wal` bytes are unchanged, and QW22's `git status` is clean.
 - **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW23_verification_evidence\` (`RESULTS_SUMMARY.md`).
+
+## QUICKWIN-24 — Enterprise AI incident management & response assurance (2026-12-07) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-24-ai-incident-management`, base `a76cb8a` (QUICKWIN-23). Nothing is committed, pushed, merged or deployed.
+
+Incident records document what an unverified local user reported, decided and declared. There is:
+- no confirmation that an incident occurred (`incidentConfirmation: NOT_PERFORMED`, even when a person records CONFIRMED_RECORDED);
+- no inferred severity or causality;
+- no serious-incident or legal determination, and no deadline calculation;
+- no execution of response actions;
+- no external notification;
+- no remote fetching.
+
+Actor identities are unverified text.
+
+- **Contract** (`server/contracts/incidentManagementContract.mjs`):
+  - Strict schemas with server-generated `INC-` / `INA-` ids.
+  - Refuses forged state, severity, classification, verification, actor-identity, determination, execution and fetch fields.
+  - Screens URLs and credentials out of free text.
+  - Error codes are prefixed `AI_INCIDENT_`.
+- **Pure domain** (`server/domain/incidentManagement.mjs`, no SDK imports):
+  - Lifecycle `REPORTED → TRIAGED → INVESTIGATING → RESPONSE_IN_PROGRESS → RECOVERING → POST_INCIDENT_REVIEW → CLOSED`, one step at a time, with re-triage and reopen (`CLOSED → INVESTIGATING`).
+  - Closure prerequisites are reported item by item, and unresolved items are recorded at closure.
+  - Counts with explicit denominators; UNDETERMINED is counted as its own value.
+  - GMR-INC conditions.
+  - Deterministic CSV with formula neutralisation.
+- **SQLite** (additive, one transaction, rolled back on failure):
+  - 11 `inc_*` tables, with triggers refusing UPDATE/DELETE of revisions, links and events.
+  - The `governance_alerts` CHECK lists gain INCIDENT_MANAGEMENT / INCIDENT_RECORD through the existing row-preserving rebuild.
+  - Verified on a file copy of the QW23 Chrome database: 101 tables compared row for row, and only `governance_monitoring_rules` changed (41 → 44, prefix identical). Integrity ok. An injected failure left everything unchanged.
+- **Links:** read-only references to QW13–QW23 records (16 source types), limited to the primary and explicitly linked affected systems.
+  - Each link pins the source revision or digest and the incident revision; the live state is computed on read.
+  - `causalityInference: NOT_PERFORMED`. "Recorded causal finding" is a human statement and needs an evidence basis and limitations.
+- **Response actions:** declarations only (`execution: NONE`, completion NOT_VALIDATED), with immutable revisions; terminal actions are read-only.
+- **Reporting reviews:** pinned to a QW23 requirement revision. No legal determination, deadline or notification (`notificationSubmittedByPlatform: false`).
+- **Post-incident review:** revisions; root cause is a recorded human statement.
+- **Alerts:**
+  - GMR-INC-001 (overdue triage), GMR-INC-002 (open action past its target date) and GMR-INC-003 (required reporting review not concluded) are appended. The ruleset is `2026.12-qw24.1`.
+  - The 41 earlier definitions are pinned by SHA-256 to `a76cb8a`.
+  - Closure clears no alert. Acknowledging an alert does not clear it. An unreadable incident source skips the rules and keeps their alerts.
+- **Routes:** `/api/registry/systems/{id}/incidents[/{incidentId}[/triage|transitions|closure|links|actions[/{actionId}]|reporting-reviews|post-incident-review|timeline|link-candidates|export]]`.
+  - The existing loopback, JSON, origin and size guards apply.
+  - JSON / CSV exports are attachments, with `X-Incident-Export-Sha256` over the exact bytes, plus nosniff, no-store and a sandbox CSP.
+- **UI:** an "AI Incident Management & Response Assurance" section on the registered-system detail page, with sections A–I:
+  - A: overview
+  - B: register
+  - C: record & triage
+  - D: lifecycle
+  - E: linked records
+  - F: response actions
+  - G: reporting review
+  - H: post-incident review & closure
+  - I: timeline, revisions & export
+
+  GMR-INC alerts appear in Governance Alerting.
+- **Defects found and fixed during verification:**
+  - The client rejected every real save response, because the embedded detail had no boundary.
+  - The closure confirmation disappeared after a successful closure. A UI regression test was added and mutation-checked.
+  - The GMR-INC-003 trigger sentence was garbled; it was reworded, and the logic is unchanged.
+- **Test added during verification:** a fail-closed GMR-INC domain test (mutation-checked).
+- **Changes to existing tests (extended, not weakened):**
+  - Rule catalog 41 → 44, with an eighth SHA-256 pin.
+  - Ruleset id updated.
+  - The store downgrade helpers remove `inc_*`.
+  - Table inventory +11.
+- **Tests:**
+  - API 710, Web 251, UI 272, total 1233 (QW23 baseline 1202; +31).
+  - Typecheck (server, test, and app via build), lint, build, secret scan and `git diff --check` pass. Gate runs 2, 3 and 4 were all green.
+- **Windows test-harness findings (pre-existing; `vite.config.ts` and `tests/setupTests.ts` are unchanged since `a76cb8a`):**
+  - When the process working directory has a lowercase drive letter (`d:\…`, e.g. the IDE terminal), vitest fails to collect **every** UI file with "failed to find the current suite". This reproduced 2/2 times. From `D:\…` the same files run.
+  - One UI run "timed out" after 1,099.6 s of wall time, because Windows was in Modern Standby: Kernel-Power 507 "exiting Modern Standby" at the resume time.
+  - One earlier single-file failure (about 12:33) was not captured, and its cause is unknown.
+- **Chrome:** 48/48 checks at 1440 and 820 (final run F), covering spec steps 1–39 including `taskkill /F /T` restart persistence and QW10–QW23 preservation with full alert histories.
+  - Earlier runs failed on runner bugs and races, and on the closure defect above. All runs are kept with their causes in `browser/RUN_HISTORY.md`.
+- **Known limitations:**
+  - There is no EU AI Act Art. 73 requirement in the QW23 seed, so reviews pin existing QW23 requirements only.
+  - Closed incidents are read-only until reopened.
+  - GMR-INC-002/003 persist across closure by design.
+  - The `rcw_` sequence counters advance on each open (pre-existing QW23 seed behaviour).
+- **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW24_verification_evidence\` (`RESULTS_SUMMARY.md`).

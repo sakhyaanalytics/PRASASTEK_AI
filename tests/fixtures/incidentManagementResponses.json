@@ -1,0 +1,3929 @@
+{
+ "list": {
+  "system": {
+   "id": "AIS-0000000000A1",
+   "name": "Capture",
+   "lifecycleStage": "DEVELOPMENT",
+   "revision": 1
+  },
+  "incidents": [
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "role": "PRIMARY",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "status": "CLOSED",
+    "classification": "CONFIRMED_RECORDED",
+    "severity": "HIGH",
+    "reportedSeverity": "UNDETERMINED",
+    "investigationStatus": "NOT_STARTED",
+    "assignedOwner": "Support AI Owner",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "currentRevision": 8,
+    "openActions": 1,
+    "actionIds": [
+     "INA-AF4BD93945D44C0F"
+    ],
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "total": 1,
+  "filters": {
+   "status": null,
+   "severity": null,
+   "category": null,
+   "classification": null,
+   "q": null
+  },
+  "overview": {
+   "denominator": 1,
+   "denominatorMeaning": "incident records in which this AI system is the primary or an explicitly linked affected system",
+   "open": 0,
+   "closed": 1,
+   "byStatus": {
+    "REPORTED": 0,
+    "TRIAGED": 0,
+    "INVESTIGATING": 0,
+    "RESPONSE_IN_PROGRESS": 0,
+    "RECOVERING": 0,
+    "POST_INCIDENT_REVIEW": 0,
+    "CLOSED": 1
+   },
+   "bySeverity": {
+    "CRITICAL": 0,
+    "HIGH": 1,
+    "MEDIUM": 0,
+    "LOW": 0,
+    "UNDETERMINED": 0
+   },
+   "byClassification": {
+    "SUSPECTED": 0,
+    "CONFIRMED_RECORDED": 1,
+    "UNDETERMINED": 0,
+    "NOT_SUBSTANTIATED_RECORDED": 0
+   },
+   "undeterminedSeverity": 0
+  },
+  "evaluatedOn": "2026-12-07",
+  "settings": {
+   "categories": [
+    "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "DATA_QUALITY_OR_INPUT_INTEGRITY",
+    "BIAS_OR_FAIRNESS_CONCERN",
+    "LLM_OR_RAG_SAFETY_ISSUE",
+    "PROMPT_INJECTION_OR_TOOL_MISUSE",
+    "AGENTIC_BEHAVIOR_CONCERN",
+    "SECURITY_OR_PRIVACY_CONCERN",
+    "SUPPLIER_OR_EXTERNAL_SERVICE_DISRUPTION",
+    "UNAUTHORIZED_OR_UNEXPECTED_AI_USE",
+    "OTHER_AI_GOVERNANCE_CONCERN"
+   ],
+   "detectionSources": [
+    "USER_OR_CUSTOMER_REPORT",
+    "INTERNAL_STAFF_REPORT",
+    "GOVERNANCE_MONITORING_ALERT",
+    "MODEL_EVALUATION",
+    "SECURITY_TEAM",
+    "SUPPLIER_NOTICE",
+    "AUDIT_OR_REVIEW",
+    "OTHER_DECLARED"
+   ],
+   "classifications": [
+    "SUSPECTED",
+    "CONFIRMED_RECORDED",
+    "UNDETERMINED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "rationaleClassifications": [
+    "CONFIRMED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "severities": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNDETERMINED"
+   ],
+   "severityBasisKeys": [
+    "affectedPeople",
+    "serviceDisruption",
+    "businessOperations",
+    "dataConfidentialityIntegrity",
+    "safety",
+    "fairness",
+    "regulatoryContractual",
+    "uncertaintyGaps"
+   ],
+   "statuses": [
+    "REPORTED",
+    "TRIAGED",
+    "INVESTIGATING",
+    "RESPONSE_IN_PROGRESS",
+    "RECOVERING",
+    "POST_INCIDENT_REVIEW",
+    "CLOSED"
+   ],
+   "investigationStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "FINDINGS_RECORDED",
+    "CONCLUDED_RECORDED"
+   ],
+   "closureDispositions": [
+    "RESPONSE_COMPLETED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED",
+    "DUPLICATE_OF_OTHER_RECORD",
+    "RISK_ACCEPTED_RECORDED",
+    "OTHER_RECORDED"
+   ],
+   "openActionDispositions": [
+    "CARRIED_FORWARD_RECORDED",
+    "ACCEPTED_AS_OPEN_RECORDED"
+   ],
+   "linkRelationships": [
+    "REPORTED_IN_CONNECTION",
+    "INVESTIGATION_CONTEXT",
+    "POTENTIAL_CONTRIBUTING_FACTOR",
+    "RECORDED_CAUSAL_FINDING"
+   ],
+   "sourceTypes": {
+    "GOVERNANCE_ALERT": {
+     "label": "QW16 governance alert (an observation — never proof of an incident)",
+     "scope": "SYSTEM"
+    },
+    "EVIDENCE": {
+     "label": "QW14 evidence record (submitted, not verified)",
+     "scope": "SYSTEM"
+    },
+    "CONTROL_MAPPING": {
+     "label": "QW13 control mapping",
+     "scope": "SYSTEM"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "QW15 governance review",
+     "scope": "SYSTEM"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "QW17 drift evaluation",
+     "scope": "SYSTEM"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "QW18 performance / fairness evaluation",
+     "scope": "SYSTEM"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "QW19 LLM / RAG evaluation",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_RUN": {
+     "label": "QW20 recorded agent run (trace as recorded)",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "QW20 retrospective agent runtime evaluation",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "QW21 lineage component",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_RELATIONSHIP": {
+     "label": "QW21 declared lineage relationship (dependency — not causality)",
+     "scope": "SYSTEM"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "QW21 AI-BOM snapshot",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "QW22 declared supplier dependency (not a cause)",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "QW22 supplier assessment",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "QW23 recorded applicability determination",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "QW23 requirement reference (pinned revision)",
+     "scope": "CATALOG"
+    }
+   },
+   "actionTypes": [
+    "INVESTIGATION",
+    "CONTAINMENT",
+    "MITIGATION",
+    "RECOVERY",
+    "CORRECTIVE_ACTION",
+    "PREVENTIVE_ACTION",
+    "STAKEHOLDER_COMMUNICATION",
+    "REGULATORY_ASSESSMENT",
+    "FOLLOW_UP_VALIDATION"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "COMPLETED_RECORDED",
+    "BLOCKED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "reportingDispositions": [
+    "NOT_ASSESSED",
+    "LEGAL_REVIEW_REQUIRED",
+    "POTENTIALLY_RELEVANT",
+    "NOT_RELEVANT_RECORDED",
+    "REVIEW_COMPLETED_RECORDED"
+   ],
+   "notificationStatuses": [
+    "NOT_RECORDED",
+    "NOT_APPLICABLE_RECORDED",
+    "NOT_SUBMITTED_RECORDED",
+    "SUBMISSION_DECLARED_EXTERNALLY"
+   ],
+   "operatorRoles": [
+    "NOT_DECLARED",
+    "PROVIDER_DECLARED",
+    "DEPLOYER_DECLARED",
+    "IMPORTER_DECLARED",
+    "DISTRIBUTOR_DECLARED",
+    "PRODUCT_MANUFACTURER_DECLARED",
+    "AUTHORISED_REPRESENTATIVE_DECLARED",
+    "FEDERAL_INSTITUTION_DECLARED",
+    "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+    "OTHER_DECLARED"
+   ],
+   "rootCauseStates": [
+    "NOT_DETERMINED",
+    "HYPOTHESIS_RECORDED",
+    "CONCLUSION_RECORDED"
+   ],
+   "limits": {
+    "incidentsPerSystemMax": 500,
+    "revisionsMax": 200,
+    "affectedSystemsMax": 10,
+    "linksPerIncidentMax": 100,
+    "actionsPerIncidentMax": 100,
+    "actionRevisionsMax": 100,
+    "actionEvidenceMax": 5,
+    "reportingReviewsMax": 50,
+    "postReviewRevisionsMax": 50,
+    "eventsPerIncidentMax": 2000,
+    "candidatesPerTypeMax": 50,
+    "listMax": 500,
+    "exportMaxBytes": 4194304
+   },
+   "textLimits": {
+    "title": {
+     "min": 5,
+     "max": 200
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "name": {
+     "min": 2,
+     "max": 100
+    },
+    "impact": {
+     "min": 5,
+     "max": 1200
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "affirmative": {
+     "min": 25,
+     "max": 1200
+    },
+    "basis": {
+     "min": 3,
+     "max": 400
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "references": {
+     "min": 3,
+     "max": 500
+    },
+    "linkReason": {
+     "min": 10,
+     "max": 500
+    },
+    "action": {
+     "min": 10,
+     "max": 1000
+    },
+    "review": {
+     "min": 10,
+     "max": 2000
+    },
+    "jurisdiction": {
+     "min": 2,
+     "max": 200
+    }
+   },
+   "maxRequestBytes": 32768
+  },
+  "methods": {
+   "lifecycle": "Controlled transitions: REPORTED → TRIAGED → INVESTIGATING → RESPONSE_IN_PROGRESS → RECOVERING → POST_INCIDENT_REVIEW → CLOSED (one step forward at a time). Re-triage returns an incident in INVESTIGATING … POST_INCIDENT_REVIEW to TRIAGED; reopening returns a CLOSED incident to INVESTIGATING. Every transition needs a documented reason and the expected current revision.",
+   "closure": "An incident is closed only from POST_INCIDENT_REVIEW, with a closure rationale, a recorded post-incident review, a disposition for every open response action, and either at least one admissible linked evidence record or a documented evidence exception.",
+   "counts": "Overview counts are numbers of incident records in which this AI system is the primary or an explicitly linked affected system, by their current recorded status, severity and classification. The denominator is stated; UNDETERMINED is counted as its own value."
+  },
+  "limitations": [
+   "An incident record does not establish that an AI system failed, a security breach occurred, a supplier caused an outage or a legal violation took place.",
+   "CONFIRMED_RECORDED is a statement recorded by an unverified local actor — PRASASTEK AI does not independently confirm incidents.",
+   "Severity is a recorded human declaration — never inferred from risk tiers, alert severities, evaluation results or regulatory categories, and never a score.",
+   "Links to governance records are explicit references; causality is never inferred from links, lineage, supplier dependencies, timing or alerts.",
+   "Response actions are declarations of what people report doing; nothing is executed and operational completion is not validated.",
+   "No serious-incident determination, no legal reporting deadline and no notification to any authority; regulatory reporting reviews require human legal review.",
+   "Closing an incident does not clear alerts, resolve risk, authorize a system or confirm that external obligations were met.",
+   "Reporter, actor and reviewer identities are declared text and are not verified; there is no production IAM / RBAC.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "ruleIds": [
+   "GMR-INC-001",
+   "GMR-INC-002",
+   "GMR-INC-003"
+  ],
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "alertEffect": "NONE",
+   "regulatoryApplicabilityEffect": "NONE",
+   "supplierRecordEffect": "NONE",
+   "lineageRecordEffect": "NONE",
+   "incidentConfirmation": "NOT_PERFORMED",
+   "causalityInference": "NOT_PERFORMED",
+   "severityInference": "NOT_PERFORMED",
+   "seriousIncidentDetermination": "NOT_PERFORMED",
+   "legalDeadlineCalculation": "NOT_PERFORMED",
+   "externalNotification": "NONE",
+   "technicalActionExecution": "NONE",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Incident records document what an unverified local user reported, decided and declared. A record does not establish that an AI system failed, that a security breach occurred, that a supplier caused an outage or that a legal violation took place.",
+   "severity": "Severity is a recorded human declaration with a stated basis. It is never inferred from an AI risk tier, a monitoring alert severity, an evaluation result or a regulatory category.",
+   "response": "Response actions record what people report doing. PRASASTEK AI executes nothing: no model is disabled, no credential revoked, no infrastructure changed, nobody contacted and no notification submitted.",
+   "closure": "Closing an incident does not clear a governance alert, eliminate risk, authorize a system or confirm that external obligations were met."
+  },
+  "provenance": {
+   "label": "AI Incident Management",
+   "storage": "local-sqlite-database",
+   "durability": "Incident revisions, status transitions, source links, response actions and their revisions, reporting reviews, post-incident reviews and timeline events are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. QW10–QW23 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "detail": {
+  "incident": {
+   "incidentId": "INC-700E8792115C4327",
+   "primarySystemId": "AIS-0000000000A1",
+   "revision": 8,
+   "currentRevision": 8,
+   "eventType": "CLOSED",
+   "previousStatus": "POST_INCIDENT_REVIEW",
+   "status": "CLOSED",
+   "title": "Assistant quoted an outdated refund window",
+   "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+   "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+   "detectionSource": "USER_OR_CUSTOMER_REPORT",
+   "occurredAt": null,
+   "discoveredAt": null,
+   "reporterName": "Synthetic Support Agent",
+   "reporterVerification": "UNVERIFIED",
+   "reportedSeverity": "UNDETERMINED",
+   "classification": "CONFIRMED_RECORDED",
+   "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+   "severity": "HIGH",
+   "severityRationale": "About forty customers received a wrong refund window.",
+   "severityBasis": {
+    "affectedPeople": "About 40 customers"
+   },
+   "impactDescription": null,
+   "businessImpact": null,
+   "assignedOwner": "Support AI Owner",
+   "investigationStatus": "NOT_STARTED",
+   "triageDueOn": "2026-01-02",
+   "regulatoryReviewRequired": true,
+   "reason": "All declared response steps recorded by the team after review.",
+   "supportingReferences": null,
+   "declaredActor": "Lead",
+   "actorVerification": "UNVERIFIED",
+   "closureRationale": "All declared response steps recorded by the team after review.",
+   "closureDisposition": "RESPONSE_COMPLETED_RECORDED",
+   "evidenceBasisState": "EVIDENCE_LINKED",
+   "evidenceException": null,
+   "actionDispositions": [
+    {
+     "actionId": "INA-AF4BD93945D44C0F",
+     "disposition": "CARRIED_FORWARD_RECORDED",
+     "note": "Carried into the backlog"
+    }
+   ],
+   "unresolvedAtClosure": [
+    "1 response action(s) remain open (disposed at closure, not completed).",
+    "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+    "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+    "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+   ],
+   "postReviewRevisionAtClosure": 1,
+   "evidenceVerification": "NOT_VERIFIED",
+   "recordedAt": "2026-12-07T10:00:00.000Z",
+   "createdAt": "2026-12-07T10:00:00.000Z",
+   "updatedAt": "2026-12-07T10:00:00.000Z",
+   "incidentConfirmation": "NOT_PERFORMED"
+  },
+  "role": "PRIMARY",
+  "primarySystem": {
+   "id": "AIS-0000000000A1",
+   "name": "Capture",
+   "lifecycleStage": "DEVELOPMENT"
+  },
+  "affectedSystems": [
+   {
+    "systemId": "AIS-0000000000B2",
+    "name": "Capture Affected",
+    "lifecycleStage": "DEVELOPMENT",
+    "addedRevision": 1,
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "history": [
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 1,
+    "currentRevision": 8,
+    "eventType": "REGISTERED",
+    "previousStatus": null,
+    "status": "REPORTED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "SUSPECTED",
+    "classificationRationale": null,
+    "severity": "UNDETERMINED",
+    "severityRationale": null,
+    "severityBasis": {},
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": null,
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": null,
+    "supportingReferences": null,
+    "declaredActor": "Synthetic Support Agent",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 2,
+    "currentRevision": 8,
+    "eventType": "TRIAGE_REVISED",
+    "previousStatus": "REPORTED",
+    "status": "REPORTED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Initial triage recorded",
+    "supportingReferences": null,
+    "declaredActor": "Triage Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 3,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "REPORTED",
+    "status": "TRIAGED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to TRIAGED after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 4,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "TRIAGED",
+    "status": "INVESTIGATING",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to INVESTIGATING after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 5,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "INVESTIGATING",
+    "status": "RESPONSE_IN_PROGRESS",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to RESPONSE_IN_PROGRESS after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 6,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "RESPONSE_IN_PROGRESS",
+    "status": "RECOVERING",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to RECOVERING after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 7,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "RECOVERING",
+    "status": "POST_INCIDENT_REVIEW",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to POST_INCIDENT_REVIEW after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 8,
+    "currentRevision": 8,
+    "eventType": "CLOSED",
+    "previousStatus": "POST_INCIDENT_REVIEW",
+    "status": "CLOSED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "All declared response steps recorded by the team after review.",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": "All declared response steps recorded by the team after review.",
+    "closureDisposition": "RESPONSE_COMPLETED_RECORDED",
+    "evidenceBasisState": "EVIDENCE_LINKED",
+    "evidenceException": null,
+    "actionDispositions": [
+     {
+      "actionId": "INA-AF4BD93945D44C0F",
+      "disposition": "CARRIED_FORWARD_RECORDED",
+      "note": "Carried into the backlog"
+     }
+    ],
+    "unresolvedAtClosure": [
+     "1 response action(s) remain open (disposed at closure, not completed).",
+     "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+     "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+     "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+    ],
+    "postReviewRevisionAtClosure": 1,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   }
+  ],
+  "links": [
+   {
+    "linkId": "INL-69BC69B115894A2D",
+    "sourceType": "EVIDENCE",
+    "sourceId": "EVD-9C3378816A364F2D",
+    "sourceSystemId": "AIS-0000000000A1",
+    "relationship": "RECORDED_CAUSAL_FINDING",
+    "linkReason": "Transcript shows the wrong answer",
+    "evidenceBasis": "The transcript shows the outdated refund text served by the assistant.",
+    "limitations": "Single synthetic transcript.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "sourceLabelAtLink": "Transcript summary",
+    "sourceRevisionAtLink": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+    "sourceStateAtLink": "SUBMITTED",
+    "incidentRevisionAtLink": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "currentLabel": "Transcript summary",
+    "currentRevision": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+    "currentState": "SUBMITTED",
+    "liveState": "AVAILABLE",
+    "changedSinceLink": false,
+    "causalityInference": "NOT_PERFORMED",
+    "sourceRecordEffect": "NONE"
+   },
+   {
+    "linkId": "INL-FDE079D975C04C1B",
+    "sourceType": "REGULATORY_REQUIREMENT",
+    "sourceId": "RCR-5EED000000000101",
+    "sourceSystemId": null,
+    "relationship": "INVESTIGATION_CONTEXT",
+    "linkReason": "Accountability context for review",
+    "evidenceBasis": null,
+    "limitations": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "sourceLabelAtLink": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+    "sourceRevisionAtLink": "RCE-5EED000000000011:r1",
+    "sourceStateAtLink": "CURRENT_REFERENCE",
+    "incidentRevisionAtLink": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "currentLabel": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+    "currentRevision": "RCE-5EED000000000011:r1",
+    "currentState": "CURRENT_REFERENCE",
+    "liveState": "AVAILABLE",
+    "changedSinceLink": false,
+    "causalityInference": "NOT_PERFORMED",
+    "sourceRecordEffect": "NONE"
+   }
+  ],
+  "actions": [
+   {
+    "actionId": "INA-AF4BD93945D44C0F",
+    "incidentId": "INC-700E8792115C4327",
+    "revision": 1,
+    "currentRevision": 1,
+    "eventType": "RECORDED",
+    "actionType": "CONTAINMENT",
+    "description": "Withdraw the refund answer template (declared).",
+    "owner": "Support Ops",
+    "targetDate": "2026-01-05",
+    "status": "NOT_STARTED",
+    "statusReason": null,
+    "declaredCompletedOn": null,
+    "completionRationale": null,
+    "completionVerification": "NOT_VALIDATED",
+    "execution": "NONE",
+    "changeReason": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "incidentRevisionAtRecord": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "open": true,
+    "evidenceLinks": [
+     {
+      "evidenceId": "EVD-9C3378816A364F2D",
+      "systemId": "AIS-0000000000A1",
+      "linkReason": "Transcript supports the containment",
+      "statusAtRecord": "SUBMITTED",
+      "sha256AtRecord": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+      "title": "Transcript summary",
+      "liveState": "AVAILABLE",
+      "digestChanged": false
+     }
+    ],
+    "history": [
+     {
+      "actionId": "INA-AF4BD93945D44C0F",
+      "incidentId": "INC-700E8792115C4327",
+      "revision": 1,
+      "currentRevision": 1,
+      "eventType": "RECORDED",
+      "actionType": "CONTAINMENT",
+      "description": "Withdraw the refund answer template (declared).",
+      "owner": "Support Ops",
+      "targetDate": "2026-01-05",
+      "status": "NOT_STARTED",
+      "statusReason": null,
+      "declaredCompletedOn": null,
+      "completionRationale": null,
+      "completionVerification": "NOT_VALIDATED",
+      "execution": "NONE",
+      "changeReason": null,
+      "declaredActor": "Lead",
+      "actorVerification": "UNVERIFIED",
+      "incidentRevisionAtRecord": 7,
+      "recordedAt": "2026-12-07T10:00:00.000Z",
+      "createdAt": "2026-12-07T10:00:00.000Z",
+      "updatedAt": "2026-12-07T10:00:00.000Z",
+      "open": true
+     }
+    ]
+   }
+  ],
+  "reportingReviews": [
+   {
+    "reviewId": "IRR-941CCA4AFE3E48BE",
+    "seq": 1,
+    "requirementId": "RCR-5EED000000000101",
+    "editionId": "RCE-5EED000000000011",
+    "requirementRevision": 1,
+    "requirementLabelAtReview": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+    "jurisdiction": null,
+    "operatorRole": "NOT_DECLARED",
+    "possibleRelevance": null,
+    "disposition": "LEGAL_REVIEW_REQUIRED",
+    "rationale": null,
+    "declaredReviewer": "Synthetic Counsel",
+    "reviewerVerification": "UNVERIFIED",
+    "reviewDate": "2026-12-06",
+    "limitations": null,
+    "externalNotificationStatus": "NOT_RECORDED",
+    "legalDetermination": "NOT_PERFORMED",
+    "deadlineCalculation": "NOT_PERFORMED",
+    "notificationSubmittedByPlatform": false,
+    "incidentRevisionAtReview": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "reportingConcluded": false,
+  "postIncidentReviews": [
+   {
+    "revision": 1,
+    "summary": "An outdated policy document remained in the knowledge source.",
+    "rootCauseState": "HYPOTHESIS_RECORDED",
+    "rootCause": "Stale document",
+    "evidenceBasis": null,
+    "contributingFactors": null,
+    "impactAssessment": null,
+    "responseEffectiveness": null,
+    "correctiveActionFindings": null,
+    "lessonsLearned": null,
+    "remainingUncertainties": null,
+    "followUpRecommendations": null,
+    "declaredReviewOwner": "Review Owner",
+    "reviewOwnerVerification": "UNVERIFIED",
+    "changeReason": null,
+    "incidentRevisionAtReview": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "causalityInference": "NOT_PERFORMED"
+   }
+  ],
+  "admissibleEvidenceIds": [
+   "EVD-9C3378816A364F2D"
+  ],
+  "closureReadiness": null,
+  "unresolvedItems": [
+   "1 response action(s) remain open (disposed at closure, not completed).",
+   "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+   "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+   "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+  ],
+  "allowedTransitions": [
+   "INVESTIGATING"
+  ],
+  "alerts": [
+   {
+    "alertId": "GAL-C959606477CD4233",
+    "ruleId": "GMR-INC-002",
+    "severity": "WARNING",
+    "sourceRecordId": "INA-AF4BD93945D44C0F",
+    "title": "Open response action after its recorded target date: containment",
+    "conditionState": "ACTIVE",
+    "acknowledgment": "UNACKNOWLEDGED",
+    "occurrence": 1,
+    "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "alertId": "GAL-0FA3A885A5B74300",
+    "ruleId": "GMR-INC-003",
+    "severity": "INFO",
+    "sourceRecordId": "INC-700E8792115C4327",
+    "title": "Regulatory reporting review marked as required: Assistant quoted an outdated refund window",
+    "conditionState": "ACTIVE",
+    "acknowledgment": "UNACKNOWLEDGED",
+    "occurrence": 1,
+    "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "alertId": "GAL-712C332D76AA4D94",
+    "ruleId": "GMR-INC-001",
+    "severity": "WARNING",
+    "sourceRecordId": "INC-700E8792115C4327",
+    "title": "Incident awaiting triage after its recorded due date: Assistant quoted an outdated refund window",
+    "conditionState": "CLEARED",
+    "acknowledgment": "UNACKNOWLEDGED",
+    "occurrence": 1,
+    "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "evaluatedOn": "2026-12-07",
+  "settings": {
+   "categories": [
+    "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "DATA_QUALITY_OR_INPUT_INTEGRITY",
+    "BIAS_OR_FAIRNESS_CONCERN",
+    "LLM_OR_RAG_SAFETY_ISSUE",
+    "PROMPT_INJECTION_OR_TOOL_MISUSE",
+    "AGENTIC_BEHAVIOR_CONCERN",
+    "SECURITY_OR_PRIVACY_CONCERN",
+    "SUPPLIER_OR_EXTERNAL_SERVICE_DISRUPTION",
+    "UNAUTHORIZED_OR_UNEXPECTED_AI_USE",
+    "OTHER_AI_GOVERNANCE_CONCERN"
+   ],
+   "detectionSources": [
+    "USER_OR_CUSTOMER_REPORT",
+    "INTERNAL_STAFF_REPORT",
+    "GOVERNANCE_MONITORING_ALERT",
+    "MODEL_EVALUATION",
+    "SECURITY_TEAM",
+    "SUPPLIER_NOTICE",
+    "AUDIT_OR_REVIEW",
+    "OTHER_DECLARED"
+   ],
+   "classifications": [
+    "SUSPECTED",
+    "CONFIRMED_RECORDED",
+    "UNDETERMINED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "rationaleClassifications": [
+    "CONFIRMED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "severities": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNDETERMINED"
+   ],
+   "severityBasisKeys": [
+    "affectedPeople",
+    "serviceDisruption",
+    "businessOperations",
+    "dataConfidentialityIntegrity",
+    "safety",
+    "fairness",
+    "regulatoryContractual",
+    "uncertaintyGaps"
+   ],
+   "statuses": [
+    "REPORTED",
+    "TRIAGED",
+    "INVESTIGATING",
+    "RESPONSE_IN_PROGRESS",
+    "RECOVERING",
+    "POST_INCIDENT_REVIEW",
+    "CLOSED"
+   ],
+   "investigationStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "FINDINGS_RECORDED",
+    "CONCLUDED_RECORDED"
+   ],
+   "closureDispositions": [
+    "RESPONSE_COMPLETED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED",
+    "DUPLICATE_OF_OTHER_RECORD",
+    "RISK_ACCEPTED_RECORDED",
+    "OTHER_RECORDED"
+   ],
+   "openActionDispositions": [
+    "CARRIED_FORWARD_RECORDED",
+    "ACCEPTED_AS_OPEN_RECORDED"
+   ],
+   "linkRelationships": [
+    "REPORTED_IN_CONNECTION",
+    "INVESTIGATION_CONTEXT",
+    "POTENTIAL_CONTRIBUTING_FACTOR",
+    "RECORDED_CAUSAL_FINDING"
+   ],
+   "sourceTypes": {
+    "GOVERNANCE_ALERT": {
+     "label": "QW16 governance alert (an observation — never proof of an incident)",
+     "scope": "SYSTEM"
+    },
+    "EVIDENCE": {
+     "label": "QW14 evidence record (submitted, not verified)",
+     "scope": "SYSTEM"
+    },
+    "CONTROL_MAPPING": {
+     "label": "QW13 control mapping",
+     "scope": "SYSTEM"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "QW15 governance review",
+     "scope": "SYSTEM"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "QW17 drift evaluation",
+     "scope": "SYSTEM"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "QW18 performance / fairness evaluation",
+     "scope": "SYSTEM"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "QW19 LLM / RAG evaluation",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_RUN": {
+     "label": "QW20 recorded agent run (trace as recorded)",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "QW20 retrospective agent runtime evaluation",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "QW21 lineage component",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_RELATIONSHIP": {
+     "label": "QW21 declared lineage relationship (dependency — not causality)",
+     "scope": "SYSTEM"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "QW21 AI-BOM snapshot",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "QW22 declared supplier dependency (not a cause)",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "QW22 supplier assessment",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "QW23 recorded applicability determination",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "QW23 requirement reference (pinned revision)",
+     "scope": "CATALOG"
+    }
+   },
+   "actionTypes": [
+    "INVESTIGATION",
+    "CONTAINMENT",
+    "MITIGATION",
+    "RECOVERY",
+    "CORRECTIVE_ACTION",
+    "PREVENTIVE_ACTION",
+    "STAKEHOLDER_COMMUNICATION",
+    "REGULATORY_ASSESSMENT",
+    "FOLLOW_UP_VALIDATION"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "COMPLETED_RECORDED",
+    "BLOCKED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "reportingDispositions": [
+    "NOT_ASSESSED",
+    "LEGAL_REVIEW_REQUIRED",
+    "POTENTIALLY_RELEVANT",
+    "NOT_RELEVANT_RECORDED",
+    "REVIEW_COMPLETED_RECORDED"
+   ],
+   "notificationStatuses": [
+    "NOT_RECORDED",
+    "NOT_APPLICABLE_RECORDED",
+    "NOT_SUBMITTED_RECORDED",
+    "SUBMISSION_DECLARED_EXTERNALLY"
+   ],
+   "operatorRoles": [
+    "NOT_DECLARED",
+    "PROVIDER_DECLARED",
+    "DEPLOYER_DECLARED",
+    "IMPORTER_DECLARED",
+    "DISTRIBUTOR_DECLARED",
+    "PRODUCT_MANUFACTURER_DECLARED",
+    "AUTHORISED_REPRESENTATIVE_DECLARED",
+    "FEDERAL_INSTITUTION_DECLARED",
+    "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+    "OTHER_DECLARED"
+   ],
+   "rootCauseStates": [
+    "NOT_DETERMINED",
+    "HYPOTHESIS_RECORDED",
+    "CONCLUSION_RECORDED"
+   ],
+   "limits": {
+    "incidentsPerSystemMax": 500,
+    "revisionsMax": 200,
+    "affectedSystemsMax": 10,
+    "linksPerIncidentMax": 100,
+    "actionsPerIncidentMax": 100,
+    "actionRevisionsMax": 100,
+    "actionEvidenceMax": 5,
+    "reportingReviewsMax": 50,
+    "postReviewRevisionsMax": 50,
+    "eventsPerIncidentMax": 2000,
+    "candidatesPerTypeMax": 50,
+    "listMax": 500,
+    "exportMaxBytes": 4194304
+   },
+   "textLimits": {
+    "title": {
+     "min": 5,
+     "max": 200
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "name": {
+     "min": 2,
+     "max": 100
+    },
+    "impact": {
+     "min": 5,
+     "max": 1200
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "affirmative": {
+     "min": 25,
+     "max": 1200
+    },
+    "basis": {
+     "min": 3,
+     "max": 400
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "references": {
+     "min": 3,
+     "max": 500
+    },
+    "linkReason": {
+     "min": 10,
+     "max": 500
+    },
+    "action": {
+     "min": 10,
+     "max": 1000
+    },
+    "review": {
+     "min": 10,
+     "max": 2000
+    },
+    "jurisdiction": {
+     "min": 2,
+     "max": 200
+    }
+   },
+   "maxRequestBytes": 32768
+  },
+  "methods": {
+   "lifecycle": "Controlled transitions: REPORTED → TRIAGED → INVESTIGATING → RESPONSE_IN_PROGRESS → RECOVERING → POST_INCIDENT_REVIEW → CLOSED (one step forward at a time). Re-triage returns an incident in INVESTIGATING … POST_INCIDENT_REVIEW to TRIAGED; reopening returns a CLOSED incident to INVESTIGATING. Every transition needs a documented reason and the expected current revision.",
+   "closure": "An incident is closed only from POST_INCIDENT_REVIEW, with a closure rationale, a recorded post-incident review, a disposition for every open response action, and either at least one admissible linked evidence record or a documented evidence exception.",
+   "counts": "Overview counts are numbers of incident records in which this AI system is the primary or an explicitly linked affected system, by their current recorded status, severity and classification. The denominator is stated; UNDETERMINED is counted as its own value."
+  },
+  "limitations": [
+   "An incident record does not establish that an AI system failed, a security breach occurred, a supplier caused an outage or a legal violation took place.",
+   "CONFIRMED_RECORDED is a statement recorded by an unverified local actor — PRASASTEK AI does not independently confirm incidents.",
+   "Severity is a recorded human declaration — never inferred from risk tiers, alert severities, evaluation results or regulatory categories, and never a score.",
+   "Links to governance records are explicit references; causality is never inferred from links, lineage, supplier dependencies, timing or alerts.",
+   "Response actions are declarations of what people report doing; nothing is executed and operational completion is not validated.",
+   "No serious-incident determination, no legal reporting deadline and no notification to any authority; regulatory reporting reviews require human legal review.",
+   "Closing an incident does not clear alerts, resolve risk, authorize a system or confirm that external obligations were met.",
+   "Reporter, actor and reviewer identities are declared text and are not verified; there is no production IAM / RBAC.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "alertEffect": "NONE",
+   "regulatoryApplicabilityEffect": "NONE",
+   "supplierRecordEffect": "NONE",
+   "lineageRecordEffect": "NONE",
+   "incidentConfirmation": "NOT_PERFORMED",
+   "causalityInference": "NOT_PERFORMED",
+   "severityInference": "NOT_PERFORMED",
+   "seriousIncidentDetermination": "NOT_PERFORMED",
+   "legalDeadlineCalculation": "NOT_PERFORMED",
+   "externalNotification": "NONE",
+   "technicalActionExecution": "NONE",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Incident records document what an unverified local user reported, decided and declared. A record does not establish that an AI system failed, that a security breach occurred, that a supplier caused an outage or that a legal violation took place.",
+   "severity": "Severity is a recorded human declaration with a stated basis. It is never inferred from an AI risk tier, a monitoring alert severity, an evaluation result or a regulatory category.",
+   "response": "Response actions record what people report doing. PRASASTEK AI executes nothing: no model is disabled, no credential revoked, no infrastructure changed, nobody contacted and no notification submitted.",
+   "closure": "Closing an incident does not clear a governance alert, eliminate risk, authorize a system or confirm that external obligations were met."
+  },
+  "provenance": {
+   "label": "AI Incident Management",
+   "storage": "local-sqlite-database",
+   "durability": "Incident revisions, status transitions, source links, response actions and their revisions, reporting reviews, post-incident reviews and timeline events are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. QW10–QW23 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "timeline": {
+  "incidentId": "INC-700E8792115C4327",
+  "primarySystemId": "AIS-0000000000A1",
+  "role": "PRIMARY",
+  "events": [
+   {
+    "seq": 1,
+    "eventType": "INCIDENT_REGISTERED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 1,
+    "incidentRevision": 1,
+    "statusAfter": "REPORTED",
+    "summary": "Incident registered as REPORTED (classification SUSPECTED, recorded severity UNDETERMINED; reporter's initial severity UNDETERMINED).",
+    "declaredActor": "Synthetic Support Agent",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 2,
+    "eventType": "AFFECTED_SYSTEM_LINKED",
+    "subjectId": "AIS-0000000000B2",
+    "subjectRevision": null,
+    "incidentRevision": 1,
+    "statusAfter": "REPORTED",
+    "summary": "Affected AI system AIS-0000000000B2 linked at registration (an explicit declaration — not an inferred impact).",
+    "declaredActor": "Synthetic Support Agent",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 3,
+    "eventType": "TRIAGE_REVISED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 2,
+    "incidentRevision": 2,
+    "statusAfter": "REPORTED",
+    "summary": "Triage revised (classification, classificationRationale, severity, severityRationale, severityBasis, assignedOwner). Classification CONFIRMED_RECORDED, recorded severity HIGH — recorded human statements.",
+    "declaredActor": "Triage Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 4,
+    "eventType": "STATUS_CHANGED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 3,
+    "incidentRevision": 3,
+    "statusAfter": "TRIAGED",
+    "summary": "REPORTED → TRIAGED.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 5,
+    "eventType": "STATUS_CHANGED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 4,
+    "incidentRevision": 4,
+    "statusAfter": "INVESTIGATING",
+    "summary": "TRIAGED → INVESTIGATING.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 6,
+    "eventType": "STATUS_CHANGED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 5,
+    "incidentRevision": 5,
+    "statusAfter": "RESPONSE_IN_PROGRESS",
+    "summary": "INVESTIGATING → RESPONSE_IN_PROGRESS.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 7,
+    "eventType": "STATUS_CHANGED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 6,
+    "incidentRevision": 6,
+    "statusAfter": "RECOVERING",
+    "summary": "RESPONSE_IN_PROGRESS → RECOVERING.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 8,
+    "eventType": "STATUS_CHANGED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 7,
+    "incidentRevision": 7,
+    "statusAfter": "POST_INCIDENT_REVIEW",
+    "summary": "RECOVERING → POST_INCIDENT_REVIEW.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 9,
+    "eventType": "SOURCE_LINKED",
+    "subjectId": "INL-69BC69B115894A2D",
+    "subjectRevision": null,
+    "incidentRevision": 7,
+    "statusAfter": "POST_INCIDENT_REVIEW",
+    "summary": "EVIDENCE EVD-9C3378816A364F2D linked as RECORDED_CAUSAL_FINDING (an explicit reference — causality is not inferred; the source record is unchanged).",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 10,
+    "eventType": "SOURCE_LINKED",
+    "subjectId": "INL-FDE079D975C04C1B",
+    "subjectRevision": null,
+    "incidentRevision": 7,
+    "statusAfter": "POST_INCIDENT_REVIEW",
+    "summary": "REGULATORY_REQUIREMENT RCR-5EED000000000101 linked as INVESTIGATION_CONTEXT (an explicit reference — causality is not inferred; the source record is unchanged).",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 11,
+    "eventType": "ACTION_RECORDED",
+    "subjectId": "INA-AF4BD93945D44C0F",
+    "subjectRevision": 1,
+    "incidentRevision": 7,
+    "statusAfter": "POST_INCIDENT_REVIEW",
+    "summary": "CONTAINMENT action recorded as NOT_STARTED (owner Support Ops). Nothing is executed by PRASASTEK AI.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 12,
+    "eventType": "REPORTING_REVIEW_RECORDED",
+    "subjectId": "IRR-941CCA4AFE3E48BE",
+    "subjectRevision": null,
+    "incidentRevision": 7,
+    "statusAfter": "POST_INCIDENT_REVIEW",
+    "summary": "Regulatory reporting review recorded: LEGAL_REVIEW_REQUIRED; external notification status NOT_RECORDED (as declared — nothing is sent; no legal determination or deadline).",
+    "declaredActor": "Synthetic Counsel",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 13,
+    "eventType": "POST_INCIDENT_REVIEW_RECORDED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 1,
+    "incidentRevision": 7,
+    "statusAfter": "POST_INCIDENT_REVIEW",
+    "summary": "Post-incident review revision 1 recorded (root cause HYPOTHESIS_RECORDED — a recorded human statement, causality is not inferred).",
+    "declaredActor": "Review Owner",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "seq": 14,
+    "eventType": "CLOSED",
+    "subjectId": "INC-700E8792115C4327",
+    "subjectRevision": 8,
+    "incidentRevision": 8,
+    "statusAfter": "CLOSED",
+    "summary": "Closed (RESPONSE_COMPLETED_RECORDED; evidence basis EVIDENCE_LINKED; 4 unresolved item(s) recorded). Closure does not clear alerts, resolve risk or confirm obligations were met.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "ordering": "Recorded order (a monotonically increasing local sequence). Declared occurrence and discovery times are shown as declared, not as verified facts.",
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "alertEffect": "NONE",
+   "regulatoryApplicabilityEffect": "NONE",
+   "supplierRecordEffect": "NONE",
+   "lineageRecordEffect": "NONE",
+   "incidentConfirmation": "NOT_PERFORMED",
+   "causalityInference": "NOT_PERFORMED",
+   "severityInference": "NOT_PERFORMED",
+   "seriousIncidentDetermination": "NOT_PERFORMED",
+   "legalDeadlineCalculation": "NOT_PERFORMED",
+   "externalNotification": "NONE",
+   "technicalActionExecution": "NONE",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Incident records document what an unverified local user reported, decided and declared. A record does not establish that an AI system failed, that a security breach occurred, that a supplier caused an outage or that a legal violation took place.",
+   "severity": "Severity is a recorded human declaration with a stated basis. It is never inferred from an AI risk tier, a monitoring alert severity, an evaluation result or a regulatory category.",
+   "response": "Response actions record what people report doing. PRASASTEK AI executes nothing: no model is disabled, no credential revoked, no infrastructure changed, nobody contacted and no notification submitted.",
+   "closure": "Closing an incident does not clear a governance alert, eliminate risk, authorize a system or confirm that external obligations were met."
+  },
+  "provenance": {
+   "label": "AI Incident Management",
+   "storage": "local-sqlite-database",
+   "durability": "Incident revisions, status transitions, source links, response actions and their revisions, reporting reviews, post-incident reviews and timeline events are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. QW10–QW23 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "candidates": {
+  "incidentId": "INC-700E8792115C4327",
+  "scopeSystemIds": [
+   "AIS-0000000000B2",
+   "AIS-0000000000A1"
+  ],
+  "candidates": {
+   "GOVERNANCE_ALERT": {
+    "items": [
+     {
+      "sourceId": "GAL-492AACA342DB444B",
+      "systemId": "AIS-0000000000B2",
+      "label": "GMR-COV-002: Capture Affected has no recorded governance review",
+      "revision": "r1",
+      "state": "ACTIVE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "GAL-584A0DACE9494FD9",
+      "systemId": "AIS-0000000000B2",
+      "label": "GMR-COV-001: Capture Affected has no recorded risk assessment",
+      "revision": "r1",
+      "state": "ACTIVE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "GAL-C959606477CD4233",
+      "systemId": "AIS-0000000000A1",
+      "label": "GMR-INC-002: Open response action after its recorded target date: containment",
+      "revision": "r1",
+      "state": "ACTIVE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "GAL-0FA3A885A5B74300",
+      "systemId": "AIS-0000000000A1",
+      "label": "GMR-INC-003: Regulatory reporting review marked as required: Assistant quoted an outdated refund window",
+      "revision": "r8",
+      "state": "ACTIVE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "GAL-712C332D76AA4D94",
+      "systemId": "AIS-0000000000A1",
+      "label": "GMR-INC-001: Incident awaiting triage after its recorded due date: Assistant quoted an outdated refund window",
+      "revision": "r3",
+      "state": "CLEARED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "GAL-5EC49956B90A488D",
+      "systemId": "AIS-0000000000A1",
+      "label": "GMR-COV-002: Capture has no recorded governance review",
+      "revision": "r1",
+      "state": "ACTIVE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "GAL-673228E4A679417D",
+      "systemId": "AIS-0000000000A1",
+      "label": "GMR-COV-001: Capture has no recorded risk assessment",
+      "revision": "r1",
+      "state": "ACTIVE",
+      "liveState": "AVAILABLE"
+     }
+    ],
+    "truncated": false
+   },
+   "EVIDENCE": {
+    "items": [
+     {
+      "sourceId": "EVD-9C3378816A364F2D",
+      "systemId": "AIS-0000000000A1",
+      "label": "Transcript summary",
+      "revision": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+      "state": "SUBMITTED",
+      "liveState": "AVAILABLE"
+     }
+    ],
+    "truncated": false
+   },
+   "CONTROL_MAPPING": {
+    "items": [],
+    "truncated": false
+   },
+   "GOVERNANCE_REVIEW": {
+    "items": [],
+    "truncated": false
+   },
+   "DRIFT_EVALUATION": {
+    "items": [],
+    "truncated": false
+   },
+   "PERFORMANCE_EVALUATION": {
+    "items": [],
+    "truncated": false
+   },
+   "LLM_RAG_EVALUATION": {
+    "items": [],
+    "truncated": false
+   },
+   "AGENT_RUNTIME_RUN": {
+    "items": [],
+    "truncated": false
+   },
+   "AGENT_RUNTIME_EVALUATION": {
+    "items": [],
+    "truncated": false
+   },
+   "AI_LINEAGE_COMPONENT": {
+    "items": [],
+    "truncated": false
+   },
+   "AI_LINEAGE_RELATIONSHIP": {
+    "items": [],
+    "truncated": false
+   },
+   "AI_BOM_SNAPSHOT": {
+    "items": [],
+    "truncated": false
+   },
+   "THIRD_PARTY_DEPENDENCY": {
+    "items": [],
+    "truncated": false
+   },
+   "THIRD_PARTY_ASSESSMENT": {
+    "items": [],
+    "truncated": false
+   },
+   "REGULATORY_APPLICABILITY": {
+    "items": [],
+    "truncated": false
+   },
+   "REGULATORY_REQUIREMENT": {
+    "items": [
+     {
+      "sourceId": "RCR-5EED000000000601",
+      "systemId": null,
+      "label": "SCOPE (Guide) — Guide on the Scope of the Directive on Automated Decision-Making",
+      "revision": "RCE-5EED000000000061:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000506",
+      "systemId": null,
+      "label": "Article 72 — Regulation (EU) 2024/1689, Article 72 (identifier not verified in this build)",
+      "revision": "RCE-5EED000000000051:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000505",
+      "systemId": null,
+      "label": "Article 26 — Regulation (EU) 2024/1689, Article 26 (identifier not verified in this build)",
+      "revision": "RCE-5EED000000000051:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000504",
+      "systemId": null,
+      "label": "Article 14 — Regulation (EU) 2024/1689, Article 14 (identifier not verified in this build)",
+      "revision": "RCE-5EED000000000051:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000503",
+      "systemId": null,
+      "label": "Article 13 — Regulation (EU) 2024/1689, Article 13 (identifier not verified in this build)",
+      "revision": "RCE-5EED000000000051:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000502",
+      "systemId": null,
+      "label": "Article 10 — Regulation (EU) 2024/1689, Article 10 (identifier not verified in this build)",
+      "revision": "RCE-5EED000000000051:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000501",
+      "systemId": null,
+      "label": "Article 9 — Regulation (EU) 2024/1689, Article 9 (identifier not verified in this build)",
+      "revision": "RCE-5EED000000000051:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000401",
+      "systemId": null,
+      "label": "PLACEHOLDER-01 — No clause identifier recorded (licensed text not available to this catalog)",
+      "revision": "RCE-5EED000000000041:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000302",
+      "systemId": null,
+      "label": "PLACEHOLDER-02 — No clause identifier recorded (licensed text not available to this catalog)",
+      "revision": "RCE-5EED000000000031:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000301",
+      "systemId": null,
+      "label": "PLACEHOLDER-01 — No clause identifier recorded (licensed text not available to this catalog)",
+      "revision": "RCE-5EED000000000031:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000201",
+      "systemId": null,
+      "label": "PLACEHOLDER-01 — No action identifier recorded (not checked in this build)",
+      "revision": "RCE-5EED000000000021:r1",
+      "state": "SOURCE_UNVERIFIED",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000109",
+      "systemId": null,
+      "label": "MANAGE 4.1 — AI RMF Core, MANAGE function, subcategory MANAGE 4.1",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000108",
+      "systemId": null,
+      "label": "MEASURE 2.11 — AI RMF Core, MEASURE function, subcategory MEASURE 2.11",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000107",
+      "systemId": null,
+      "label": "MEASURE 2.4 — AI RMF Core, MEASURE function, subcategory MEASURE 2.4",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000106",
+      "systemId": null,
+      "label": "MAP 4.1 — AI RMF Core, MAP function, subcategory MAP 4.1",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000105",
+      "systemId": null,
+      "label": "MAP 1.1 — AI RMF Core, MAP function, subcategory MAP 1.1",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000104",
+      "systemId": null,
+      "label": "GOVERN 6.1 — AI RMF Core, GOVERN function, subcategory GOVERN 6.1",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000103",
+      "systemId": null,
+      "label": "GOVERN 3.2 — AI RMF Core, GOVERN function, subcategory GOVERN 3.2",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000102",
+      "systemId": null,
+      "label": "GOVERN 1.5 — AI RMF Core, GOVERN function, subcategory GOVERN 1.5",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     },
+     {
+      "sourceId": "RCR-5EED000000000101",
+      "systemId": null,
+      "label": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+      "revision": "RCE-5EED000000000011:r1",
+      "state": "CURRENT_REFERENCE",
+      "liveState": "AVAILABLE"
+     }
+    ],
+    "truncated": false
+   }
+  },
+  "settings": {
+   "categories": [
+    "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "DATA_QUALITY_OR_INPUT_INTEGRITY",
+    "BIAS_OR_FAIRNESS_CONCERN",
+    "LLM_OR_RAG_SAFETY_ISSUE",
+    "PROMPT_INJECTION_OR_TOOL_MISUSE",
+    "AGENTIC_BEHAVIOR_CONCERN",
+    "SECURITY_OR_PRIVACY_CONCERN",
+    "SUPPLIER_OR_EXTERNAL_SERVICE_DISRUPTION",
+    "UNAUTHORIZED_OR_UNEXPECTED_AI_USE",
+    "OTHER_AI_GOVERNANCE_CONCERN"
+   ],
+   "detectionSources": [
+    "USER_OR_CUSTOMER_REPORT",
+    "INTERNAL_STAFF_REPORT",
+    "GOVERNANCE_MONITORING_ALERT",
+    "MODEL_EVALUATION",
+    "SECURITY_TEAM",
+    "SUPPLIER_NOTICE",
+    "AUDIT_OR_REVIEW",
+    "OTHER_DECLARED"
+   ],
+   "classifications": [
+    "SUSPECTED",
+    "CONFIRMED_RECORDED",
+    "UNDETERMINED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "rationaleClassifications": [
+    "CONFIRMED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "severities": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNDETERMINED"
+   ],
+   "severityBasisKeys": [
+    "affectedPeople",
+    "serviceDisruption",
+    "businessOperations",
+    "dataConfidentialityIntegrity",
+    "safety",
+    "fairness",
+    "regulatoryContractual",
+    "uncertaintyGaps"
+   ],
+   "statuses": [
+    "REPORTED",
+    "TRIAGED",
+    "INVESTIGATING",
+    "RESPONSE_IN_PROGRESS",
+    "RECOVERING",
+    "POST_INCIDENT_REVIEW",
+    "CLOSED"
+   ],
+   "investigationStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "FINDINGS_RECORDED",
+    "CONCLUDED_RECORDED"
+   ],
+   "closureDispositions": [
+    "RESPONSE_COMPLETED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED",
+    "DUPLICATE_OF_OTHER_RECORD",
+    "RISK_ACCEPTED_RECORDED",
+    "OTHER_RECORDED"
+   ],
+   "openActionDispositions": [
+    "CARRIED_FORWARD_RECORDED",
+    "ACCEPTED_AS_OPEN_RECORDED"
+   ],
+   "linkRelationships": [
+    "REPORTED_IN_CONNECTION",
+    "INVESTIGATION_CONTEXT",
+    "POTENTIAL_CONTRIBUTING_FACTOR",
+    "RECORDED_CAUSAL_FINDING"
+   ],
+   "sourceTypes": {
+    "GOVERNANCE_ALERT": {
+     "label": "QW16 governance alert (an observation — never proof of an incident)",
+     "scope": "SYSTEM"
+    },
+    "EVIDENCE": {
+     "label": "QW14 evidence record (submitted, not verified)",
+     "scope": "SYSTEM"
+    },
+    "CONTROL_MAPPING": {
+     "label": "QW13 control mapping",
+     "scope": "SYSTEM"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "QW15 governance review",
+     "scope": "SYSTEM"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "QW17 drift evaluation",
+     "scope": "SYSTEM"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "QW18 performance / fairness evaluation",
+     "scope": "SYSTEM"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "QW19 LLM / RAG evaluation",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_RUN": {
+     "label": "QW20 recorded agent run (trace as recorded)",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "QW20 retrospective agent runtime evaluation",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "QW21 lineage component",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_RELATIONSHIP": {
+     "label": "QW21 declared lineage relationship (dependency — not causality)",
+     "scope": "SYSTEM"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "QW21 AI-BOM snapshot",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "QW22 declared supplier dependency (not a cause)",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "QW22 supplier assessment",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "QW23 recorded applicability determination",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "QW23 requirement reference (pinned revision)",
+     "scope": "CATALOG"
+    }
+   },
+   "actionTypes": [
+    "INVESTIGATION",
+    "CONTAINMENT",
+    "MITIGATION",
+    "RECOVERY",
+    "CORRECTIVE_ACTION",
+    "PREVENTIVE_ACTION",
+    "STAKEHOLDER_COMMUNICATION",
+    "REGULATORY_ASSESSMENT",
+    "FOLLOW_UP_VALIDATION"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "COMPLETED_RECORDED",
+    "BLOCKED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "reportingDispositions": [
+    "NOT_ASSESSED",
+    "LEGAL_REVIEW_REQUIRED",
+    "POTENTIALLY_RELEVANT",
+    "NOT_RELEVANT_RECORDED",
+    "REVIEW_COMPLETED_RECORDED"
+   ],
+   "notificationStatuses": [
+    "NOT_RECORDED",
+    "NOT_APPLICABLE_RECORDED",
+    "NOT_SUBMITTED_RECORDED",
+    "SUBMISSION_DECLARED_EXTERNALLY"
+   ],
+   "operatorRoles": [
+    "NOT_DECLARED",
+    "PROVIDER_DECLARED",
+    "DEPLOYER_DECLARED",
+    "IMPORTER_DECLARED",
+    "DISTRIBUTOR_DECLARED",
+    "PRODUCT_MANUFACTURER_DECLARED",
+    "AUTHORISED_REPRESENTATIVE_DECLARED",
+    "FEDERAL_INSTITUTION_DECLARED",
+    "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+    "OTHER_DECLARED"
+   ],
+   "rootCauseStates": [
+    "NOT_DETERMINED",
+    "HYPOTHESIS_RECORDED",
+    "CONCLUSION_RECORDED"
+   ],
+   "limits": {
+    "incidentsPerSystemMax": 500,
+    "revisionsMax": 200,
+    "affectedSystemsMax": 10,
+    "linksPerIncidentMax": 100,
+    "actionsPerIncidentMax": 100,
+    "actionRevisionsMax": 100,
+    "actionEvidenceMax": 5,
+    "reportingReviewsMax": 50,
+    "postReviewRevisionsMax": 50,
+    "eventsPerIncidentMax": 2000,
+    "candidatesPerTypeMax": 50,
+    "listMax": 500,
+    "exportMaxBytes": 4194304
+   },
+   "textLimits": {
+    "title": {
+     "min": 5,
+     "max": 200
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "name": {
+     "min": 2,
+     "max": 100
+    },
+    "impact": {
+     "min": 5,
+     "max": 1200
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "affirmative": {
+     "min": 25,
+     "max": 1200
+    },
+    "basis": {
+     "min": 3,
+     "max": 400
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "references": {
+     "min": 3,
+     "max": 500
+    },
+    "linkReason": {
+     "min": 10,
+     "max": 500
+    },
+    "action": {
+     "min": 10,
+     "max": 1000
+    },
+    "review": {
+     "min": 10,
+     "max": 2000
+    },
+    "jurisdiction": {
+     "min": 2,
+     "max": 200
+    }
+   },
+   "maxRequestBytes": 32768
+  },
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "alertEffect": "NONE",
+   "regulatoryApplicabilityEffect": "NONE",
+   "supplierRecordEffect": "NONE",
+   "lineageRecordEffect": "NONE",
+   "incidentConfirmation": "NOT_PERFORMED",
+   "causalityInference": "NOT_PERFORMED",
+   "severityInference": "NOT_PERFORMED",
+   "seriousIncidentDetermination": "NOT_PERFORMED",
+   "legalDeadlineCalculation": "NOT_PERFORMED",
+   "externalNotification": "NONE",
+   "technicalActionExecution": "NONE",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Incident records document what an unverified local user reported, decided and declared. A record does not establish that an AI system failed, that a security breach occurred, that a supplier caused an outage or that a legal violation took place.",
+   "severity": "Severity is a recorded human declaration with a stated basis. It is never inferred from an AI risk tier, a monitoring alert severity, an evaluation result or a regulatory category.",
+   "response": "Response actions record what people report doing. PRASASTEK AI executes nothing: no model is disabled, no credential revoked, no infrastructure changed, nobody contacted and no notification submitted.",
+   "closure": "Closing an incident does not clear a governance alert, eliminate risk, authorize a system or confirm that external obligations were met."
+  },
+  "provenance": {
+   "label": "AI Incident Management",
+   "storage": "local-sqlite-database",
+   "durability": "Incident revisions, status transitions, source links, response actions and their revisions, reporting reviews, post-incident reviews and timeline events are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. QW10–QW23 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "save": {
+  "replayed": false,
+  "subjectId": "INC-700E8792115C4327",
+  "incidentId": "INC-700E8792115C4327",
+  "detail": {
+   "incident": {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 8,
+    "currentRevision": 8,
+    "eventType": "CLOSED",
+    "previousStatus": "POST_INCIDENT_REVIEW",
+    "status": "CLOSED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "All declared response steps recorded by the team after review.",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": "All declared response steps recorded by the team after review.",
+    "closureDisposition": "RESPONSE_COMPLETED_RECORDED",
+    "evidenceBasisState": "EVIDENCE_LINKED",
+    "evidenceException": null,
+    "actionDispositions": [
+     {
+      "actionId": "INA-AF4BD93945D44C0F",
+      "disposition": "CARRIED_FORWARD_RECORDED",
+      "note": "Carried into the backlog"
+     }
+    ],
+    "unresolvedAtClosure": [
+     "1 response action(s) remain open (disposed at closure, not completed).",
+     "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+     "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+     "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+    ],
+    "postReviewRevisionAtClosure": 1,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   "role": "PRIMARY",
+   "primarySystem": {
+    "id": "AIS-0000000000A1",
+    "name": "Capture",
+    "lifecycleStage": "DEVELOPMENT"
+   },
+   "affectedSystems": [
+    {
+     "systemId": "AIS-0000000000B2",
+     "name": "Capture Affected",
+     "lifecycleStage": "DEVELOPMENT",
+     "addedRevision": 1,
+     "recordedAt": "2026-12-07T10:00:00.000Z"
+    }
+   ],
+   "history": [
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 1,
+     "currentRevision": 8,
+     "eventType": "REGISTERED",
+     "previousStatus": null,
+     "status": "REPORTED",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "SUSPECTED",
+     "classificationRationale": null,
+     "severity": "UNDETERMINED",
+     "severityRationale": null,
+     "severityBasis": {},
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": null,
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": null,
+     "supportingReferences": null,
+     "declaredActor": "Synthetic Support Agent",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": null,
+     "closureDisposition": null,
+     "evidenceBasisState": null,
+     "evidenceException": null,
+     "actionDispositions": null,
+     "unresolvedAtClosure": null,
+     "postReviewRevisionAtClosure": null,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    },
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 2,
+     "currentRevision": 8,
+     "eventType": "TRIAGE_REVISED",
+     "previousStatus": "REPORTED",
+     "status": "REPORTED",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "CONFIRMED_RECORDED",
+     "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+     "severity": "HIGH",
+     "severityRationale": "About forty customers received a wrong refund window.",
+     "severityBasis": {
+      "affectedPeople": "About 40 customers"
+     },
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": "Support AI Owner",
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": "Initial triage recorded",
+     "supportingReferences": null,
+     "declaredActor": "Triage Lead",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": null,
+     "closureDisposition": null,
+     "evidenceBasisState": null,
+     "evidenceException": null,
+     "actionDispositions": null,
+     "unresolvedAtClosure": null,
+     "postReviewRevisionAtClosure": null,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    },
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 3,
+     "currentRevision": 8,
+     "eventType": "STATUS_CHANGED",
+     "previousStatus": "REPORTED",
+     "status": "TRIAGED",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "CONFIRMED_RECORDED",
+     "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+     "severity": "HIGH",
+     "severityRationale": "About forty customers received a wrong refund window.",
+     "severityBasis": {
+      "affectedPeople": "About 40 customers"
+     },
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": "Support AI Owner",
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": "Moving to TRIAGED after review",
+     "supportingReferences": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": null,
+     "closureDisposition": null,
+     "evidenceBasisState": null,
+     "evidenceException": null,
+     "actionDispositions": null,
+     "unresolvedAtClosure": null,
+     "postReviewRevisionAtClosure": null,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    },
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 4,
+     "currentRevision": 8,
+     "eventType": "STATUS_CHANGED",
+     "previousStatus": "TRIAGED",
+     "status": "INVESTIGATING",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "CONFIRMED_RECORDED",
+     "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+     "severity": "HIGH",
+     "severityRationale": "About forty customers received a wrong refund window.",
+     "severityBasis": {
+      "affectedPeople": "About 40 customers"
+     },
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": "Support AI Owner",
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": "Moving to INVESTIGATING after review",
+     "supportingReferences": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": null,
+     "closureDisposition": null,
+     "evidenceBasisState": null,
+     "evidenceException": null,
+     "actionDispositions": null,
+     "unresolvedAtClosure": null,
+     "postReviewRevisionAtClosure": null,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    },
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 5,
+     "currentRevision": 8,
+     "eventType": "STATUS_CHANGED",
+     "previousStatus": "INVESTIGATING",
+     "status": "RESPONSE_IN_PROGRESS",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "CONFIRMED_RECORDED",
+     "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+     "severity": "HIGH",
+     "severityRationale": "About forty customers received a wrong refund window.",
+     "severityBasis": {
+      "affectedPeople": "About 40 customers"
+     },
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": "Support AI Owner",
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": "Moving to RESPONSE_IN_PROGRESS after review",
+     "supportingReferences": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": null,
+     "closureDisposition": null,
+     "evidenceBasisState": null,
+     "evidenceException": null,
+     "actionDispositions": null,
+     "unresolvedAtClosure": null,
+     "postReviewRevisionAtClosure": null,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    },
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 6,
+     "currentRevision": 8,
+     "eventType": "STATUS_CHANGED",
+     "previousStatus": "RESPONSE_IN_PROGRESS",
+     "status": "RECOVERING",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "CONFIRMED_RECORDED",
+     "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+     "severity": "HIGH",
+     "severityRationale": "About forty customers received a wrong refund window.",
+     "severityBasis": {
+      "affectedPeople": "About 40 customers"
+     },
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": "Support AI Owner",
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": "Moving to RECOVERING after review",
+     "supportingReferences": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": null,
+     "closureDisposition": null,
+     "evidenceBasisState": null,
+     "evidenceException": null,
+     "actionDispositions": null,
+     "unresolvedAtClosure": null,
+     "postReviewRevisionAtClosure": null,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    },
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 7,
+     "currentRevision": 8,
+     "eventType": "STATUS_CHANGED",
+     "previousStatus": "RECOVERING",
+     "status": "POST_INCIDENT_REVIEW",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "CONFIRMED_RECORDED",
+     "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+     "severity": "HIGH",
+     "severityRationale": "About forty customers received a wrong refund window.",
+     "severityBasis": {
+      "affectedPeople": "About 40 customers"
+     },
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": "Support AI Owner",
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": "Moving to POST_INCIDENT_REVIEW after review",
+     "supportingReferences": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": null,
+     "closureDisposition": null,
+     "evidenceBasisState": null,
+     "evidenceException": null,
+     "actionDispositions": null,
+     "unresolvedAtClosure": null,
+     "postReviewRevisionAtClosure": null,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    },
+    {
+     "incidentId": "INC-700E8792115C4327",
+     "primarySystemId": "AIS-0000000000A1",
+     "revision": 8,
+     "currentRevision": 8,
+     "eventType": "CLOSED",
+     "previousStatus": "POST_INCIDENT_REVIEW",
+     "status": "CLOSED",
+     "title": "Assistant quoted an outdated refund window",
+     "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+     "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+     "detectionSource": "USER_OR_CUSTOMER_REPORT",
+     "occurredAt": null,
+     "discoveredAt": null,
+     "reporterName": "Synthetic Support Agent",
+     "reporterVerification": "UNVERIFIED",
+     "reportedSeverity": "UNDETERMINED",
+     "classification": "CONFIRMED_RECORDED",
+     "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+     "severity": "HIGH",
+     "severityRationale": "About forty customers received a wrong refund window.",
+     "severityBasis": {
+      "affectedPeople": "About 40 customers"
+     },
+     "impactDescription": null,
+     "businessImpact": null,
+     "assignedOwner": "Support AI Owner",
+     "investigationStatus": "NOT_STARTED",
+     "triageDueOn": "2026-01-02",
+     "regulatoryReviewRequired": true,
+     "reason": "All declared response steps recorded by the team after review.",
+     "supportingReferences": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "closureRationale": "All declared response steps recorded by the team after review.",
+     "closureDisposition": "RESPONSE_COMPLETED_RECORDED",
+     "evidenceBasisState": "EVIDENCE_LINKED",
+     "evidenceException": null,
+     "actionDispositions": [
+      {
+       "actionId": "INA-AF4BD93945D44C0F",
+       "disposition": "CARRIED_FORWARD_RECORDED",
+       "note": "Carried into the backlog"
+      }
+     ],
+     "unresolvedAtClosure": [
+      "1 response action(s) remain open (disposed at closure, not completed).",
+      "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+      "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+      "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+     ],
+     "postReviewRevisionAtClosure": 1,
+     "evidenceVerification": "NOT_VERIFIED",
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "incidentConfirmation": "NOT_PERFORMED"
+    }
+   ],
+   "links": [
+    {
+     "linkId": "INL-69BC69B115894A2D",
+     "sourceType": "EVIDENCE",
+     "sourceId": "EVD-9C3378816A364F2D",
+     "sourceSystemId": "AIS-0000000000A1",
+     "relationship": "RECORDED_CAUSAL_FINDING",
+     "linkReason": "Transcript shows the wrong answer",
+     "evidenceBasis": "The transcript shows the outdated refund text served by the assistant.",
+     "limitations": "Single synthetic transcript.",
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "sourceLabelAtLink": "Transcript summary",
+     "sourceRevisionAtLink": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+     "sourceStateAtLink": "SUBMITTED",
+     "incidentRevisionAtLink": 7,
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "currentLabel": "Transcript summary",
+     "currentRevision": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+     "currentState": "SUBMITTED",
+     "liveState": "AVAILABLE",
+     "changedSinceLink": false,
+     "causalityInference": "NOT_PERFORMED",
+     "sourceRecordEffect": "NONE"
+    },
+    {
+     "linkId": "INL-FDE079D975C04C1B",
+     "sourceType": "REGULATORY_REQUIREMENT",
+     "sourceId": "RCR-5EED000000000101",
+     "sourceSystemId": null,
+     "relationship": "INVESTIGATION_CONTEXT",
+     "linkReason": "Accountability context for review",
+     "evidenceBasis": null,
+     "limitations": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "sourceLabelAtLink": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+     "sourceRevisionAtLink": "RCE-5EED000000000011:r1",
+     "sourceStateAtLink": "CURRENT_REFERENCE",
+     "incidentRevisionAtLink": 7,
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "currentLabel": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+     "currentRevision": "RCE-5EED000000000011:r1",
+     "currentState": "CURRENT_REFERENCE",
+     "liveState": "AVAILABLE",
+     "changedSinceLink": false,
+     "causalityInference": "NOT_PERFORMED",
+     "sourceRecordEffect": "NONE"
+    }
+   ],
+   "actions": [
+    {
+     "actionId": "INA-AF4BD93945D44C0F",
+     "incidentId": "INC-700E8792115C4327",
+     "revision": 1,
+     "currentRevision": 1,
+     "eventType": "RECORDED",
+     "actionType": "CONTAINMENT",
+     "description": "Withdraw the refund answer template (declared).",
+     "owner": "Support Ops",
+     "targetDate": "2026-01-05",
+     "status": "NOT_STARTED",
+     "statusReason": null,
+     "declaredCompletedOn": null,
+     "completionRationale": null,
+     "completionVerification": "NOT_VALIDATED",
+     "execution": "NONE",
+     "changeReason": null,
+     "declaredActor": "Lead",
+     "actorVerification": "UNVERIFIED",
+     "incidentRevisionAtRecord": 7,
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "createdAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z",
+     "open": true,
+     "evidenceLinks": [
+      {
+       "evidenceId": "EVD-9C3378816A364F2D",
+       "systemId": "AIS-0000000000A1",
+       "linkReason": "Transcript supports the containment",
+       "statusAtRecord": "SUBMITTED",
+       "sha256AtRecord": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+       "title": "Transcript summary",
+       "liveState": "AVAILABLE",
+       "digestChanged": false
+      }
+     ],
+     "history": [
+      {
+       "actionId": "INA-AF4BD93945D44C0F",
+       "incidentId": "INC-700E8792115C4327",
+       "revision": 1,
+       "currentRevision": 1,
+       "eventType": "RECORDED",
+       "actionType": "CONTAINMENT",
+       "description": "Withdraw the refund answer template (declared).",
+       "owner": "Support Ops",
+       "targetDate": "2026-01-05",
+       "status": "NOT_STARTED",
+       "statusReason": null,
+       "declaredCompletedOn": null,
+       "completionRationale": null,
+       "completionVerification": "NOT_VALIDATED",
+       "execution": "NONE",
+       "changeReason": null,
+       "declaredActor": "Lead",
+       "actorVerification": "UNVERIFIED",
+       "incidentRevisionAtRecord": 7,
+       "recordedAt": "2026-12-07T10:00:00.000Z",
+       "createdAt": "2026-12-07T10:00:00.000Z",
+       "updatedAt": "2026-12-07T10:00:00.000Z",
+       "open": true
+      }
+     ]
+    }
+   ],
+   "reportingReviews": [
+    {
+     "reviewId": "IRR-941CCA4AFE3E48BE",
+     "seq": 1,
+     "requirementId": "RCR-5EED000000000101",
+     "editionId": "RCE-5EED000000000011",
+     "requirementRevision": 1,
+     "requirementLabelAtReview": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+     "jurisdiction": null,
+     "operatorRole": "NOT_DECLARED",
+     "possibleRelevance": null,
+     "disposition": "LEGAL_REVIEW_REQUIRED",
+     "rationale": null,
+     "declaredReviewer": "Synthetic Counsel",
+     "reviewerVerification": "UNVERIFIED",
+     "reviewDate": "2026-12-06",
+     "limitations": null,
+     "externalNotificationStatus": "NOT_RECORDED",
+     "legalDetermination": "NOT_PERFORMED",
+     "deadlineCalculation": "NOT_PERFORMED",
+     "notificationSubmittedByPlatform": false,
+     "incidentRevisionAtReview": 7,
+     "recordedAt": "2026-12-07T10:00:00.000Z"
+    }
+   ],
+   "reportingConcluded": false,
+   "postIncidentReviews": [
+    {
+     "revision": 1,
+     "summary": "An outdated policy document remained in the knowledge source.",
+     "rootCauseState": "HYPOTHESIS_RECORDED",
+     "rootCause": "Stale document",
+     "evidenceBasis": null,
+     "contributingFactors": null,
+     "impactAssessment": null,
+     "responseEffectiveness": null,
+     "correctiveActionFindings": null,
+     "lessonsLearned": null,
+     "remainingUncertainties": null,
+     "followUpRecommendations": null,
+     "declaredReviewOwner": "Review Owner",
+     "reviewOwnerVerification": "UNVERIFIED",
+     "changeReason": null,
+     "incidentRevisionAtReview": 7,
+     "recordedAt": "2026-12-07T10:00:00.000Z",
+     "causalityInference": "NOT_PERFORMED"
+    }
+   ],
+   "admissibleEvidenceIds": [
+    "EVD-9C3378816A364F2D"
+   ],
+   "closureReadiness": null,
+   "unresolvedItems": [
+    "1 response action(s) remain open (disposed at closure, not completed).",
+    "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+    "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+    "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+   ],
+   "allowedTransitions": [
+    "INVESTIGATING"
+   ],
+   "alerts": [
+    {
+     "alertId": "GAL-C959606477CD4233",
+     "ruleId": "GMR-INC-002",
+     "severity": "WARNING",
+     "sourceRecordId": "INA-AF4BD93945D44C0F",
+     "title": "Open response action after its recorded target date: containment",
+     "conditionState": "ACTIVE",
+     "acknowledgment": "UNACKNOWLEDGED",
+     "occurrence": 1,
+     "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z"
+    },
+    {
+     "alertId": "GAL-0FA3A885A5B74300",
+     "ruleId": "GMR-INC-003",
+     "severity": "INFO",
+     "sourceRecordId": "INC-700E8792115C4327",
+     "title": "Regulatory reporting review marked as required: Assistant quoted an outdated refund window",
+     "conditionState": "ACTIVE",
+     "acknowledgment": "UNACKNOWLEDGED",
+     "occurrence": 1,
+     "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z"
+    },
+    {
+     "alertId": "GAL-712C332D76AA4D94",
+     "ruleId": "GMR-INC-001",
+     "severity": "WARNING",
+     "sourceRecordId": "INC-700E8792115C4327",
+     "title": "Incident awaiting triage after its recorded due date: Assistant quoted an outdated refund window",
+     "conditionState": "CLEARED",
+     "acknowledgment": "UNACKNOWLEDGED",
+     "occurrence": 1,
+     "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+     "updatedAt": "2026-12-07T10:00:00.000Z"
+    }
+   ],
+   "evaluatedOn": "2026-12-07"
+  },
+  "monitoring": {
+   "triggered": true,
+   "runId": "GER-EB66265A4B4D41E5",
+   "outcome": "COMPLETED",
+   "newAlerts": 0,
+   "recurredAlerts": 0,
+   "sourceChanges": 1,
+   "existingActive": 6,
+   "clearedAlerts": 0,
+   "coalesced": false
+  },
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "alertEffect": "NONE",
+   "regulatoryApplicabilityEffect": "NONE",
+   "supplierRecordEffect": "NONE",
+   "lineageRecordEffect": "NONE",
+   "incidentConfirmation": "NOT_PERFORMED",
+   "causalityInference": "NOT_PERFORMED",
+   "severityInference": "NOT_PERFORMED",
+   "seriousIncidentDetermination": "NOT_PERFORMED",
+   "legalDeadlineCalculation": "NOT_PERFORMED",
+   "externalNotification": "NONE",
+   "technicalActionExecution": "NONE",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Incident records document what an unverified local user reported, decided and declared. A record does not establish that an AI system failed, that a security breach occurred, that a supplier caused an outage or that a legal violation took place.",
+   "severity": "Severity is a recorded human declaration with a stated basis. It is never inferred from an AI risk tier, a monitoring alert severity, an evaluation result or a regulatory category.",
+   "response": "Response actions record what people report doing. PRASASTEK AI executes nothing: no model is disabled, no credential revoked, no infrastructure changed, nobody contacted and no notification submitted.",
+   "closure": "Closing an incident does not clear a governance alert, eliminate risk, authorize a system or confirm that external obligations were met."
+  },
+  "provenance": {
+   "label": "AI Incident Management",
+   "storage": "local-sqlite-database",
+   "durability": "Incident revisions, status transitions, source links, response actions and their revisions, reporting reviews, post-incident reviews and timeline events are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. QW10–QW23 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "affectedDetail": {
+  "incident": {
+   "incidentId": "INC-700E8792115C4327",
+   "primarySystemId": "AIS-0000000000A1",
+   "revision": 8,
+   "currentRevision": 8,
+   "eventType": "CLOSED",
+   "previousStatus": "POST_INCIDENT_REVIEW",
+   "status": "CLOSED",
+   "title": "Assistant quoted an outdated refund window",
+   "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+   "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+   "detectionSource": "USER_OR_CUSTOMER_REPORT",
+   "occurredAt": null,
+   "discoveredAt": null,
+   "reporterName": "Synthetic Support Agent",
+   "reporterVerification": "UNVERIFIED",
+   "reportedSeverity": "UNDETERMINED",
+   "classification": "CONFIRMED_RECORDED",
+   "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+   "severity": "HIGH",
+   "severityRationale": "About forty customers received a wrong refund window.",
+   "severityBasis": {
+    "affectedPeople": "About 40 customers"
+   },
+   "impactDescription": null,
+   "businessImpact": null,
+   "assignedOwner": "Support AI Owner",
+   "investigationStatus": "NOT_STARTED",
+   "triageDueOn": "2026-01-02",
+   "regulatoryReviewRequired": true,
+   "reason": "All declared response steps recorded by the team after review.",
+   "supportingReferences": null,
+   "declaredActor": "Lead",
+   "actorVerification": "UNVERIFIED",
+   "closureRationale": "All declared response steps recorded by the team after review.",
+   "closureDisposition": "RESPONSE_COMPLETED_RECORDED",
+   "evidenceBasisState": "EVIDENCE_LINKED",
+   "evidenceException": null,
+   "actionDispositions": [
+    {
+     "actionId": "INA-AF4BD93945D44C0F",
+     "disposition": "CARRIED_FORWARD_RECORDED",
+     "note": "Carried into the backlog"
+    }
+   ],
+   "unresolvedAtClosure": [
+    "1 response action(s) remain open (disposed at closure, not completed).",
+    "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+    "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+    "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+   ],
+   "postReviewRevisionAtClosure": 1,
+   "evidenceVerification": "NOT_VERIFIED",
+   "recordedAt": "2026-12-07T10:00:00.000Z",
+   "createdAt": "2026-12-07T10:00:00.000Z",
+   "updatedAt": "2026-12-07T10:00:00.000Z",
+   "incidentConfirmation": "NOT_PERFORMED"
+  },
+  "role": "AFFECTED",
+  "primarySystem": {
+   "id": "AIS-0000000000A1",
+   "name": "Capture",
+   "lifecycleStage": "DEVELOPMENT"
+  },
+  "affectedSystems": [
+   {
+    "systemId": "AIS-0000000000B2",
+    "name": "Capture Affected",
+    "lifecycleStage": "DEVELOPMENT",
+    "addedRevision": 1,
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "history": [
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 1,
+    "currentRevision": 8,
+    "eventType": "REGISTERED",
+    "previousStatus": null,
+    "status": "REPORTED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "SUSPECTED",
+    "classificationRationale": null,
+    "severity": "UNDETERMINED",
+    "severityRationale": null,
+    "severityBasis": {},
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": null,
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": null,
+    "supportingReferences": null,
+    "declaredActor": "Synthetic Support Agent",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 2,
+    "currentRevision": 8,
+    "eventType": "TRIAGE_REVISED",
+    "previousStatus": "REPORTED",
+    "status": "REPORTED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Initial triage recorded",
+    "supportingReferences": null,
+    "declaredActor": "Triage Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 3,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "REPORTED",
+    "status": "TRIAGED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to TRIAGED after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 4,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "TRIAGED",
+    "status": "INVESTIGATING",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to INVESTIGATING after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 5,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "INVESTIGATING",
+    "status": "RESPONSE_IN_PROGRESS",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to RESPONSE_IN_PROGRESS after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 6,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "RESPONSE_IN_PROGRESS",
+    "status": "RECOVERING",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to RECOVERING after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 7,
+    "currentRevision": 8,
+    "eventType": "STATUS_CHANGED",
+    "previousStatus": "RECOVERING",
+    "status": "POST_INCIDENT_REVIEW",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "Moving to POST_INCIDENT_REVIEW after review",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": null,
+    "closureDisposition": null,
+    "evidenceBasisState": null,
+    "evidenceException": null,
+    "actionDispositions": null,
+    "unresolvedAtClosure": null,
+    "postReviewRevisionAtClosure": null,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   },
+   {
+    "incidentId": "INC-700E8792115C4327",
+    "primarySystemId": "AIS-0000000000A1",
+    "revision": 8,
+    "currentRevision": 8,
+    "eventType": "CLOSED",
+    "previousStatus": "POST_INCIDENT_REVIEW",
+    "status": "CLOSED",
+    "title": "Assistant quoted an outdated refund window",
+    "description": "Synthetic: the assistant quoted a 14-day refund window instead of 30 days.",
+    "category": "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "detectionSource": "USER_OR_CUSTOMER_REPORT",
+    "occurredAt": null,
+    "discoveredAt": null,
+    "reporterName": "Synthetic Support Agent",
+    "reporterVerification": "UNVERIFIED",
+    "reportedSeverity": "UNDETERMINED",
+    "classification": "CONFIRMED_RECORDED",
+    "classificationRationale": "Reproduced by the support lead from three chat transcripts.",
+    "severity": "HIGH",
+    "severityRationale": "About forty customers received a wrong refund window.",
+    "severityBasis": {
+     "affectedPeople": "About 40 customers"
+    },
+    "impactDescription": null,
+    "businessImpact": null,
+    "assignedOwner": "Support AI Owner",
+    "investigationStatus": "NOT_STARTED",
+    "triageDueOn": "2026-01-02",
+    "regulatoryReviewRequired": true,
+    "reason": "All declared response steps recorded by the team after review.",
+    "supportingReferences": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "closureRationale": "All declared response steps recorded by the team after review.",
+    "closureDisposition": "RESPONSE_COMPLETED_RECORDED",
+    "evidenceBasisState": "EVIDENCE_LINKED",
+    "evidenceException": null,
+    "actionDispositions": [
+     {
+      "actionId": "INA-AF4BD93945D44C0F",
+      "disposition": "CARRIED_FORWARD_RECORDED",
+      "note": "Carried into the backlog"
+     }
+    ],
+    "unresolvedAtClosure": [
+     "1 response action(s) remain open (disposed at closure, not completed).",
+     "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+     "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+     "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+    ],
+    "postReviewRevisionAtClosure": 1,
+    "evidenceVerification": "NOT_VERIFIED",
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "incidentConfirmation": "NOT_PERFORMED"
+   }
+  ],
+  "links": [
+   {
+    "linkId": "INL-69BC69B115894A2D",
+    "sourceType": "EVIDENCE",
+    "sourceId": "EVD-9C3378816A364F2D",
+    "sourceSystemId": "AIS-0000000000A1",
+    "relationship": "RECORDED_CAUSAL_FINDING",
+    "linkReason": "Transcript shows the wrong answer",
+    "evidenceBasis": "The transcript shows the outdated refund text served by the assistant.",
+    "limitations": "Single synthetic transcript.",
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "sourceLabelAtLink": "Transcript summary",
+    "sourceRevisionAtLink": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+    "sourceStateAtLink": "SUBMITTED",
+    "incidentRevisionAtLink": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "currentLabel": "Transcript summary",
+    "currentRevision": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+    "currentState": "SUBMITTED",
+    "liveState": "AVAILABLE",
+    "changedSinceLink": false,
+    "causalityInference": "NOT_PERFORMED",
+    "sourceRecordEffect": "NONE"
+   },
+   {
+    "linkId": "INL-FDE079D975C04C1B",
+    "sourceType": "REGULATORY_REQUIREMENT",
+    "sourceId": "RCR-5EED000000000101",
+    "sourceSystemId": null,
+    "relationship": "INVESTIGATION_CONTEXT",
+    "linkReason": "Accountability context for review",
+    "evidenceBasis": null,
+    "limitations": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "sourceLabelAtLink": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+    "sourceRevisionAtLink": "RCE-5EED000000000011:r1",
+    "sourceStateAtLink": "CURRENT_REFERENCE",
+    "incidentRevisionAtLink": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "currentLabel": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+    "currentRevision": "RCE-5EED000000000011:r1",
+    "currentState": "CURRENT_REFERENCE",
+    "liveState": "AVAILABLE",
+    "changedSinceLink": false,
+    "causalityInference": "NOT_PERFORMED",
+    "sourceRecordEffect": "NONE"
+   }
+  ],
+  "actions": [
+   {
+    "actionId": "INA-AF4BD93945D44C0F",
+    "incidentId": "INC-700E8792115C4327",
+    "revision": 1,
+    "currentRevision": 1,
+    "eventType": "RECORDED",
+    "actionType": "CONTAINMENT",
+    "description": "Withdraw the refund answer template (declared).",
+    "owner": "Support Ops",
+    "targetDate": "2026-01-05",
+    "status": "NOT_STARTED",
+    "statusReason": null,
+    "declaredCompletedOn": null,
+    "completionRationale": null,
+    "completionVerification": "NOT_VALIDATED",
+    "execution": "NONE",
+    "changeReason": null,
+    "declaredActor": "Lead",
+    "actorVerification": "UNVERIFIED",
+    "incidentRevisionAtRecord": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "createdAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z",
+    "open": true,
+    "evidenceLinks": [
+     {
+      "evidenceId": "EVD-9C3378816A364F2D",
+      "systemId": "AIS-0000000000A1",
+      "linkReason": "Transcript supports the containment",
+      "statusAtRecord": "SUBMITTED",
+      "sha256AtRecord": "0997c563f7b102e3ddb314a49a8a61dd6be52fd9f67626cc63934d1a6d1cddfa",
+      "title": "Transcript summary",
+      "liveState": "AVAILABLE",
+      "digestChanged": false
+     }
+    ],
+    "history": [
+     {
+      "actionId": "INA-AF4BD93945D44C0F",
+      "incidentId": "INC-700E8792115C4327",
+      "revision": 1,
+      "currentRevision": 1,
+      "eventType": "RECORDED",
+      "actionType": "CONTAINMENT",
+      "description": "Withdraw the refund answer template (declared).",
+      "owner": "Support Ops",
+      "targetDate": "2026-01-05",
+      "status": "NOT_STARTED",
+      "statusReason": null,
+      "declaredCompletedOn": null,
+      "completionRationale": null,
+      "completionVerification": "NOT_VALIDATED",
+      "execution": "NONE",
+      "changeReason": null,
+      "declaredActor": "Lead",
+      "actorVerification": "UNVERIFIED",
+      "incidentRevisionAtRecord": 7,
+      "recordedAt": "2026-12-07T10:00:00.000Z",
+      "createdAt": "2026-12-07T10:00:00.000Z",
+      "updatedAt": "2026-12-07T10:00:00.000Z",
+      "open": true
+     }
+    ]
+   }
+  ],
+  "reportingReviews": [
+   {
+    "reviewId": "IRR-941CCA4AFE3E48BE",
+    "seq": 1,
+    "requirementId": "RCR-5EED000000000101",
+    "editionId": "RCE-5EED000000000011",
+    "requirementRevision": 1,
+    "requirementLabelAtReview": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+    "jurisdiction": null,
+    "operatorRole": "NOT_DECLARED",
+    "possibleRelevance": null,
+    "disposition": "LEGAL_REVIEW_REQUIRED",
+    "rationale": null,
+    "declaredReviewer": "Synthetic Counsel",
+    "reviewerVerification": "UNVERIFIED",
+    "reviewDate": "2026-12-06",
+    "limitations": null,
+    "externalNotificationStatus": "NOT_RECORDED",
+    "legalDetermination": "NOT_PERFORMED",
+    "deadlineCalculation": "NOT_PERFORMED",
+    "notificationSubmittedByPlatform": false,
+    "incidentRevisionAtReview": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "reportingConcluded": false,
+  "postIncidentReviews": [
+   {
+    "revision": 1,
+    "summary": "An outdated policy document remained in the knowledge source.",
+    "rootCauseState": "HYPOTHESIS_RECORDED",
+    "rootCause": "Stale document",
+    "evidenceBasis": null,
+    "contributingFactors": null,
+    "impactAssessment": null,
+    "responseEffectiveness": null,
+    "correctiveActionFindings": null,
+    "lessonsLearned": null,
+    "remainingUncertainties": null,
+    "followUpRecommendations": null,
+    "declaredReviewOwner": "Review Owner",
+    "reviewOwnerVerification": "UNVERIFIED",
+    "changeReason": null,
+    "incidentRevisionAtReview": 7,
+    "recordedAt": "2026-12-07T10:00:00.000Z",
+    "causalityInference": "NOT_PERFORMED"
+   }
+  ],
+  "admissibleEvidenceIds": [
+   "EVD-9C3378816A364F2D"
+  ],
+  "closureReadiness": null,
+  "unresolvedItems": [
+   "1 response action(s) remain open (disposed at closure, not completed).",
+   "Investigation status is NOT_STARTED, not CONCLUDED_RECORDED.",
+   "A regulatory reporting review is marked as required and no concluded human review is recorded.",
+   "Root cause: HYPOTHESIS_RECORDED (no recorded causal conclusion)."
+  ],
+  "allowedTransitions": [],
+  "alerts": [
+   {
+    "alertId": "GAL-C959606477CD4233",
+    "ruleId": "GMR-INC-002",
+    "severity": "WARNING",
+    "sourceRecordId": "INA-AF4BD93945D44C0F",
+    "title": "Open response action after its recorded target date: containment",
+    "conditionState": "ACTIVE",
+    "acknowledgment": "UNACKNOWLEDGED",
+    "occurrence": 1,
+    "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "alertId": "GAL-0FA3A885A5B74300",
+    "ruleId": "GMR-INC-003",
+    "severity": "INFO",
+    "sourceRecordId": "INC-700E8792115C4327",
+    "title": "Regulatory reporting review marked as required: Assistant quoted an outdated refund window",
+    "conditionState": "ACTIVE",
+    "acknowledgment": "UNACKNOWLEDGED",
+    "occurrence": 1,
+    "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+   },
+   {
+    "alertId": "GAL-712C332D76AA4D94",
+    "ruleId": "GMR-INC-001",
+    "severity": "WARNING",
+    "sourceRecordId": "INC-700E8792115C4327",
+    "title": "Incident awaiting triage after its recorded due date: Assistant quoted an outdated refund window",
+    "conditionState": "CLEARED",
+    "acknowledgment": "UNACKNOWLEDGED",
+    "occurrence": 1,
+    "firstDetectedAt": "2026-12-07T10:00:00.000Z",
+    "updatedAt": "2026-12-07T10:00:00.000Z"
+   }
+  ],
+  "evaluatedOn": "2026-12-07",
+  "settings": {
+   "categories": [
+    "MODEL_PERFORMANCE_OR_INCORRECT_OUTPUT",
+    "DATA_QUALITY_OR_INPUT_INTEGRITY",
+    "BIAS_OR_FAIRNESS_CONCERN",
+    "LLM_OR_RAG_SAFETY_ISSUE",
+    "PROMPT_INJECTION_OR_TOOL_MISUSE",
+    "AGENTIC_BEHAVIOR_CONCERN",
+    "SECURITY_OR_PRIVACY_CONCERN",
+    "SUPPLIER_OR_EXTERNAL_SERVICE_DISRUPTION",
+    "UNAUTHORIZED_OR_UNEXPECTED_AI_USE",
+    "OTHER_AI_GOVERNANCE_CONCERN"
+   ],
+   "detectionSources": [
+    "USER_OR_CUSTOMER_REPORT",
+    "INTERNAL_STAFF_REPORT",
+    "GOVERNANCE_MONITORING_ALERT",
+    "MODEL_EVALUATION",
+    "SECURITY_TEAM",
+    "SUPPLIER_NOTICE",
+    "AUDIT_OR_REVIEW",
+    "OTHER_DECLARED"
+   ],
+   "classifications": [
+    "SUSPECTED",
+    "CONFIRMED_RECORDED",
+    "UNDETERMINED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "rationaleClassifications": [
+    "CONFIRMED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED"
+   ],
+   "severities": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNDETERMINED"
+   ],
+   "severityBasisKeys": [
+    "affectedPeople",
+    "serviceDisruption",
+    "businessOperations",
+    "dataConfidentialityIntegrity",
+    "safety",
+    "fairness",
+    "regulatoryContractual",
+    "uncertaintyGaps"
+   ],
+   "statuses": [
+    "REPORTED",
+    "TRIAGED",
+    "INVESTIGATING",
+    "RESPONSE_IN_PROGRESS",
+    "RECOVERING",
+    "POST_INCIDENT_REVIEW",
+    "CLOSED"
+   ],
+   "investigationStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "FINDINGS_RECORDED",
+    "CONCLUDED_RECORDED"
+   ],
+   "closureDispositions": [
+    "RESPONSE_COMPLETED_RECORDED",
+    "NOT_SUBSTANTIATED_RECORDED",
+    "DUPLICATE_OF_OTHER_RECORD",
+    "RISK_ACCEPTED_RECORDED",
+    "OTHER_RECORDED"
+   ],
+   "openActionDispositions": [
+    "CARRIED_FORWARD_RECORDED",
+    "ACCEPTED_AS_OPEN_RECORDED"
+   ],
+   "linkRelationships": [
+    "REPORTED_IN_CONNECTION",
+    "INVESTIGATION_CONTEXT",
+    "POTENTIAL_CONTRIBUTING_FACTOR",
+    "RECORDED_CAUSAL_FINDING"
+   ],
+   "sourceTypes": {
+    "GOVERNANCE_ALERT": {
+     "label": "QW16 governance alert (an observation — never proof of an incident)",
+     "scope": "SYSTEM"
+    },
+    "EVIDENCE": {
+     "label": "QW14 evidence record (submitted, not verified)",
+     "scope": "SYSTEM"
+    },
+    "CONTROL_MAPPING": {
+     "label": "QW13 control mapping",
+     "scope": "SYSTEM"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "QW15 governance review",
+     "scope": "SYSTEM"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "QW17 drift evaluation",
+     "scope": "SYSTEM"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "QW18 performance / fairness evaluation",
+     "scope": "SYSTEM"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "QW19 LLM / RAG evaluation",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_RUN": {
+     "label": "QW20 recorded agent run (trace as recorded)",
+     "scope": "SYSTEM"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "QW20 retrospective agent runtime evaluation",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "QW21 lineage component",
+     "scope": "SYSTEM"
+    },
+    "AI_LINEAGE_RELATIONSHIP": {
+     "label": "QW21 declared lineage relationship (dependency — not causality)",
+     "scope": "SYSTEM"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "QW21 AI-BOM snapshot",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "QW22 declared supplier dependency (not a cause)",
+     "scope": "SYSTEM"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "QW22 supplier assessment",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "QW23 recorded applicability determination",
+     "scope": "SYSTEM"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "QW23 requirement reference (pinned revision)",
+     "scope": "CATALOG"
+    }
+   },
+   "actionTypes": [
+    "INVESTIGATION",
+    "CONTAINMENT",
+    "MITIGATION",
+    "RECOVERY",
+    "CORRECTIVE_ACTION",
+    "PREVENTIVE_ACTION",
+    "STAKEHOLDER_COMMUNICATION",
+    "REGULATORY_ASSESSMENT",
+    "FOLLOW_UP_VALIDATION"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "COMPLETED_RECORDED",
+    "BLOCKED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "reportingDispositions": [
+    "NOT_ASSESSED",
+    "LEGAL_REVIEW_REQUIRED",
+    "POTENTIALLY_RELEVANT",
+    "NOT_RELEVANT_RECORDED",
+    "REVIEW_COMPLETED_RECORDED"
+   ],
+   "notificationStatuses": [
+    "NOT_RECORDED",
+    "NOT_APPLICABLE_RECORDED",
+    "NOT_SUBMITTED_RECORDED",
+    "SUBMISSION_DECLARED_EXTERNALLY"
+   ],
+   "operatorRoles": [
+    "NOT_DECLARED",
+    "PROVIDER_DECLARED",
+    "DEPLOYER_DECLARED",
+    "IMPORTER_DECLARED",
+    "DISTRIBUTOR_DECLARED",
+    "PRODUCT_MANUFACTURER_DECLARED",
+    "AUTHORISED_REPRESENTATIVE_DECLARED",
+    "FEDERAL_INSTITUTION_DECLARED",
+    "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+    "OTHER_DECLARED"
+   ],
+   "rootCauseStates": [
+    "NOT_DETERMINED",
+    "HYPOTHESIS_RECORDED",
+    "CONCLUSION_RECORDED"
+   ],
+   "limits": {
+    "incidentsPerSystemMax": 500,
+    "revisionsMax": 200,
+    "affectedSystemsMax": 10,
+    "linksPerIncidentMax": 100,
+    "actionsPerIncidentMax": 100,
+    "actionRevisionsMax": 100,
+    "actionEvidenceMax": 5,
+    "reportingReviewsMax": 50,
+    "postReviewRevisionsMax": 50,
+    "eventsPerIncidentMax": 2000,
+    "candidatesPerTypeMax": 50,
+    "listMax": 500,
+    "exportMaxBytes": 4194304
+   },
+   "textLimits": {
+    "title": {
+     "min": 5,
+     "max": 200
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "name": {
+     "min": 2,
+     "max": 100
+    },
+    "impact": {
+     "min": 5,
+     "max": 1200
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "affirmative": {
+     "min": 25,
+     "max": 1200
+    },
+    "basis": {
+     "min": 3,
+     "max": 400
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "references": {
+     "min": 3,
+     "max": 500
+    },
+    "linkReason": {
+     "min": 10,
+     "max": 500
+    },
+    "action": {
+     "min": 10,
+     "max": 1000
+    },
+    "review": {
+     "min": 10,
+     "max": 2000
+    },
+    "jurisdiction": {
+     "min": 2,
+     "max": 200
+    }
+   },
+   "maxRequestBytes": 32768
+  },
+  "methods": {
+   "lifecycle": "Controlled transitions: REPORTED → TRIAGED → INVESTIGATING → RESPONSE_IN_PROGRESS → RECOVERING → POST_INCIDENT_REVIEW → CLOSED (one step forward at a time). Re-triage returns an incident in INVESTIGATING … POST_INCIDENT_REVIEW to TRIAGED; reopening returns a CLOSED incident to INVESTIGATING. Every transition needs a documented reason and the expected current revision.",
+   "closure": "An incident is closed only from POST_INCIDENT_REVIEW, with a closure rationale, a recorded post-incident review, a disposition for every open response action, and either at least one admissible linked evidence record or a documented evidence exception.",
+   "counts": "Overview counts are numbers of incident records in which this AI system is the primary or an explicitly linked affected system, by their current recorded status, severity and classification. The denominator is stated; UNDETERMINED is counted as its own value."
+  },
+  "limitations": [
+   "An incident record does not establish that an AI system failed, a security breach occurred, a supplier caused an outage or a legal violation took place.",
+   "CONFIRMED_RECORDED is a statement recorded by an unverified local actor — PRASASTEK AI does not independently confirm incidents.",
+   "Severity is a recorded human declaration — never inferred from risk tiers, alert severities, evaluation results or regulatory categories, and never a score.",
+   "Links to governance records are explicit references; causality is never inferred from links, lineage, supplier dependencies, timing or alerts.",
+   "Response actions are declarations of what people report doing; nothing is executed and operational completion is not validated.",
+   "No serious-incident determination, no legal reporting deadline and no notification to any authority; regulatory reporting reviews require human legal review.",
+   "Closing an incident does not clear alerts, resolve risk, authorize a system or confirm that external obligations were met.",
+   "Reporter, actor and reviewer identities are declared text and are not verified; there is no production IAM / RBAC.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "alertEffect": "NONE",
+   "regulatoryApplicabilityEffect": "NONE",
+   "supplierRecordEffect": "NONE",
+   "lineageRecordEffect": "NONE",
+   "incidentConfirmation": "NOT_PERFORMED",
+   "causalityInference": "NOT_PERFORMED",
+   "severityInference": "NOT_PERFORMED",
+   "seriousIncidentDetermination": "NOT_PERFORMED",
+   "legalDeadlineCalculation": "NOT_PERFORMED",
+   "externalNotification": "NONE",
+   "technicalActionExecution": "NONE",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Incident records document what an unverified local user reported, decided and declared. A record does not establish that an AI system failed, that a security breach occurred, that a supplier caused an outage or that a legal violation took place.",
+   "severity": "Severity is a recorded human declaration with a stated basis. It is never inferred from an AI risk tier, a monitoring alert severity, an evaluation result or a regulatory category.",
+   "response": "Response actions record what people report doing. PRASASTEK AI executes nothing: no model is disabled, no credential revoked, no infrastructure changed, nobody contacted and no notification submitted.",
+   "closure": "Closing an incident does not clear a governance alert, eliminate risk, authorize a system or confirm that external obligations were met."
+  },
+  "provenance": {
+   "label": "AI Incident Management",
+   "storage": "local-sqlite-database",
+   "durability": "Incident revisions, status transitions, source links, response actions and their revisions, reporting reviews, post-incident reviews and timeline events are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. QW10–QW23 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "refusal": {
+  "error": "This incident is closed and kept read-only. Reopen it with a documented reason to record further changes.",
+  "code": "AI_INCIDENT_INCIDENT_CLOSED"
+ }
+}
