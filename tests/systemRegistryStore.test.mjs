@@ -144,8 +144,9 @@ test('registry has its own file and table, separate from assessment history; SQL
   // and submission keys; QUICKWIN-20 adds the agent runtime catalog (agents, tools, policies, their revisions,
   // agent tools, delegation permissions, approval requirements), recorded runs, event batches, events, evaluations,
   // findings and submission keys; QUICKWIN-21 adds registered lineage components, declared relationships, their
-  // revisions, AI-BOM snapshots with their component / relationship / source rows and submission keys. Still no
-  // assessment-history table.
+  // revisions, AI-BOM snapshots with their component / relationship / source rows and submission keys; QUICKWIN-22
+  // adds suppliers, offerings, subprocessor declarations, system dependencies (and their revisions), questionnaire
+  // versions, assessment revisions, evidence links and submission keys. Still no assessment-history table.
   assert.deepEqual(tables, ['agent_rt_agent_revisions', 'agent_rt_agent_tools', 'agent_rt_agents', 'agent_rt_approval_requirements', 'agent_rt_catalog', 'agent_rt_delegation_permissions',
     'agent_rt_evaluations', 'agent_rt_event_batches', 'agent_rt_events', 'agent_rt_findings', 'agent_rt_policies', 'agent_rt_policy_revisions', 'agent_rt_runs', 'agent_rt_submissions',
     'agent_rt_tool_revisions', 'agent_rt_tools',
@@ -157,7 +158,9 @@ test('registry has its own file and table, separate from assessment history; SQL
     'llm_rag_knowledge_sources', 'llm_rag_metric_results', 'llm_rag_prompt_revisions', 'llm_rag_prompt_templates', 'llm_rag_snapshot_documents', 'llm_rag_snapshots', 'llm_rag_submissions',
     'llm_rag_suite_revisions', 'llm_rag_suites', 'llm_rag_test_cases',
     'performance_configuration_revisions', 'performance_evaluation_windows', 'performance_findings', 'performance_group_definitions', 'performance_group_results', 'performance_metric_results',
-    'performance_monitoring_configurations', 'performance_monitoring_submissions', 'performance_references', 'registered_ai_system_changes', 'registered_ai_systems']);
+    'performance_monitoring_configurations', 'performance_monitoring_submissions', 'performance_references', 'registered_ai_system_changes', 'registered_ai_systems',
+    'tpr_assessment_revisions', 'tpr_assessments', 'tpr_dependencies', 'tpr_dependency_revisions', 'tpr_evidence_links', 'tpr_offering_revisions', 'tpr_offerings', 'tpr_questionnaire_versions',
+    'tpr_submissions', 'tpr_subprocessor_revisions', 'tpr_subprocessors', 'tpr_supplier_revisions', 'tpr_suppliers']);
   assert.equal(fs.existsSync(env.GOVERNANCE_HISTORY_PATH), false, 'registering does not touch the history database');
 });
 

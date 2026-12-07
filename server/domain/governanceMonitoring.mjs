@@ -13,11 +13,12 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS, THIRD_PARTY_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
 const FAILED_INTEGRITY = ['MISMATCH', 'ARTIFACT_MISSING'];
+const TPR_NOTE = 'Declared supplier records only: supplier answers, contracts, certifications and hosting are never verified, a recorded assessment or disposition is not supplier approval, and nothing here changes a risk decision or authorization.';
 const LIN_NOTE = 'Traceability of stored records only: references are checked for existence in this database, dependency evidence is recorded but not verified, and nothing here is a compliance or certification statement.';
 const BASELINED_OPEN_REVIEW = ['SUBMITTED', 'IN_REVIEW', 'CHANGES_REQUESTED'];
 
@@ -113,6 +114,7 @@ const LLM_INTERPRETATION = Object.freeze({
  *   llmRag?: { available: boolean, results: Array<Record<string, any>> },
  *   agentRuntime?: { available: boolean, results: Array<Record<string, any>> },
  *   aiLineage?: { available: boolean, results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean },
+ *   thirdPartyRisk?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -379,6 +381,48 @@ export function evaluateConditions(snapshots) {
             { aiSystemId: sys.id, snapshotId: String(snap.snapshotId), snapshotVersion: Number(snap.snapshotVersion), contentSha256: String(snap.contentSha256), differenceCount: Number(snap.diffCount),
               differences: diffs.slice(0, CONTEXT_CHANGES_MAX), interpretation: LIN_NOTE });
         }
+      }
+    }
+
+    // QUICKWIN-22 GMR-TPR-001..005 — declared supplier dependencies, latest assessment revisions, live QW14 evidence
+    // states and recorded concentration counts. The provider fails closed (unreadable / truncated ⇒ rules skipped,
+    // alerts kept). Once an alert is active, retiring a dependency, changing its materiality or recording a revision
+    // that omits the information keeps the condition reported ("suspended"); only a compatible, complete later
+    // observation of the recorded condition's absence clears it.
+    const tp = s.thirdPartyRisk;
+    if (!tp || !tp.available) skip(s, [...THIRD_PARTY_RULE_IDS]);
+    else {
+      for (const r of tp.results) {
+        records++;
+        const sus = r.suspended ? '|suspended' : '';
+        const label = `${clip(r.supplierName, 80)} — ${clip(r.offeringName, 80)}`;
+        const base = { aiSystemId: sys.id, supplierId: r.supplierId ?? null, supplierName: r.supplierName ?? null, offeringId: r.offeringId ?? null, offeringName: r.offeringName ?? null, dependencyId: r.dependencyId ?? null,
+          suspended: r.suspended === true, suspendedReason: r.suspendedReason ?? null, supplierVerification: 'NOT_VERIFIED', interpretation: TPR_NOTE };
+        if (r.kind === 'DEPENDENCY' && r.tpr001) add('GMR-TPR-001', s, String(r.dependencyId), String(r.dependencyId), `r${r.revision}:${r.status}:${r.requirement}:no-assessment${sus}`,
+          `Mandatory supplier dependency without recorded assessment: ${label}`,
+          `Dependency ${r.dependencyId} (revision ${r.revision}, ${r.requirement}${r.suspended ? `, now ${r.suspendedReason}` : ''}) has no recorded due-diligence assessment. ${TPR_NOTE}`,
+          { ...base, dependencyRevision: Number(r.revision), dependencyStatus: String(r.status), requirement: String(r.requirement), materiality: String(r.materiality) });
+        if (r.kind === 'ASSESSMENT') {
+          const ctx = { ...base, assessmentId: String(r.assessmentId), assessmentRevision: Number(r.revision), questionnaireVersion: String(r.questionnaireVersion) };
+          if (r.tpr002) {
+            const probs = /** @type {Array<Record<string, any>>} */ (r.evidenceProblems ?? []);
+            add('GMR-TPR-002', s, String(r.assessmentId), String(r.assessmentId), `r${r.revision}:${shortDigest(JSON.stringify(probs))}${sus}`, `Supplier evidence missing or unavailable: ${label}`,
+              `Assessment ${r.assessmentId} revision ${r.revision} has ${probs.length} evidence problem(s): ${probs.slice(0, 4).map((p) => p.questionId ? `${p.questionId} ${p.problem}` : `${p.evidenceId} ${p.state}`).join('; ')}. Supplier evidence not verified. ${TPR_NOTE}`,
+              { ...ctx, evidenceProblems: probs.slice(0, CONTEXT_FINDINGS_MAX) });
+          }
+          if (r.tpr003) add('GMR-TPR-003', s, `${r.assessmentId}:reassessment`, String(r.assessmentId), `r${r.revision}:${r.nextReassessmentDate ?? 'not-declared'}${sus}`, `Supplier reassessment due: ${label}`,
+            r.nextReassessmentDate ? `Assessment ${r.assessmentId} revision ${r.revision} declares the next reassessment for ${r.nextReassessmentDate}, before ${r.today} (UTC). ${TPR_NOTE}`
+              : `Assessment ${r.assessmentId} revision ${r.revision} declares no next reassessment date; the earlier reassessment-due condition is kept until a later revision declares a date that is not past. ${TPR_NOTE}`,
+            { ...ctx, nextReassessmentDate: r.nextReassessmentDate ?? null, evaluatedOn: String(r.today), dateDeclared: r.nextReassessmentDate !== null && r.nextReassessmentDate !== undefined });
+        }
+        if (r.kind === 'CONTROL' && r.tpr004) add('GMR-TPR-004', s, `${r.assessmentId}:${r.controlId}`, String(r.assessmentId), `r${r.revision}:${r.controlId}:${r.status}${sus}`,
+          `Declared contractual gap ${r.controlId} for ${label}`,
+          `Assessment ${r.assessmentId} revision ${r.revision} records ${r.controlId} (${clip(r.controlTitle, 80)}) as ${r.status} for a material dependency${r.suspended ? ` (${r.suspendedReason}; kept until the control is declared documented or not applicable)` : ''}. Contractual evidence unavailable is not interpreted legally. ${TPR_NOTE}`,
+          { ...base, assessmentId: String(r.assessmentId), assessmentRevision: Number(r.revision), controlId: String(r.controlId), controlStatus: String(r.status) });
+        if (r.kind === 'CONCENTRATION' && r.tpr005) add('GMR-TPR-005', s, `concentration:${r.supplierId}`, String(r.supplierId), `${r.count}>=${r.threshold}:${shortDigest(JSON.stringify(r.systemIds))}`,
+          `Recorded supplier concentration: ${clip(r.supplierName, 80)} (${r.count} systems)`,
+          `${r.count} distinct non-retired registered AI systems (threshold ${r.threshold}) have ACTIVE MANDATORY dependencies on ${clip(r.supplierName, 80)}, including this one. A recorded concentration indicator — no outage is predicted. ${TPR_NOTE}`,
+          { ...base, concentrationCount: Number(r.count), threshold: Number(r.threshold), dependentSystemIds: /** @type {string[]} */ (r.systemIds).slice(0, CONTEXT_FINDINGS_MAX), calculationVersion: String(r.calculationVersion) });
       }
     }
   }

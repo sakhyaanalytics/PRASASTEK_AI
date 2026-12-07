@@ -31,14 +31,17 @@ export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
 // (GMR-RAG-001..003). The seventeen QUICKWIN-16/17/18 rules keep their ids, versions and definitions byte-for-byte.
 // QUICKWIN-20: ruleset extended with six agentic runtime rules (GMR-AGT-001..006). The twenty-three QUICKWIN-16..19
 // rules keep their ids, versions and definitions byte-for-byte.
-export const RULESET_VERSION = '2026.12-qw21.1';
+// QUICKWIN-21: ruleset extended with three AI lineage rules (GMR-LIN-001..003).
+// QUICKWIN-22: ruleset extended with five third-party AI risk rules (GMR-TPR-001..005). The thirty-two QUICKWIN-16..21
+// rules keep their ids, versions and definitions byte-for-byte.
+export const RULESET_VERSION = '2026.12-qw22.1';
 
 export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
 export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
-export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION', 'AGENT_RUNTIME', 'AI_LINEAGE']);
-export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION', 'AGENT_RUNTIME_EVALUATION', 'AI_LINEAGE_RECORD']);
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION', 'AGENT_RUNTIME', 'AI_LINEAGE', 'THIRD_PARTY_RISK']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION', 'AGENT_RUNTIME_EVALUATION', 'AI_LINEAGE_RECORD', 'THIRD_PARTY_RECORD']);
 export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
-export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK', 'RUNTIME_FINDING', 'AGENT_LIMIT', 'LINEAGE_RELATIONSHIP', 'LINEAGE_SNAPSHOT']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK', 'RUNTIME_FINDING', 'AGENT_LIMIT', 'LINEAGE_RELATIONSHIP', 'LINEAGE_SNAPSHOT', 'SUPPLIER_DEPENDENCY', 'SUPPLIER_ASSESSMENT', 'SUPPLIER_CONTROL', 'SUPPLIER_CONCENTRATION']);
 export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
 export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
 /** Derived display status (from condition + acknowledgment). */
@@ -260,12 +263,44 @@ export const MONITORING_RULES = Object.freeze([
     triggerCondition: 'The latest COMPLETE snapshot differs from the current inventory for technical components of sources readable at both times.',
     clearCondition: 'Clears when the latest COMPLETE snapshot matches the current technical components (for example after a new snapshot is generated). An unreadable source or a snapshot failing digest verification never clears it.',
   }),
+  // ---- QUICKWIN-22: third-party AI risk (declared supplier records only — supplier facts are never verified) ----
+  Object.freeze({
+    ruleId: 'GMR-TPR-001', version: 1, name: 'Mandatory supplier dependency without recorded assessment', category: 'THIRD_PARTY_RISK', sourceType: 'THIRD_PARTY_RECORD', severity: 'WARNING', correlation: 'SUPPLIER_DEPENDENCY', coverage: 'RECORDED_CONDITION',
+    description: 'An ACTIVE supplier dependency declared MANDATORY for a registered AI system has no recorded third-party due-diligence assessment. A recorded assessment documents supplier-reported answers; it is not supplier approval.',
+    triggerCondition: 'An ACTIVE MANDATORY supplier dependency has no assessment record.',
+    clearCondition: 'Clears only when an assessment is recorded for the dependency. Retiring the dependency or making it optional does not clear an active alert (reported as suspended); an unreadable source never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-TPR-002', version: 1, name: 'Supplier evidence missing or unavailable', category: 'THIRD_PARTY_RISK', sourceType: 'THIRD_PARTY_RECORD', severity: 'WARNING', correlation: 'SUPPLIER_ASSESSMENT', coverage: 'RECORDED_CONDITION',
+    description: 'The latest revision of a supplier assessment has an affirmative answer to a question that requires evidence without an available evidence reference, or references evidence that is now withdrawn, superseded, integrity-failed or past its declared expiry. Evidence presence never proves a supplier claim.',
+    triggerCondition: 'Latest assessment revision: a REQUIRED_FOR_AFFIRMATIVE question answered YES_REPORTED / PARTIALLY_REPORTED without linked evidence, or any linked QW14 evidence record whose live state is not AVAILABLE.',
+    clearCondition: 'Clears only when the latest assessment revision has every required evidence reference linked and every linked evidence record AVAILABLE. Withdrawn evidence never becomes valid again silently; retiring the dependency does not clear an active alert (suspended).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-TPR-003', version: 1, name: 'Supplier reassessment date passed', category: 'THIRD_PARTY_RISK', sourceType: 'THIRD_PARTY_RECORD', severity: 'WARNING', correlation: 'SUPPLIER_ASSESSMENT', coverage: 'RECORDED_CONDITION',
+    description: 'The declared next reassessment date of the latest supplier assessment revision is before the evaluation date (UTC).',
+    triggerCondition: 'Latest assessment revision of an ACTIVE dependency declares a next reassessment date before today (UTC).',
+    clearCondition: 'Clears only when a later assessment revision declares a next reassessment date that is today or later. A revision WITHOUT a reassessment date does not clear an active alert (missing information is never treated as resolved); retiring the dependency does not clear it (suspended).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-TPR-004', version: 1, name: 'Declared contractual control gap for a material supplier dependency', category: 'THIRD_PARTY_RISK', sourceType: 'THIRD_PARTY_RECORD', severity: 'WARNING', correlation: 'SUPPLIER_CONTROL', coverage: 'RECORDED_CONDITION',
+    description: 'The latest assessment revision of a MATERIAL dependency (ACTIVE and MANDATORY, or declared materiality HIGH / CRITICAL) records a contractual or data-processing control as NOT_DOCUMENTED or EXCEPTION_RECORDED. A declaration only — contracts are never interpreted.',
+    triggerCondition: 'For a material ACTIVE dependency, the latest assessment revision declares a catalog control NOT_DOCUMENTED or EXCEPTION_RECORDED.',
+    clearCondition: 'Clears only when a later revision declares that control DOCUMENTED_DECLARATION or NOT_APPLICABLE_DECLARED. A later NOT_EVALUATED / undeclared status, a change of materiality or retiring the dependency does not clear an active alert (suspended).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-TPR-005', version: 1, name: 'Recorded supplier concentration threshold reached', category: 'THIRD_PARTY_RISK', sourceType: 'THIRD_PARTY_RECORD', severity: 'INFO', correlation: 'SUPPLIER_CONCENTRATION', coverage: 'INFORMATIONAL_GAP',
+    description: 'This AI system has an ACTIVE MANDATORY dependency on a supplier on which at least the configured number (3) of distinct non-retired registered AI systems have ACTIVE MANDATORY dependencies. A recorded concentration indicator — it does not predict an outage or prove operational failure risk.',
+    triggerCondition: 'The supplier count of distinct non-retired systems with ACTIVE MANDATORY dependencies is at or above 3, and this system is one of them.',
+    clearCondition: 'Clears when a complete read of all recorded dependencies shows the count below the threshold, or this system no longer has an ACTIVE MANDATORY dependency on the supplier. An unreadable or truncated read never clears it.',
+  }),
 ]);
 export const DRIFT_RULE_IDS = Object.freeze(['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
 export const PERFORMANCE_RULE_IDS = Object.freeze(['GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003']);
 export const LLM_RAG_RULE_IDS = Object.freeze(['GMR-LLM-001', 'GMR-LLM-002', 'GMR-LLM-003', 'GMR-RAG-001', 'GMR-RAG-002', 'GMR-RAG-003']);
 export const AGENT_RULE_IDS = Object.freeze(['GMR-AGT-001', 'GMR-AGT-002', 'GMR-AGT-003', 'GMR-AGT-004', 'GMR-AGT-005', 'GMR-AGT-006']);
 export const LINEAGE_RULE_IDS = Object.freeze(['GMR-LIN-001', 'GMR-LIN-002', 'GMR-LIN-003']);
+export const THIRD_PARTY_RULE_IDS = Object.freeze(['GMR-TPR-001', 'GMR-TPR-002', 'GMR-TPR-003', 'GMR-TPR-004', 'GMR-TPR-005']);
 export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
 /** @param {string} id */
 export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
@@ -287,7 +322,7 @@ export const ALERT_PROVENANCE = Object.freeze({
   label: 'Governance Alerts',
   storage: 'local-sqlite-database',
   durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
-  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Agentic runtime rules read stored findings of CURRENT retrospective evaluations of recorded agent traces only (no agent, tool or model is executed; WOULD_BLOCK is a retrospective policy outcome, not an enforcement action; approval claims are never verified). AI lineage rules read declared lineage relationships, registered components and stored AI-BOM snapshots only (references are checked for existence in this database; dependency evidence is recorded, never verified). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Agentic runtime rules read stored findings of CURRENT retrospective evaluations of recorded agent traces only (no agent, tool or model is executed; WOULD_BLOCK is a retrospective policy outcome, not an enforcement action; approval claims are never verified). AI lineage rules read declared lineage relationships, registered components and stored AI-BOM snapshots only (references are checked for existence in this database; dependency evidence is recorded, never verified). Third-party AI risk rules read declared supplier dependencies, assessment revisions, QW14 evidence states and recorded concentration counts only (supplier facts, contracts and certifications are never verified). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
 });
 
 // ---- bounds -------------------------------------------------------------------------------------

@@ -1368,3 +1368,55 @@ Branch `feature/quickwin-21-ai-lineage-bom`, base `c095005` (QUICKWIN-20). Not c
   - Run 5: `governanceAlertApi` hung on port 49666, which is owned by Windows `svchost`. It was killed after diagnosis; the standalone rerun passed 639/639.
   - Recommended follow-up: move test ports out of the Windows dynamic range and add a fetch timeout.
 - **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW21_verification_evidence\` (`RESULTS_SUMMARY.md`).
+
+## QUICKWIN-22 — Third-party AI risk & supplier dependency assurance (2026-12-07) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-22-third-party-ai-risk`, base `921b92e` (QUICKWIN-21). Nothing committed, pushed, merged or deployed. All records are user declarations of supplier relationships. There is no supplier verification, vendor connector, infrastructure discovery, contract/legal interpretation, certification or residency check, supplier approval, or runtime dependency confirmation.
+
+- **Contract** (`server/contracts/thirdPartyRiskContract.mjs`):
+  - Enumerations for suppliers, offerings, subprocessors, dependencies, assessments and queries.
+  - Versioned illustrative questionnaire `tpr-dd-2026.12-v1`: 10 domains, 20 questions, 8 of them expecting evidence for an affirmative answer.
+  - 13-control contractual catalog.
+  - Refuses forged verification, approval, score, actor and result fields.
+  - Screens URLs, file paths and credentials out of free text.
+- **Pure domain** (`server/domain/thirdPartyRisk.mjs`, no SDK imports):
+  - Evidence-state precedence, answer and control states, and exposure indicators per dimension. There is no composite score; unknown or missing gives NOT_DETERMINED.
+  - Reassessment currency, including CONTEXT_CHANGED after a material dependency revision.
+  - Subprocessor cycle detection.
+  - Concentration with stated numerators and denominators. Provider groups are aggregated only when declared.
+  - Bounded, depth-limited impact traversal, direct and via declared subprocessors.
+  - CSV formula neutralisation.
+- **SQLite** (additive): 13 `tpr_*` tables — suppliers, offerings, subprocessors and dependencies (each with revisions), questionnaire versions, immutable assessment revisions, evidence links and submission keys.
+  - The `governance_alerts` CHECK lists gain THIRD_PARTY_RISK / THIRD_PARTY_RECORD through the existing rows-preserved rebuild.
+  - Linked QW14 evidence must be same-system and SUBMITTED. A QW21 link must be an ACTIVE user-registered external component of the same system, referenced by id.
+  - Migration verified on a byte copy of a real QW21 browser database: 75 of 76 tables byte-identical, 13 tables added, rule rows only appended, integrity ok. An injected failure rolled back completely and the next open succeeded. The original's SHA-256 was unchanged.
+- **Alerts on the QW16 engine:** GMR-TPR-001..005, ruleset `2026.12-qw22.1`. The 32 earlier rule definitions are pinned by SHA-256 to `921b92e`.
+  - GMR-TPR-001: mandatory dependency without an assessment.
+  - GMR-TPR-002: required evidence missing or unavailable.
+  - GMR-TPR-003: reassessment due.
+  - GMR-TPR-004: contractual gap on a material dependency.
+  - GMR-TPR-005 (INFO): recorded concentration at or above 3 systems.
+  - A revision that omits information, or a retired or optional dependency, keeps the finding active (suspended). Acknowledging a finding does not clear it.
+- **Routes:**
+  - `/api/registry/systems/third-party-(suppliers[/{id}[/offerings|subprocessors|impact[/{id}]]]|concentration|questionnaire|export)`
+  - `/api/registry/systems/{id}/third-party-risk[/dependencies|assessments[/{id}[/revisions[/{n}]]]|monitoring-status|export|lineage-candidates]`
+  - Both use the existing loopback / JSON / origin / size guards.
+  - Exports are JSON / CSV attachments with `X-Third-Party-Export-Sha256` over the exact bytes (BOM included), plus nosniff and no-store.
+- **UI:** a "Third-Party AI Risk Management" section on the registered-system detail page:
+  - A: overview and exports
+  - B: supplier directory, offerings, subprocessors and linked systems
+  - C: dependency workspace with the QW21 link
+  - D: due diligence with revision history
+  - E: contractual controls
+  - F: exposure, concentration and impact
+  - G: findings
+  - GMR-TPR alerts also appear in the existing Governance Alerting register, with source focus.
+- **Changes to existing tests (extended, not weakened):**
+  - Rule catalog 32→37, with a new SHA-256 pin over the 32 earlier definitions.
+  - Ruleset id updated.
+  - Table inventory +13.
+  - `tpr_*` excluded from the older-version migration sequence and object comparisons.
+- **Tests:** API 672, Web 237, UI 261, total 1170 (QW21 baseline 1124; +46). Typecheck (app, server, test), lint, build, secret scan and `git diff --check` pass.
+- **Flake note:** in the first full run, one existing `systemChangeApi` test got a 409 on a fresh database. Its `start()` does not verify that the server answering `/health` is its own child. A reproduction (two servers on one port: the second exits with `EADDRINUSE`, then a registration returns 409 from the first server's database) shows that a port collision is sufficient to cause this; that run's stderr was not captured, so the exact cause is not proven. 3 standalone and 2 full re-runs passed. No test was changed; the harness fix is an open item.
+- **Chrome:** 53/53 checks at 1440 and 820 (run 3), covering spec steps 1–43 including the hard restart. Run 3 was served from a bundle built after the last production-source change, and no production source changed afterwards. Runs 1 (43/51, runner bugs) and 2 (51/53, machine sleep plus a volatile timestamp) are kept with their causes.
+- **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW22_verification_evidence\` (`RESULTS_SUMMARY.md`).

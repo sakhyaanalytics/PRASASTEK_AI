@@ -46,6 +46,8 @@ import {createPerformanceMonitoringService} from './application/performanceMonit
 import {createLlmRagGovernanceService} from './application/llmRagGovernanceService.mjs';
 import {createAgentRuntimeGovernanceService} from './application/agentRuntimeGovernanceService.mjs';
 import {createAiLineageService} from './application/aiLineageService.mjs';
+import {createThirdPartyRiskService} from './application/thirdPartyRiskService.mjs';
+import {TPR_ERROR_CATALOG,TPR_PROVENANCE,TPR_MAX_REQUEST_BYTES,TPR_SETTINGS} from './contracts/thirdPartyRiskContract.mjs';
 import {LINEAGE_ERROR_CATALOG as LIN_ERROR_CATALOG,LINEAGE_PROVENANCE,LINEAGE_LIMITS,LINEAGE_MAX_REQUEST_BYTES,COMPONENT_CATEGORIES as LIN_COMPONENT_CATEGORIES,RELATIONSHIP_TYPES as LIN_RELATIONSHIP_TYPES,DISCOVERY_ONLY_TYPES as LIN_DISCOVERY_ONLY_TYPES,SOURCE_SUBSYSTEMS as LIN_SOURCE_SUBSYSTEMS,REFERENCE_STATES as LIN_REFERENCE_STATES,PROVENANCE_TYPES as LIN_PROVENANCE_TYPES,DECLARABLE_PROVENANCE as LIN_DECLARABLE_PROVENANCE,COMPONENT_ORIGINS as LIN_COMPONENT_ORIGINS,REFERENCE_KINDS as LIN_REFERENCE_KINDS,TYPE_RULES as LIN_TYPE_RULES,INTERNAL_REFERENCE_PREFIXES as LIN_PREFIXES,TEXT_LIMITS as LIN_TEXT_LIMITS} from './contracts/aiLineageContract.mjs';
 import {AGENT_ERROR_CATALOG as AGT_ERROR_CATALOG,AGENT_PROVENANCE,AGENT_LIMITS,AGENT_MAX_REQUEST_BYTES,AGENT_TYPES,AGENT_STATUSES,TOOL_STATUSES,SENSITIVITY_LEVELS,RUN_ROLES,RETROSPECTIVE_LABEL,EVENT_TYPES as AGT_EVENT_TYPES,TOOL_CATEGORIES as AGT_TOOL_CATEGORIES,ACCESS_CLASSES as AGT_ACCESS_CLASSES,CONFLICT_RESOLUTIONS,TRACE_STATES as AGT_TRACE_STATES,FINDING_CATEGORIES as AGT_FINDING_CATEGORIES,OUTCOMES as AGT_OUTCOMES,APPROVAL_STATUSES as AGT_APPROVAL_STATUSES,LIMIT_KEYS as AGT_LIMIT_KEYS,CALCULATION_VERSION as AGT_CALCULATION_VERSION} from './contracts/agentRuntimeContract.mjs';
 import {LLM_ERROR_CATALOG,LLM_PROVENANCE,LLM_LIMITS,LLM_MAX_REQUEST_BYTES,DEFAULT_TEST_THRESHOLDS,DEFAULT_MINIMUM_CASE_COVERAGE,THRESHOLD_RANGE,COVERAGE_RANGE,APPLICATION_TYPES,TEST_CATEGORIES,EVALUATION_ROLES,CHECK_TYPES as LLM_CHECK_TYPES,METRIC_IDS as LLM_METRIC_IDS} from './contracts/llmRagGovernanceContract.mjs';
@@ -149,6 +151,12 @@ const agentService=createAgentRuntimeGovernanceService({resolveSystem:id=>regist
 const linService=createAiLineageService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date(),
  latestAssessment:latestRegisteredAssessment,findAssessment:eventId=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,record:historyStore.findRegistered(eventId)}}catch{return {ok:false}}},
  onLineageRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' AI lineage alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
+// QUICKWIN-22: third-party AI risk management (declared supplier records only; nothing is fetched, verified or approved).
+const tprService=createThirdPartyRiskService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date(),
+ onThirdPartyRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' Third-party AI risk alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
+const TPR_DIR_ROUTE=/^\/api\/registry\/systems\/third-party-(suppliers|concentration|questionnaire|export)(?:\/([^/]+)(?:\/(offerings|subprocessors|impact)(?:\/([^/]+))?)?)?$/;
+const TPR_SYS_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/third-party-risk(?:\/(dependencies|assessments|monitoring-status|export|lineage-candidates)(?:\/([^/]+)(?:\/(revisions)(?:\/([^/]+))?)?)?)?$/;
+const TPR_WRITE_ROUTE=/^\/api\/registry\/systems\/(?:third-party-|[^/]+\/third-party-risk(?:\/|$))/;
 const LIN_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/ai-lineage(?:\/(components|relationships|lineage|impact|snapshots|compare|monitoring-status)(?:\/([^/]+)(?:\/(export))?)?)?$/;
 const LIN_WRITE_ROUTE=/^\/api\/registry\/systems\/[^/]+\/ai-lineage\//;
 const LIN_SETTINGS={limits:LINEAGE_LIMITS,textLimits:LIN_TEXT_LIMITS,componentCategories:LIN_COMPONENT_CATEGORIES,relationshipTypes:LIN_RELATIONSHIP_TYPES,discoveryOnlyTypes:LIN_DISCOVERY_ONLY_TYPES,sourceSubsystems:LIN_SOURCE_SUBSYSTEMS,
@@ -180,7 +188,7 @@ class BodyTooLarge extends Error {}
 function boundedBody(req,limit){return new Promise((resolve,reject)=>{const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>limit)return reject(new BodyTooLarge());const chunks=[];let n=0,over=false;req.on('data',chunk=>{if(over)return;n+=chunk.length;if(n>limit){over=true;chunks.length=0;reject(new BodyTooLarge());return}chunks.push(chunk)});req.on('end',()=>{if(over)return;try{const raw=Buffer.concat(chunks,n).toString('utf8');resolve(raw?JSON.parse(raw):{})}catch(e){reject(e)}});req.on('error',reject)})}
 // Refuse an oversize upload: the rest of the body is discarded (never stored) so the client can read the 413;
 // a client that keeps sending beyond twice the bound is disconnected.
-function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES,LLM_MAX_REQUEST_BYTES,AGENT_MAX_REQUEST_BYTES,LINEAGE_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
+function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES,LLM_MAX_REQUEST_BYTES,AGENT_MAX_REQUEST_BYTES,LINEAGE_MAX_REQUEST_BYTES,TPR_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -209,6 +217,51 @@ function route(req,res,url,b){
   const o=registrationService.register(b);
   if(!o.ok)return send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{})});
   return send(res,o.status,{record:o.record,replayed:o.replayed,provenance:REGISTRY_PROVENANCE});
+ }
+ // ---- QUICKWIN-22 third-party AI risk (declared supplier records; checked before any /systems/{id} route) ----
+ {
+  const dir=TPR_DIR_ROUTE.exec(url.pathname),sysR=dir?null:TPR_SYS_ROUTE.exec(url.pathname);
+  if(dir||sysR){
+   const E=TPR_ERROR_CATALOG;
+   const fail=o=>send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.currentRevision?{currentRevision:o.currentRevision}:{}),...(o.existingId?{existingId:o.existingId}:{}),...(o.cycle?{cycle:o.cycle}:{})});
+   const notAllowed=allow=>{res.setHeader('Allow',allow);return fail({error:E.METHOD_NOT_ALLOWED})};
+   const noQuery=()=>[...url.searchParams.keys()].length?fail({error:E.INVALID_INPUT,fieldErrors:{query:'Query parameters are not supported here.'}}):null;
+   const meta={boundary:tprService.boundary,provenance:TPR_PROVENANCE};
+   const out=(o,key)=>o.ok?send(res,o.status??200,{[key]:o[key],replayed:o.replayed,retired:o.retired,...(o.aliasAdvisories?{aliasAdvisories:o.aliasAdvisories}:{}),...(o.unresolved!==undefined?{unresolved:o.unresolved}:{}),monitoring:o.monitoring,...meta}):fail(o);
+   const getItem=(o,extra)=>{if(!o.ok)return fail(o);const {ok:_ok,...rest}=o;return send(res,200,{...rest,...meta,...(extra||{})})};
+   const notFound=()=>send(res,404,{error:'API route not found'});
+   const sendExport=o=>{if(!o.ok)return fail(o);const bytes=Buffer.from(o.body,'utf8');
+    res.writeHead(200,{'Content-Type':o.contentType,'Content-Length':String(bytes.length),'Content-Disposition':attachmentDisposition(o.fileName),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',
+     'Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','X-Third-Party-Export-Sha256':o.contentSha256,'Access-Control-Expose-Headers':'Content-Disposition, X-Third-Party-Export-Sha256'});
+    res.end(bytes);return true};
+   if(dir){
+    const [,kind,supplierId,sub,itemId]=dir;
+    if(kind!=='suppliers'){if(supplierId)return notFound();if(req.method!=='GET')return notAllowed('GET');
+     if(kind==='concentration')return getItem(tprService.concentration(url.searchParams));
+     if(kind==='questionnaire')return getItem(tprService.questionnaire(url.searchParams),{settings:TPR_SETTINGS});
+     return sendExport(tprService.exportDirectory(url.searchParams))}
+    if(!supplierId){if(req.method==='GET')return getItem(tprService.listSuppliers(url.searchParams),{settings:TPR_SETTINGS});if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;return out(tprService.registerSupplier(b),'supplier')}
+    if(!sub){if(req.method==='GET'){const q=noQuery();if(q)return q;return getItem(tprService.supplierDetail(supplierId))}if(req.method!=='PATCH')return notAllowed('GET, PATCH');const q=noQuery();if(q)return q;return out(tprService.reviseSupplier(supplierId,b),'supplier')}
+    if(sub==='impact'){if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');return getItem(tprService.impact(supplierId,url.searchParams))}
+    const q=noQuery();if(q)return q;
+    if(sub==='offerings'){if(!itemId){if(req.method!=='POST')return notAllowed('POST');return out(tprService.registerOffering(supplierId,b),'offering')}
+     if(req.method==='GET')return getItem(tprService.offeringDetail(supplierId,itemId));if(req.method!=='PATCH')return notAllowed('GET, PATCH');return out(tprService.reviseOffering(supplierId,itemId,b),'offering')}
+    if(!itemId){if(req.method!=='POST')return notAllowed('POST');return out(tprService.declareSubprocessor(supplierId,b),'subprocessor')}
+    if(req.method==='GET')return getItem(tprService.subprocessorDetail(supplierId,itemId));if(req.method!=='PATCH')return notAllowed('GET, PATCH');return out(tprService.reviseSubprocessor(supplierId,itemId,b),'subprocessor');
+   }
+   const [,systemId,kind,itemId,sub,revision]=sysR;
+   if(!kind){if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;return getItem(tprService.overview(systemId),{settings:TPR_SETTINGS})}
+   if(kind==='export'){if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');return sendExport(tprService.exportSystem(systemId,url.searchParams))}
+   if(kind==='monitoring-status'||kind==='lineage-candidates'){if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');if(kind==='lineage-candidates')return getItem(tprService.lineageCandidates(systemId,url.searchParams));const q=noQuery();if(q)return q;return getItem(tprService.monitoringStatus(systemId))}
+   const q=noQuery();if(q)return q;
+   if(kind==='dependencies'){if(sub)return notFound();
+    if(!itemId){if(req.method!=='POST')return notAllowed('POST');return out(tprService.declareDependency(systemId,b),'dependency')}
+    if(req.method==='GET')return getItem(tprService.dependencyDetail(systemId,itemId));if(req.method!=='PATCH')return notAllowed('GET, PATCH');return out(tprService.reviseDependency(systemId,itemId,b),'dependency')}
+   if(!itemId){if(req.method!=='POST')return notAllowed('POST');return out(tprService.recordAssessment(systemId,b),'assessment')}
+   if(!sub){if(req.method!=='GET')return notAllowed('GET');return getItem(tprService.assessmentDetail(systemId,itemId))}
+   if(!revision){if(req.method!=='POST')return notAllowed('POST');return out(tprService.reviseAssessment(systemId,itemId,b),'assessment')}
+   if(req.method!=='GET')return notAllowed('GET');return getItem(tprService.assessmentRevision(systemId,itemId,revision));
+  }
  }
  if(url.pathname===REGISTRY_PATH&&req.method==='GET'){
   if([...url.searchParams.keys()].length)return send(res,400,{error:'This endpoint does not accept query parameters.',code:REGISTRATION_ERROR_CATALOG.INVALID_INPUT.code});
@@ -739,6 +792,11 @@ const server=http.createServer(async(req,res)=>{
   if((req.method==='POST'||req.method==='PATCH')&&AGT_WRITE_ROUTE.test(url.pathname)){
    const E=AGT_ERROR_CATALOG;let parsed;
    try{parsed=await boundedBody(req,AGENT_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+   try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+  }
+  if((req.method==='POST'||req.method==='PATCH')&&TPR_WRITE_ROUTE.test(url.pathname)){
+   const E=TPR_ERROR_CATALOG;let parsed;
+   try{parsed=await boundedBody(req,TPR_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
    try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
   }
   if((req.method==='POST'||req.method==='PATCH')&&LIN_WRITE_ROUTE.test(url.pathname)){

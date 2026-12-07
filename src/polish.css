@@ -1105,3 +1105,37 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .lin-node-declared{border-style:dashed}
 @media (max-width:600px){.lin-col{min-width:170px}}
 @media (forced-colors:active){.lin-node,.lin-node-ok,.lin-node-bad,.lin-node-warn,.lin-node-muted{border-left-color:Highlight}.lin-state{border-color:CanvasText}}
+/* QUICKWIN-22 — Third-Party AI Risk Management */
+.tpr-section .tpr-wide{margin-top:var(--sp-3);min-width:0}
+.tpr-section label{display:grid;gap:4px;min-width:0;align-content:start}
+.tpr-section label>input:not([type=checkbox]),.tpr-section label>select,.tpr-section label>textarea{width:100%;max-width:100%;box-sizing:border-box}
+.tpr-section label.tpr-check{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tpr-table td small,.tpr-table td code{display:block}
+.tpr-table td code{font-size:var(--fs-meta-sm);word-break:break-all;color:var(--ink-muted)}
+.tpr-table td small{color:var(--ink-muted)}
+.tpr-row-selected{outline:2px solid var(--border-strong);outline-offset:-2px}
+.tpr-row-missing td{background:var(--status-info-bg)}
+.tpr-row-gap td{background:var(--status-warn-bg)}
+.tpr-tone{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:var(--fs-meta-sm);font-weight:var(--fw-semibold);white-space:nowrap;border:1px solid transparent}
+.tpr-tone-ok{background:var(--status-ok-bg);color:var(--status-ok-text)}
+.tpr-tone-muted{background:var(--status-info-bg);color:var(--status-info-text)}
+.tpr-tone-warn{background:var(--status-warn-bg);color:var(--status-warn-text)}
+.tpr-tone-bad{background:var(--status-bad-bg);color:var(--status-bad-text)}
+.tpr-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.tpr-actions{display:flex;flex-wrap:wrap;gap:8px;margin:var(--sp-2) 0}
+.tpr-form{margin-top:var(--sp-2)}
+.tpr-form>summary{cursor:pointer;font-weight:var(--fw-semibold);padding:6px 0}
+.tpr-form .reg-grid{margin:var(--sp-2) 0}
+.tpr-detail,.tpr-subdetail{margin-top:var(--sp-3);padding:var(--sp-3);border:1px solid var(--border);border-radius:10px;background:var(--bg-panel-alt);min-width:0;overflow-wrap:anywhere}
+.tpr-detail h5,.tpr-detail h6{margin:var(--sp-2) 0 var(--sp-1)}
+.tpr-declared-note{border-left:4px solid var(--status-info-text)}
+.tpr-fieldset{border:1px solid var(--border);border-radius:10px;padding:var(--sp-2) var(--sp-3);margin:var(--sp-2) 0;min-width:0}
+.tpr-fieldset legend{font-weight:var(--fw-semibold);padding:0 6px}
+.tpr-q{padding:var(--sp-1) 0;border-bottom:1px solid var(--border)}
+.tpr-q:last-child{border-bottom:0}
+.tpr-q p{margin:0 0 4px;overflow-wrap:anywhere}
+.tpr-rev-answers{columns:2 260px;margin:4px 0;padding-left:18px}
+.tpr-methods dl{display:grid;gap:6px}
+.tpr-methods dt{font-weight:var(--fw-semibold)}
+.tpr-methods dd{margin:0;color:var(--ink-muted);overflow-wrap:anywhere}
+@media (forced-colors:active){.tpr-tone{border-color:CanvasText}.tpr-row-selected{outline-color:Highlight}}

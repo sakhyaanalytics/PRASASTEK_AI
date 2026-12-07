@@ -39,6 +39,10 @@
     "server/contracts/controlMappingContract.mjs",
     "server/application/controlMappingService.mjs",
     "server/contracts/evidenceContract.mjs",
-    "server/application/evidenceService.mjs"
+    "server/application/evidenceService.mjs",
+    "server/contracts/thirdPartyRiskContract.mjs",
+    "server/domain/thirdPartyRisk.mjs",
+    "server/adapters/sqliteThirdPartyRiskOps.mjs",
+    "server/application/thirdPartyRiskService.mjs"
   ]
 }
