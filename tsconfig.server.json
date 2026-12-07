@@ -43,6 +43,10 @@
     "server/contracts/thirdPartyRiskContract.mjs",
     "server/domain/thirdPartyRisk.mjs",
     "server/adapters/sqliteThirdPartyRiskOps.mjs",
-    "server/application/thirdPartyRiskService.mjs"
+    "server/application/thirdPartyRiskService.mjs",
+    "server/contracts/regulatoryCrosswalkContract.mjs",
+    "server/domain/regulatoryCrosswalk.mjs",
+    "server/adapters/sqliteRegulatoryCrosswalkOps.mjs",
+    "server/application/regulatoryCrosswalkService.mjs"
   ]
 }

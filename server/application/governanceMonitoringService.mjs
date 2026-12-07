@@ -34,7 +34,7 @@ import { evaluateConditions, reconcileAlerts } from '../domain/governanceMonitor
 
 const E = ALERT_ERROR_CATALOG;
 const ASSESSMENT_RECHECK_ATTEMPTS = 3;
-const SECTION_BY_SOURCE = Object.freeze({ RISK_ASSESSMENT: 'assessment', CONTROL_MAPPING: 'controls', EVIDENCE: 'evidence', GOVERNANCE_REVIEW: 'reviews', REGISTERED_SYSTEM: 'system', DRIFT_EVALUATION: 'drift', PERFORMANCE_EVALUATION: 'performance', LLM_RAG_EVALUATION: 'llmRag', AGENT_RUNTIME_EVALUATION: 'agentRuntime', AI_LINEAGE_RECORD: 'aiLineage', THIRD_PARTY_RECORD: 'thirdPartyRisk' });
+const SECTION_BY_SOURCE = Object.freeze({ RISK_ASSESSMENT: 'assessment', CONTROL_MAPPING: 'controls', EVIDENCE: 'evidence', GOVERNANCE_REVIEW: 'reviews', REGISTERED_SYSTEM: 'system', DRIFT_EVALUATION: 'drift', PERFORMANCE_EVALUATION: 'performance', LLM_RAG_EVALUATION: 'llmRag', AGENT_RUNTIME_EVALUATION: 'agentRuntime', AI_LINEAGE_RECORD: 'aiLineage', THIRD_PARTY_RECORD: 'thirdPartyRisk', REGULATORY_CROSSWALK_RECORD: 'regulatoryCrosswalk' });
 
 /**
  * @param {{
@@ -109,6 +109,7 @@ export function createGovernanceMonitoringService({ store, resolveSystem, latest
               if (!s.agentRuntime || !s.agentRuntime.available) errors.push(`Stored agentic runtime evaluation findings of ${s.systemId} could not be read; agentic runtime rules were not evaluated for it and their alerts were not cleared.`);
               if (!s.aiLineage || !s.aiLineage.available) errors.push(`AI lineage records of ${s.systemId} could not be fully read (a discovery source was unavailable or truncated); AI lineage rules were not evaluated for it and their alerts were not cleared.`);
               if (!s.thirdPartyRisk || !s.thirdPartyRisk.available) errors.push(`Third-party AI risk records of ${s.systemId} could not be fully read; third-party rules were not evaluated for it and their alerts were not cleared.`);
+              if (!s.regulatoryCrosswalk || !s.regulatoryCrosswalk.available) errors.push(`Regulatory crosswalk records of ${s.systemId} could not be fully read; regulatory traceability rules were not evaluated for it and their alerts were not cleared.`);
               const rec = s.registry.record;
               snapshots.push({
                 system: { id: s.systemId, name: String(rec.name), lifecycleStage: String(rec.lifecycleStage), revision: Number(s.registry.revision) },
@@ -121,6 +122,7 @@ export function createGovernanceMonitoringService({ store, resolveSystem, latest
                 agentRuntime: s.agentRuntime ?? { available: false, results: [] },
                 aiLineage: s.aiLineage ?? { available: false, results: [], snapshot: null },
                 thirdPartyRisk: s.thirdPartyRisk ?? { available: false, results: [] },
+                regulatoryCrosswalk: s.regulatoryCrosswalk ?? { available: false, results: [] },
               });
             }
             const ev = evaluateConditions(snapshots);

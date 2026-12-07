@@ -265,10 +265,11 @@ export function lineageProviderState(provider, systemId) {
  *   readAgentRuntimeState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readLineageState?: (systemId: string) => { results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean },
  *   readThirdPartyState?: (systemId: string) => { results: Array<Record<string, any>> },
+ *   readRegulatoryState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, readLineageState, readThirdPartyState, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, readLineageState, readThirdPartyState, readRegulatoryState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -356,7 +357,9 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           const aiLineage = lineageProviderState(readLineageState, systemId);
           // QUICKWIN-22: declared supplier dependencies, latest assessment revisions and concentration (same rules).
           const thirdPartyRisk = providerState(readThirdPartyState, systemId);
-          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime, aiLineage, thirdPartyRisk };
+          // QUICKWIN-23: recorded applicability / crosswalk state; fail-closed like every other provider.
+          const regulatoryCrosswalk = providerState(readRegulatoryState, systemId);
+          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime, aiLineage, thirdPartyRisk, regulatoryCrosswalk };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

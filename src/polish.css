@@ -1139,3 +1139,7 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .tpr-methods dt{font-weight:var(--fw-semibold)}
 .tpr-methods dd{margin:0;color:var(--ink-muted);overflow-wrap:anywhere}
 @media (forced-colors:active){.tpr-tone{border-color:CanvasText}.tpr-row-selected{outline-color:Highlight}}
+/* QUICKWIN-23 regulatory crosswalks (reuses the tpr-* layout primitives) */
+.rcw-paths{margin:var(--sp-2) 0;padding-left:18px;display:grid;gap:6px}
+.rcw-paths li{overflow-wrap:anywhere}
+.rcw-section .tpr-actions label{display:grid;gap:4px;min-width:min(100%,220px)}

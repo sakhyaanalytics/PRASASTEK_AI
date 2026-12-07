@@ -1,0 +1,1763 @@
+{
+ "overview": {
+  "systemId": "AIS-0000000000A1",
+  "system": {
+   "id": "AIS-0000000000A1",
+   "name": "Capture",
+   "lifecycleStage": "DEVELOPMENT",
+   "revision": 1,
+   "legalClassification": "NOT_DETERMINED"
+  },
+  "catalog": [
+   {
+    "documentId": "RCD-5EED000000000001",
+    "referenceKey": "NIST-AI-RMF",
+    "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "publisher": "National Institute of Standards and Technology (NIST)",
+    "citation": "NIST AI RMF 1.0",
+    "classification": "VOLUNTARY_RISK_FRAMEWORK",
+    "legalForce": "Voluntary framework — not enforceable law",
+    "jurisdiction": "United States — voluntary framework, usable by any organization; no legal force",
+    "sourceAddress": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "Function names (GOVERN, MAP, MEASURE, MANAGE) and the seeded subcategory identifiers were checked on 2026-12-07 against the NIST AI RMF Core page. The NIST AI 600-1 page states that the AI RMF was released in January 2023.",
+    "contentLimitation": "Short internal paraphrases only. NIST notes that a revised AI RMF version is in progress; this entry records version 1.0.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000011",
+      "documentId": "RCD-5EED000000000001",
+      "editionLabel": "1.0",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Released January 2023 (month stated by NIST; exact day not recorded). A voluntary framework has no legal effective or application date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Release month read on the NIST AI 600-1 publication page on 2026-12-07.",
+      "requirementCount": 9,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000002",
+    "referenceKey": "NIST-AI-600-1",
+    "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+    "publisher": "National Institute of Standards and Technology (NIST)",
+    "citation": "NIST AI 600-1",
+    "classification": "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "legalForce": "Guidance — not enforceable law",
+    "jurisdiction": "United States — voluntary companion profile; no legal force",
+    "sourceAddress": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "Title, report number 600-1, DOI 10.6028/NIST.AI.600-1 and publication date July 26, 2024 read on the NIST publication page on 2026-12-07; described there as a cross-sectoral profile of and companion resource for the AI RMF 1.0.",
+    "contentLimitation": "Individual profile actions were not checked in this build, so none is seeded; a placeholder marks where verified actions can be recorded.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000021",
+      "documentId": "RCD-5EED000000000002",
+      "editionLabel": "2024 (NIST AI 600-1)",
+      "amendmentReference": null,
+      "publicationDate": "2024-07-26",
+      "consolidationDate": null,
+      "effectiveDateNote": "Publication date only. A companion profile has no legal effective or application date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Publication date read on the NIST publication page on 2026-12-07.",
+      "requirementCount": 1,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000003",
+    "referenceKey": "ISO-IEC-42001",
+    "title": "ISO/IEC 42001 — Artificial intelligence — Management system",
+    "publisher": "ISO/IEC (International Organization for Standardization / International Electrotechnical Commission)",
+    "citation": "ISO/IEC 42001:2023",
+    "classification": "MANAGEMENT_SYSTEM_STANDARD",
+    "legalForce": "Voluntary standard — not enforceable law; conformity is not certified here",
+    "jurisdiction": "International — voluntary standard; certification is performed by accredited bodies, never here",
+    "sourceAddress": "https://www.iso.org/standard/42001",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "SOURCE_NOT_ACCESSIBLE",
+    "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded. Citation as supplied by the governance team.",
+    "contentLimitation": "Licensed standard: no normative clause text, clause identifiers or invented clause descriptions are recorded. Placeholders only.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000031",
+      "documentId": "RCD-5EED000000000003",
+      "editionLabel": "2023 (per citation)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Publication details not verified in this build. A voluntary standard has no legal effective date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "SOURCE_NOT_ACCESSIBLE",
+      "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded.",
+      "requirementCount": 2,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000004",
+    "referenceKey": "ISO-IEC-23894",
+    "title": "ISO/IEC 23894 — Artificial intelligence — Guidance on risk management",
+    "publisher": "ISO/IEC (International Organization for Standardization / International Electrotechnical Commission)",
+    "citation": "ISO/IEC 23894:2023",
+    "classification": "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "legalForce": "Guidance — not enforceable law",
+    "jurisdiction": "International — voluntary guidance standard",
+    "sourceAddress": "https://www.iso.org/standard/77304.html",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "SOURCE_NOT_ACCESSIBLE",
+    "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded. Citation as supplied by the governance team.",
+    "contentLimitation": "Licensed standard: no normative clause text, clause identifiers or invented clause descriptions are recorded. Placeholders only.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000041",
+      "documentId": "RCD-5EED000000000004",
+      "editionLabel": "2023 (per citation)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Publication details not verified in this build. Guidance has no legal effective date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "SOURCE_NOT_ACCESSIBLE",
+      "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded.",
+      "requirementCount": 1,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000005",
+    "referenceKey": "EU-AI-ACT",
+    "title": "Regulation (EU) 2024/1689 (Artificial Intelligence Act)",
+    "publisher": "European Parliament and Council of the European Union",
+    "citation": "Regulation (EU) 2024/1689",
+    "classification": "BINDING_LEGISLATION",
+    "legalForce": "Binding legislation (as classified) — applicability to any organization or system is NOT determined here",
+    "jurisdiction": "European Union — applicability depends on operator role, system classification and scope, none of which is determined here",
+    "sourceAddress": "https://eur-lex.europa.eu/eli/reg/2024/1689",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "SOURCE_NOT_ACCESSIBLE",
+    "verificationNote": "Source limitation (2026-12-07): the authoritative EUR-Lex text and its consolidated versions returned no content, so the article identifier, heading and any amendment could not be checked in this build. Topic as commonly cited only — verify against the consolidated instrument before relying on it. The governance team reports that amendments affecting certain high-risk application deadlines exist; they are NOT encoded because they could not be read from the authoritative consolidated text.",
+    "contentLimitation": "No consolidation date, entry-into-force date or application date is recorded. Obsolete 2024 timelines are deliberately not encoded. Article entries are unverified topic labels.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000051",
+      "documentId": "RCD-5EED000000000005",
+      "editionLabel": "Consolidation not verified",
+      "amendmentReference": "Amendments reported by the governance team — not verified and not encoded",
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Application dates NOT recorded: the consolidated instrument (including amendments to application deadlines) could not be read in this build. Source version and legal application dates are separate facts; neither is asserted here.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "SOURCE_NOT_ACCESSIBLE",
+      "verificationNote": "Source limitation (2026-12-07): the authoritative EUR-Lex text and its consolidated versions returned no content, so the article identifier, heading and any amendment could not be checked in this build. Topic as commonly cited only — verify against the consolidated instrument before relying on it.",
+      "requirementCount": 6,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000006",
+    "referenceKey": "CA-DADM",
+    "title": "Directive on Automated Decision-Making",
+    "publisher": "Treasury Board of Canada Secretariat (Government of Canada)",
+    "citation": "Government of Canada Directive on Automated Decision-Making",
+    "classification": "GOVERNMENT_POLICY_INSTRUMENT",
+    "legalForce": "Government policy instrument — binding only within its own stated scope; not a general private-sector law",
+    "jurisdiction": "Government of Canada — federal departments using automated decision systems for administrative decisions; not a general private-sector AI law",
+    "sourceAddress": "https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/responsible-use-ai/automated-decision-making/guide-scope-directive-automated-decision-making.html",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "Scope read on 2026-12-07 on the Guide on the Scope of the Directive on Automated Decision-Making: applies to departments using automated decision systems to fully or partially automate an administrative decision; systems developed or procured after April 1, 2020, or significantly modified.",
+    "contentLimitation": "Only the scope statement of the official guide was checked; individual directive sections are not seeded. The directive does not apply to private-sector organizations.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000061",
+      "documentId": "RCD-5EED000000000006",
+      "editionLabel": "Current version per Guide on Scope (checked 2026-12-07)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "No directive effective or amendment date is recorded (the guide does not state one). April 1, 2020 is a scope cut-off for systems, not an edition date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Guide page read on 2026-12-07.",
+      "requirementCount": 1,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000007",
+    "referenceKey": "CA-BILL-C27-44-1-AIDA",
+    "title": "Bill C-27 (44th Parliament, 1st session) — proposed Artificial Intelligence and Data Act (historical)",
+    "publisher": "Parliament of Canada",
+    "citation": "Bill C-27, 44th Parliament, 1st session (Digital Charter Implementation Act, 2022)",
+    "classification": "PROPOSAL_WITHDRAWN_OR_SUPERSEDED",
+    "legalForce": "Proposal, withdrawn or superseded instrument — not an active legal obligation",
+    "jurisdiction": "Canada — historical proposal; never enacted",
+    "sourceAddress": "https://www.parl.ca/legisinfo/en/bill/44-1/c-27",
+    "sourceFetched": false,
+    "documentStatus": "HISTORICAL_PROPOSAL_NOT_ENACTED",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "LEGISinfo read on 2026-12-07: session November 22, 2021 to January 6, 2025; latest activity second reading and referral to committee (April 24, 2023); committee consideration not completed; no Royal Assent shown.",
+    "contentLimitation": "Historical proposal: not an active legal obligation. Do not confuse with bills numbered C-27 in later parliamentary sessions. No requirement is seeded.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000071",
+      "documentId": "RCD-5EED000000000007",
+      "editionLabel": "As introduced, 44th Parliament 1st session (historical)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Never enacted: no effective or application date exists.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Status read on LEGISinfo on 2026-12-07.",
+      "requirementCount": 0,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   }
+  ],
+  "editions": [
+   {
+    "editionId": "RCE-5EED000000000011",
+    "documentId": "RCD-5EED000000000001",
+    "documentTitle": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "citation": "NIST AI RMF 1.0",
+    "classification": "VOLUNTARY_RISK_FRAMEWORK",
+    "legalForce": "Voluntary framework — not enforceable law",
+    "documentStatus": "CURRENT_REFERENCE",
+    "editionLabel": "1.0",
+    "editionStatus": "CURRENT",
+    "requirementCount": 9
+   },
+   {
+    "editionId": "RCE-5EED000000000021",
+    "documentId": "RCD-5EED000000000002",
+    "documentTitle": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+    "citation": "NIST AI 600-1",
+    "classification": "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "legalForce": "Guidance — not enforceable law",
+    "documentStatus": "CURRENT_REFERENCE",
+    "editionLabel": "2024 (NIST AI 600-1)",
+    "editionStatus": "CURRENT",
+    "requirementCount": 1
+   },
+   {
+    "editionId": "RCE-5EED000000000031",
+    "documentId": "RCD-5EED000000000003",
+    "documentTitle": "ISO/IEC 42001 — Artificial intelligence — Management system",
+    "citation": "ISO/IEC 42001:2023",
+    "classification": "MANAGEMENT_SYSTEM_STANDARD",
+    "legalForce": "Voluntary standard — not enforceable law; conformity is not certified here",
+    "documentStatus": "CURRENT_REFERENCE",
+    "editionLabel": "2023 (per citation)",
+    "editionStatus": "CURRENT",
+    "requirementCount": 2
+   },
+   {
+    "editionId": "RCE-5EED000000000041",
+    "documentId": "RCD-5EED000000000004",
+    "documentTitle": "ISO/IEC 23894 — Artificial intelligence — Guidance on risk management",
+    "citation": "ISO/IEC 23894:2023",
+    "classification": "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "legalForce": "Guidance — not enforceable law",
+    "documentStatus": "CURRENT_REFERENCE",
+    "editionLabel": "2023 (per citation)",
+    "editionStatus": "CURRENT",
+    "requirementCount": 1
+   },
+   {
+    "editionId": "RCE-5EED000000000051",
+    "documentId": "RCD-5EED000000000005",
+    "documentTitle": "Regulation (EU) 2024/1689 (Artificial Intelligence Act)",
+    "citation": "Regulation (EU) 2024/1689",
+    "classification": "BINDING_LEGISLATION",
+    "legalForce": "Binding legislation (as classified) — applicability to any organization or system is NOT determined here",
+    "documentStatus": "CURRENT_REFERENCE",
+    "editionLabel": "Consolidation not verified",
+    "editionStatus": "CURRENT",
+    "requirementCount": 6
+   },
+   {
+    "editionId": "RCE-5EED000000000061",
+    "documentId": "RCD-5EED000000000006",
+    "documentTitle": "Directive on Automated Decision-Making",
+    "citation": "Government of Canada Directive on Automated Decision-Making",
+    "classification": "GOVERNMENT_POLICY_INSTRUMENT",
+    "legalForce": "Government policy instrument — binding only within its own stated scope; not a general private-sector law",
+    "documentStatus": "CURRENT_REFERENCE",
+    "editionLabel": "Current version per Guide on Scope (checked 2026-12-07)",
+    "editionStatus": "CURRENT",
+    "requirementCount": 1
+   },
+   {
+    "editionId": "RCE-5EED000000000071",
+    "documentId": "RCD-5EED000000000007",
+    "documentTitle": "Bill C-27 (44th Parliament, 1st session) — proposed Artificial Intelligence and Data Act (historical)",
+    "citation": "Bill C-27, 44th Parliament, 1st session (Digital Charter Implementation Act, 2022)",
+    "classification": "PROPOSAL_WITHDRAWN_OR_SUPERSEDED",
+    "legalForce": "Proposal, withdrawn or superseded instrument — not an active legal obligation",
+    "documentStatus": "HISTORICAL_PROPOSAL_NOT_ENACTED",
+    "editionLabel": "As introduced, 44th Parliament 1st session (historical)",
+    "editionStatus": "CURRENT",
+    "requirementCount": 0
+   }
+  ],
+  "selectedEditionId": "RCE-5EED000000000011",
+  "requirements": [
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000101",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "GOVERN 1.1",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+     "summary": "Legal and regulatory requirements involving AI are understood, managed and documented.",
+     "category": "GOVERNANCE_ACCOUNTABILITY",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": {
+     "assessmentId": "RCA-63E133CE3010453E",
+     "systemId": "AIS-0000000000A1",
+     "requirementId": "RCR-5EED000000000101",
+     "requirementKey": "GOVERN 1.1",
+     "documentId": "RCD-5EED000000000001",
+     "documentTitle": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+     "classification": "VOLUNTARY_RISK_FRAMEWORK",
+     "legalForce": "Voluntary framework — not enforceable law",
+     "editionId": "RCE-5EED000000000011",
+     "editionLabel": "1.0",
+     "revision": 1,
+     "currentRevision": 1,
+     "eventType": "RECORDED",
+     "status": "ACTIVE",
+     "disposition": "APPLICABLE_RECORDED",
+     "dispositionMeaning": "Recorded as adopted (voluntary adoption) — not a legal obligation",
+     "jurisdictionContext": "Voluntary adoption by the synthetic organization",
+     "operatorRole": "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+     "systemContext": null,
+     "rationale": "The synthetic governance team records adoption of this outcome.",
+     "reviewDate": null,
+     "declaredReviewer": "Synthetic Lead",
+     "reviewerVerification": "UNVERIFIED",
+     "verificationLimitations": null,
+     "supportingReferences": null,
+     "pinnedRequirementRevision": 1,
+     "currentRequirementRevision": 1,
+     "editionSuperseded": false,
+     "referenceOutdated": false,
+     "changeReason": null,
+     "recordedAt": "2026-12-07T12:00:00.000Z",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "actorVerification": "UNVERIFIED",
+     "legalDetermination": "NOT_PERFORMED"
+    },
+    "crosswalks": [
+     {
+      "crosswalkId": "RCX-D434467B2FA84F6C",
+      "requirementId": "RCR-5EED000000000101",
+      "controlId": "GC-GOV-01",
+      "revision": 1,
+      "status": "ACTIVE",
+      "relationship": "SUPPORTING_CONTROL",
+      "reviewDisposition": "REVIEW_RECORDED",
+      "pinnedRequirementRevision": 1,
+      "editionId": "RCE-5EED000000000011",
+      "controlMappingId": null,
+      "controlMappingRevision": null,
+      "evidenceLinks": [],
+      "recordLinks": [],
+      "systemId": "AIS-0000000000A1",
+      "requirementKey": "GOVERN 1.1",
+      "documentId": "RCD-5EED000000000001",
+      "documentTitle": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "classification": "VOLUNTARY_RISK_FRAMEWORK",
+      "editionLabel": "1.0",
+      "controlTitle": "Accountable owner assigned",
+      "controlCatalogVersion": "prasastek-demo-controls-2026.1",
+      "currentControlMapping": null,
+      "currentRevision": 1,
+      "eventType": "RECORDED",
+      "rationale": "The control documents the practice described.",
+      "mappingScope": null,
+      "declaredReviewer": "Synthetic Reviewer",
+      "reviewerVerification": "UNVERIFIED",
+      "changeReason": null,
+      "recordedAt": "2026-12-07T12:00:00.000Z",
+      "createdAt": "2026-12-07T12:00:00.000Z",
+      "actorVerification": "UNVERIFIED",
+      "traceabilityState": "NO_SUPPORTING_EVIDENCE",
+      "eligibleForCoverage": true,
+      "contextChanges": [],
+      "evidenceAdequacy": "NOT_EVALUATED",
+      "complianceDetermination": "NOT_PERFORMED"
+     }
+    ],
+    "status": "MAPPED",
+    "disposition": "APPLICABLE_RECORDED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000102",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "GOVERN 1.5",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, GOVERN function, subcategory GOVERN 1.5",
+     "summary": "Ongoing monitoring and periodic review of the risk management process and its outcomes are planned, with roles, responsibilities and review frequency defined.",
+     "category": "MONITORING_LIFECYCLE",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000103",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "GOVERN 3.2",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, GOVERN function, subcategory GOVERN 3.2",
+     "summary": "Policies and procedures define and differentiate roles and responsibilities for human-AI configurations and the oversight of AI systems.",
+     "category": "HUMAN_OVERSIGHT",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000104",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "GOVERN 6.1",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, GOVERN function, subcategory GOVERN 6.1",
+     "summary": "Policies and procedures address AI risks associated with third-party entities, including intellectual-property rights.",
+     "category": "THIRD_PARTY_OVERSIGHT",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000105",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "MAP 1.1",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, MAP function, subcategory MAP 1.1",
+     "summary": "Intended purposes, beneficial uses, context-specific laws, norms and expectations, and deployment settings of the AI system are understood and documented.",
+     "category": "TRANSPARENCY_DOCUMENTATION",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000106",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "MAP 4.1",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, MAP function, subcategory MAP 4.1",
+     "summary": "Approaches for mapping AI technology and legal risks of components, including third-party data or software, are in place and documented.",
+     "category": "THIRD_PARTY_OVERSIGHT",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000107",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "MEASURE 2.4",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, MEASURE function, subcategory MEASURE 2.4",
+     "summary": "The functionality and behaviour of the AI system and its components are monitored when in production.",
+     "category": "MONITORING_LIFECYCLE",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000108",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "MEASURE 2.11",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, MEASURE function, subcategory MEASURE 2.11",
+     "summary": "Fairness and bias are evaluated and the results are documented.",
+     "category": "MODEL_TESTING_EVALUATION",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   },
+   {
+    "requirement": {
+     "requirementId": "RCR-5EED000000000109",
+     "editionId": "RCE-5EED000000000011",
+     "requirementKey": "MANAGE 4.1",
+     "currentRevision": 1,
+     "provenanceType": "SEEDED_CATALOG",
+     "sectionReference": "AI RMF Core, MANAGE function, subcategory MANAGE 4.1",
+     "summary": "Post-deployment monitoring plans are implemented, covering input capture, appeal and override, decommissioning, incident response and related activities.",
+     "category": "INCIDENT_REPORTING_RESPONSE",
+     "nature": "OUTCOME_OR_PRACTICE",
+     "storedReferenceState": "CURRENT_REFERENCE",
+     "referenceState": "CURRENT_REFERENCE",
+     "textProvenance": "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+     "verificationNote": "Identifier and statement checked on 2026-12-07 against the NIST AI RMF Core page (airc.nist.gov, section 5). Internal paraphrase of a US Government publication — consult the source; the page notes that a revised AI RMF version is in progress.",
+     "createdAt": "2026-12-07T12:00:00.000Z",
+     "updatedAt": "2026-12-07T12:00:00.000Z"
+    },
+    "applicability": null,
+    "crosswalks": [],
+    "status": "APPLICABILITY_UNDETERMINED",
+    "disposition": "NOT_ASSESSED"
+   }
+  ],
+  "coverage": {
+   "calculationVersion": "rcw-coverage-v1",
+   "state": "DETERMINED",
+   "notDeterminedReason": null,
+   "crosswalkCoverage": {
+    "numerator": 1,
+    "denominator": 1,
+    "label": "Applicable requirements with at least one eligible reviewed control mapping"
+   },
+   "evidenceReferences": {
+    "numerator": 0,
+    "denominator": 1,
+    "label": "Applicable requirements whose eligible mappings have evidence references, all currently available (availability is not adequacy)"
+   },
+   "counts": {
+    "requirementsInScope": 9,
+    "applicableRecorded": 1,
+    "notAssessed": 8,
+    "potentiallyApplicable": 0,
+    "requiresLegalReview": 0,
+    "notApplicableRecorded": 0,
+    "unmapped": 0,
+    "partiallyMapped": 0,
+    "mapped": 1,
+    "mappingReviewPending": 0,
+    "evidenceUnavailable": 0,
+    "referenceVersionChanged": 0
+   },
+   "interpretation": "Counts of recorded relationships with explicit denominators. Not a compliance percentage, score, readiness statement or certification. Not-assessed, potentially applicable and legal-review requirements are never counted as satisfied; not-applicable requirements are excluded from the denominator."
+  },
+  "coverageByEdition": [
+   {
+    "editionId": "RCE-5EED000000000011",
+    "documentId": "RCD-5EED000000000001",
+    "documentTitle": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "citation": "NIST AI RMF 1.0",
+    "classification": "VOLUNTARY_RISK_FRAMEWORK",
+    "legalForce": "Voluntary framework — not enforceable law",
+    "documentStatus": "CURRENT_REFERENCE",
+    "editionLabel": "1.0",
+    "editionStatus": "CURRENT",
+    "requirementCount": 9,
+    "coverage": {
+     "calculationVersion": "rcw-coverage-v1",
+     "state": "DETERMINED",
+     "notDeterminedReason": null,
+     "crosswalkCoverage": {
+      "numerator": 1,
+      "denominator": 1,
+      "label": "Applicable requirements with at least one eligible reviewed control mapping"
+     },
+     "evidenceReferences": {
+      "numerator": 0,
+      "denominator": 1,
+      "label": "Applicable requirements whose eligible mappings have evidence references, all currently available (availability is not adequacy)"
+     },
+     "counts": {
+      "requirementsInScope": 9,
+      "applicableRecorded": 1,
+      "notAssessed": 8,
+      "potentiallyApplicable": 0,
+      "requiresLegalReview": 0,
+      "notApplicableRecorded": 0,
+      "unmapped": 0,
+      "partiallyMapped": 0,
+      "mapped": 1,
+      "mappingReviewPending": 0,
+      "evidenceUnavailable": 0,
+      "referenceVersionChanged": 0
+     },
+     "interpretation": "Counts of recorded relationships with explicit denominators. Not a compliance percentage, score, readiness statement or certification. Not-assessed, potentially applicable and legal-review requirements are never counted as satisfied; not-applicable requirements are excluded from the denominator."
+    }
+   }
+  ],
+  "applicability": [
+   {
+    "assessmentId": "RCA-63E133CE3010453E",
+    "systemId": "AIS-0000000000A1",
+    "requirementId": "RCR-5EED000000000101",
+    "requirementKey": "GOVERN 1.1",
+    "documentId": "RCD-5EED000000000001",
+    "documentTitle": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "classification": "VOLUNTARY_RISK_FRAMEWORK",
+    "legalForce": "Voluntary framework — not enforceable law",
+    "editionId": "RCE-5EED000000000011",
+    "editionLabel": "1.0",
+    "revision": 1,
+    "currentRevision": 1,
+    "eventType": "RECORDED",
+    "status": "ACTIVE",
+    "disposition": "APPLICABLE_RECORDED",
+    "dispositionMeaning": "Recorded as adopted (voluntary adoption) — not a legal obligation",
+    "jurisdictionContext": "Voluntary adoption by the synthetic organization",
+    "operatorRole": "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+    "systemContext": null,
+    "rationale": "The synthetic governance team records adoption of this outcome.",
+    "reviewDate": null,
+    "declaredReviewer": "Synthetic Lead",
+    "reviewerVerification": "UNVERIFIED",
+    "verificationLimitations": null,
+    "supportingReferences": null,
+    "pinnedRequirementRevision": 1,
+    "currentRequirementRevision": 1,
+    "editionSuperseded": false,
+    "referenceOutdated": false,
+    "changeReason": null,
+    "recordedAt": "2026-12-07T12:00:00.000Z",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "actorVerification": "UNVERIFIED",
+    "legalDetermination": "NOT_PERFORMED"
+   }
+  ],
+  "crosswalks": [
+   {
+    "crosswalkId": "RCX-D434467B2FA84F6C",
+    "requirementId": "RCR-5EED000000000101",
+    "controlId": "GC-GOV-01",
+    "revision": 1,
+    "status": "ACTIVE",
+    "relationship": "SUPPORTING_CONTROL",
+    "reviewDisposition": "REVIEW_RECORDED",
+    "pinnedRequirementRevision": 1,
+    "editionId": "RCE-5EED000000000011",
+    "controlMappingId": null,
+    "controlMappingRevision": null,
+    "evidenceLinks": [],
+    "recordLinks": [],
+    "systemId": "AIS-0000000000A1",
+    "requirementKey": "GOVERN 1.1",
+    "documentId": "RCD-5EED000000000001",
+    "documentTitle": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "classification": "VOLUNTARY_RISK_FRAMEWORK",
+    "editionLabel": "1.0",
+    "controlTitle": "Accountable owner assigned",
+    "controlCatalogVersion": "prasastek-demo-controls-2026.1",
+    "currentControlMapping": null,
+    "currentRevision": 1,
+    "eventType": "RECORDED",
+    "rationale": "The control documents the practice described.",
+    "mappingScope": null,
+    "declaredReviewer": "Synthetic Reviewer",
+    "reviewerVerification": "UNVERIFIED",
+    "changeReason": null,
+    "recordedAt": "2026-12-07T12:00:00.000Z",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "actorVerification": "UNVERIFIED",
+    "traceabilityState": "NO_SUPPORTING_EVIDENCE",
+    "eligibleForCoverage": true,
+    "contextChanges": [],
+    "evidenceAdequacy": "NOT_EVALUATED",
+    "complianceDetermination": "NOT_PERFORMED"
+   }
+  ],
+  "evidence": [],
+  "alerts": [
+   {
+    "alertId": "GAL-CBB5FF51AF264861",
+    "ruleId": "GMR-REG-001",
+    "severity": "WARNING",
+    "sourceRecordId": "RCA-63E133CE3010453E",
+    "title": "Applicable requirement without a control crosswalk: GOVERN 1.1",
+    "conditionState": "CLEARED",
+    "acknowledgment": "UNACKNOWLEDGED",
+    "occurrence": 1,
+    "firstDetectedAt": "2026-12-07T12:00:00.000Z",
+    "updatedAt": "2026-12-07T12:00:00.000Z"
+   }
+  ],
+  "evaluatedOn": "2026-12-07",
+  "filters": {
+   "editionId": "RCE-5EED000000000011",
+   "category": null,
+   "status": null
+  },
+  "controls": [
+   {
+    "controlId": "GC-GOV-01",
+    "title": "Accountable owner assigned",
+    "category": "GOVERNANCE_ACCOUNTABILITY"
+   },
+   {
+    "controlId": "GC-GOV-02",
+    "title": "AI system inventory record maintained",
+    "category": "GOVERNANCE_ACCOUNTABILITY"
+   },
+   {
+    "controlId": "GC-RSK-01",
+    "title": "Risk assessment recorded before deployment",
+    "category": "RISK_ASSESSMENT"
+   },
+   {
+    "controlId": "GC-RSK-02",
+    "title": "Reassessment after material change",
+    "category": "RISK_ASSESSMENT"
+   },
+   {
+    "controlId": "GC-DAT-01",
+    "title": "Data sources documented",
+    "category": "DATA_GOVERNANCE_PRIVACY"
+   },
+   {
+    "controlId": "GC-DAT-02",
+    "title": "Personal data minimised",
+    "category": "DATA_GOVERNANCE_PRIVACY"
+   },
+   {
+    "controlId": "GC-SEC-01",
+    "title": "Access to models and prompts restricted",
+    "category": "AI_SECURITY"
+   },
+   {
+    "controlId": "GC-SEC-02",
+    "title": "Adversarial and misuse testing performed",
+    "category": "AI_SECURITY"
+   },
+   {
+    "controlId": "GC-HUM-01",
+    "title": "Human review of consequential outputs",
+    "category": "HUMAN_OVERSIGHT"
+   },
+   {
+    "controlId": "GC-HUM-02",
+    "title": "Override and escalation path defined",
+    "category": "HUMAN_OVERSIGHT"
+   },
+   {
+    "controlId": "GC-EVL-01",
+    "title": "Pre-release performance evaluation",
+    "category": "EVALUATION_MONITORING"
+   },
+   {
+    "controlId": "GC-EVL-02",
+    "title": "Production monitoring plan defined",
+    "category": "EVALUATION_MONITORING"
+   },
+   {
+    "controlId": "GC-TPA-01",
+    "title": "Third-party AI supplier due diligence",
+    "category": "THIRD_PARTY_AI"
+   },
+   {
+    "controlId": "GC-TPA-02",
+    "title": "Third-party model change notification",
+    "category": "THIRD_PARTY_AI"
+   }
+  ],
+  "controlCatalogVersion": "prasastek-demo-controls-2026.1",
+  "seedCatalogVersion": "rcw-catalog-2026.12-v1",
+  "settings": {
+   "classifications": [
+    "BINDING_LEGISLATION",
+    "VOLUNTARY_RISK_FRAMEWORK",
+    "MANAGEMENT_SYSTEM_STANDARD",
+    "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "GOVERNMENT_POLICY_INSTRUMENT",
+    "PROPOSAL_WITHDRAWN_OR_SUPERSEDED"
+   ],
+   "documentStatuses": [
+    "CURRENT_REFERENCE",
+    "HISTORICAL_PROPOSAL_NOT_ENACTED",
+    "WITHDRAWN_REFERENCE",
+    "SUPERSEDED_REFERENCE"
+   ],
+   "legalForce": {
+    "BINDING_LEGISLATION": "Binding legislation (as classified) — applicability to any organization or system is NOT determined here",
+    "VOLUNTARY_RISK_FRAMEWORK": "Voluntary framework — not enforceable law",
+    "MANAGEMENT_SYSTEM_STANDARD": "Voluntary standard — not enforceable law; conformity is not certified here",
+    "GUIDANCE_OR_RECOMMENDED_PRACTICE": "Guidance — not enforceable law",
+    "GOVERNMENT_POLICY_INSTRUMENT": "Government policy instrument — binding only within its own stated scope; not a general private-sector law",
+    "PROPOSAL_WITHDRAWN_OR_SUPERSEDED": "Proposal, withdrawn or superseded instrument — not an active legal obligation"
+   },
+   "verificationStates": [
+    "PUBLIC_SOURCE_CHECKED",
+    "SOURCE_NOT_ACCESSIBLE",
+    "USER_DECLARED_UNVERIFIED"
+   ],
+   "requirementCategories": [
+    "GOVERNANCE_ACCOUNTABILITY",
+    "AI_RISK_MANAGEMENT",
+    "DATA_GOVERNANCE",
+    "TRANSPARENCY_DOCUMENTATION",
+    "HUMAN_OVERSIGHT",
+    "MODEL_TESTING_EVALUATION",
+    "MONITORING_LIFECYCLE",
+    "THIRD_PARTY_OVERSIGHT",
+    "SECURITY_RESILIENCE",
+    "INCIDENT_REPORTING_RESPONSE",
+    "SCOPE_AND_APPLICABILITY"
+   ],
+   "requirementNatures": [
+    "OBLIGATION_AS_CITED",
+    "OUTCOME_OR_PRACTICE",
+    "GUIDANCE_STATEMENT",
+    "SCOPE_STATEMENT",
+    "PLACEHOLDER_NOT_POPULATED"
+   ],
+   "requirementStates": [
+    "CURRENT_REFERENCE",
+    "SUPERSEDED_REFERENCE",
+    "DRAFT_REFERENCE",
+    "HISTORICAL_REFERENCE",
+    "SOURCE_UNVERIFIED"
+   ],
+   "storedRequirementStates": [
+    "CURRENT_REFERENCE",
+    "DRAFT_REFERENCE",
+    "HISTORICAL_REFERENCE",
+    "SOURCE_UNVERIFIED"
+   ],
+   "textProvenance": [
+    "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+    "LICENSED_TEXT_NOT_REPRODUCED",
+    "USER_SUMMARY_UNVERIFIED",
+    "NOT_POPULATED"
+   ],
+   "dispositions": [
+    "NOT_ASSESSED",
+    "APPLICABLE_RECORDED",
+    "NOT_APPLICABLE_RECORDED",
+    "POTENTIALLY_APPLICABLE",
+    "REQUIRES_LEGAL_REVIEW"
+   ],
+   "rationaleDispositions": [
+    "APPLICABLE_RECORDED",
+    "NOT_APPLICABLE_RECORDED"
+   ],
+   "operatorRoles": [
+    "NOT_DECLARED",
+    "PROVIDER_DECLARED",
+    "DEPLOYER_DECLARED",
+    "IMPORTER_DECLARED",
+    "DISTRIBUTOR_DECLARED",
+    "PRODUCT_MANUFACTURER_DECLARED",
+    "AUTHORISED_REPRESENTATIVE_DECLARED",
+    "FEDERAL_INSTITUTION_DECLARED",
+    "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+    "OTHER_DECLARED"
+   ],
+   "relationships": [
+    "SUPPORTING_CONTROL",
+    "PARTIAL_SUPPORT",
+    "RELATED_REFERENCE",
+    "REQUIRES_REVIEW"
+   ],
+   "supportRelationships": [
+    "SUPPORTING_CONTROL",
+    "PARTIAL_SUPPORT"
+   ],
+   "reviewDispositions": [
+    "NOT_REVIEWED",
+    "REVIEW_RECORDED",
+    "REVIEW_FINDING_RECORDED"
+   ],
+   "recordTypes": {
+    "GOVERNANCE_REVIEW": "QW15 governance review",
+    "DRIFT_EVALUATION": "QW17 drift evaluation",
+    "PERFORMANCE_EVALUATION": "QW18 performance / fairness evaluation",
+    "LLM_RAG_EVALUATION": "QW19 LLM / RAG evaluation",
+    "AGENT_RUNTIME_EVALUATION": "QW20 agentic runtime evaluation",
+    "AI_BOM_SNAPSHOT": "QW21 AI-BOM snapshot",
+    "THIRD_PARTY_ASSESSMENT": "QW22 supplier assessment",
+    "GOVERNANCE_ALERT": "QW16 governance alert (an observation — never proof of a violation)"
+   },
+   "crosswalkStates": [
+    "REFERENCE_CONTEXT_CHANGED",
+    "EVIDENCE_UNAVAILABLE",
+    "REVIEW_FINDING_RECORDED",
+    "MAPPING_NOT_REVIEWED",
+    "NO_SUPPORTING_EVIDENCE",
+    "REVIEWED_WITH_EVIDENCE_REFERENCES",
+    "RETIRED_RECORDED"
+   ],
+   "requirementStatuses": [
+    "APPLICABILITY_UNDETERMINED",
+    "REVIEW_PENDING",
+    "NOT_APPLICABLE_RECORDED",
+    "UNMAPPED",
+    "PARTIALLY_MAPPED",
+    "MAPPED",
+    "EVIDENCE_UNAVAILABLE",
+    "REFERENCE_VERSION_CHANGED"
+   ],
+   "limits": {
+    "documentsMax": 200,
+    "editionsPerDocumentMax": 50,
+    "requirementsPerEditionMax": 300,
+    "requirementRevisionsMax": 50,
+    "applicabilityPerSystemMax": 1000,
+    "crosswalksPerSystemMax": 2000,
+    "revisionsMax": 100,
+    "evidenceLinksMax": 10,
+    "recordLinksMax": 10,
+    "listMax": 1000,
+    "exportMaxBytes": 4194304
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "publisher": {
+     "min": 2,
+     "max": 160
+    },
+    "citation": {
+     "min": 3,
+     "max": 200
+    },
+    "jurisdiction": {
+     "min": 2,
+     "max": 200
+    },
+    "note": {
+     "min": 10,
+     "max": 800
+    },
+    "editionLabel": {
+     "min": 1,
+     "max": 80
+    },
+    "amendment": {
+     "min": 3,
+     "max": 300
+    },
+    "summary": {
+     "min": 10,
+     "max": 600
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "affirmativeRationale": {
+     "min": 25,
+     "max": 1200
+    },
+    "context": {
+     "min": 3,
+     "max": 400
+    },
+    "reviewer": {
+     "min": 2,
+     "max": 100
+    },
+    "reason": {
+     "min": 5,
+     "max": 300
+    },
+    "linkReason": {
+     "min": 10,
+     "max": 300
+    },
+    "sourceAddress": {
+     "min": 12,
+     "max": 300
+    }
+   },
+   "maxRequestBytes": 32768,
+   "seedCatalogVersion": "rcw-catalog-2026.12-v1",
+   "controlCatalogVersion": "prasastek-demo-controls-2026.1"
+  },
+  "methods": {
+   "traceability": "Per crosswalk (latest revision), first match wins: RETIRED_RECORDED; REFERENCE_CONTEXT_CHANGED (pinned edition superseded, pinned requirement revision older than current, or the QW13 mapping of the control changed since the crosswalk was recorded); EVIDENCE_UNAVAILABLE (a linked evidence or record reference is not AVAILABLE); REVIEW_FINDING_RECORDED; MAPPING_NOT_REVIEWED; NO_SUPPORTING_EVIDENCE (reviewed, nothing linked); REVIEWED_WITH_EVIDENCE_REFERENCES (adequacy NOT evaluated).",
+   "eligibleCrosswalk": "An eligible reviewed control mapping: ACTIVE crosswalk, relationship SUPPORTING_CONTROL or PARTIAL_SUPPORT, review disposition REVIEW_RECORDED, pinned to the current requirement revision of a non-superseded edition, and its control context unchanged.",
+   "coverage": "Crosswalk coverage = requirements recorded APPLICABLE_RECORDED (current, ACTIVE applicability) having at least one eligible reviewed control mapping / requirements recorded APPLICABLE_RECORDED, within the selected edition and AI system. NOT_DETERMINED when the denominator is 0. NOT_ASSESSED, POTENTIALLY_APPLICABLE and REQUIRES_LEGAL_REVIEW are reported separately and never counted as satisfied; NOT_APPLICABLE_RECORDED is excluded from the denominator and never counted as a successful control assessment.",
+   "evidenceReferences": "Applicable requirements with evidence references = applicable requirements whose eligible mappings have at least one linked reference and all linked references AVAILABLE / requirements recorded APPLICABLE_RECORDED. Availability is not adequacy.",
+   "comparison": "Edition comparison matches requirement identifiers (requirement keys) recorded under two explicitly selected editions and compares their recorded fields literally. It is not a semantic, legal or LLM comparison and does not prove that a requirement changed or did not change."
+  },
+  "limitations": [
+   "No legal advice and no legal applicability determination: dispositions are recorded human determinations.",
+   "No automated compliance, conformity or ISO/IEC certification; coverage counts are not compliance percentages.",
+   "No independent source authenticity attestation; seeded catalog entries record how and when their public source was checked.",
+   "No automatic legal change monitoring or discovery: new editions are registered explicitly and never compared semantically.",
+   "No guaranteed correctness of human-entered summaries, applicability determinations or mappings.",
+   "No reproduction of unlicensed normative standard text; ISO/IEC entries are bibliographic records with unpopulated placeholders.",
+   "Reviewer identities are declared text and are not verified; there is no production IAM / RBAC.",
+   "Evidence presence or availability is not evidence adequacy and not proof of real-world compliance.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "ruleIds": [
+   "GMR-REG-001",
+   "GMR-REG-002",
+   "GMR-REG-003",
+   "GMR-REG-004"
+  ],
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "monitoringResultEffect": "NONE",
+   "legalDetermination": "NOT_SUPPORTED",
+   "applicabilityInference": "NOT_SUPPORTED",
+   "highRiskClassification": "NOT_SUPPORTED",
+   "complianceCertification": "NOT_SUPPORTED",
+   "sourceAuthenticityAttestation": "NOT_SUPPORTED",
+   "legalChangeMonitoring": "NOT_SUPPORTED",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Regulatory crosswalk records document references, recorded applicability determinations and control relationships entered by an unverified local user. They are not legal advice, a legal applicability determination, a compliance or conformity statement, a certification or a regulatory approval.",
+   "applicability": "Applicability dispositions are recorded human determinations. PRASASTEK AI never infers jurisdiction, operator role, a high-risk classification or legal applicability, and an AI risk tier is never a legal classification.",
+   "coverage": "Coverage counts recorded relationships with explicit denominators. It is not a compliance percentage, a score or a readiness statement; evidence availability is not evidence adequacy."
+  },
+  "provenance": {
+   "label": "Regulatory Crosswalks",
+   "storage": "local-sqlite-database",
+   "durability": "Reference documents, immutable editions, requirement revisions, applicability revisions, crosswalk revisions and their evidence / record links are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. Source addresses are citations only — nothing is fetched. QW13 controls and mappings, QW14 evidence and QW15–QW22 records are read, never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "catalog": {
+  "documents": [
+   {
+    "documentId": "RCD-5EED000000000001",
+    "referenceKey": "NIST-AI-RMF",
+    "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+    "publisher": "National Institute of Standards and Technology (NIST)",
+    "citation": "NIST AI RMF 1.0",
+    "classification": "VOLUNTARY_RISK_FRAMEWORK",
+    "legalForce": "Voluntary framework — not enforceable law",
+    "jurisdiction": "United States — voluntary framework, usable by any organization; no legal force",
+    "sourceAddress": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "Function names (GOVERN, MAP, MEASURE, MANAGE) and the seeded subcategory identifiers were checked on 2026-12-07 against the NIST AI RMF Core page. The NIST AI 600-1 page states that the AI RMF was released in January 2023.",
+    "contentLimitation": "Short internal paraphrases only. NIST notes that a revised AI RMF version is in progress; this entry records version 1.0.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000011",
+      "documentId": "RCD-5EED000000000001",
+      "editionLabel": "1.0",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Released January 2023 (month stated by NIST; exact day not recorded). A voluntary framework has no legal effective or application date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Release month read on the NIST AI 600-1 publication page on 2026-12-07.",
+      "requirementCount": 9,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000002",
+    "referenceKey": "NIST-AI-600-1",
+    "title": "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile",
+    "publisher": "National Institute of Standards and Technology (NIST)",
+    "citation": "NIST AI 600-1",
+    "classification": "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "legalForce": "Guidance — not enforceable law",
+    "jurisdiction": "United States — voluntary companion profile; no legal force",
+    "sourceAddress": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "Title, report number 600-1, DOI 10.6028/NIST.AI.600-1 and publication date July 26, 2024 read on the NIST publication page on 2026-12-07; described there as a cross-sectoral profile of and companion resource for the AI RMF 1.0.",
+    "contentLimitation": "Individual profile actions were not checked in this build, so none is seeded; a placeholder marks where verified actions can be recorded.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000021",
+      "documentId": "RCD-5EED000000000002",
+      "editionLabel": "2024 (NIST AI 600-1)",
+      "amendmentReference": null,
+      "publicationDate": "2024-07-26",
+      "consolidationDate": null,
+      "effectiveDateNote": "Publication date only. A companion profile has no legal effective or application date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Publication date read on the NIST publication page on 2026-12-07.",
+      "requirementCount": 1,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000003",
+    "referenceKey": "ISO-IEC-42001",
+    "title": "ISO/IEC 42001 — Artificial intelligence — Management system",
+    "publisher": "ISO/IEC (International Organization for Standardization / International Electrotechnical Commission)",
+    "citation": "ISO/IEC 42001:2023",
+    "classification": "MANAGEMENT_SYSTEM_STANDARD",
+    "legalForce": "Voluntary standard — not enforceable law; conformity is not certified here",
+    "jurisdiction": "International — voluntary standard; certification is performed by accredited bodies, never here",
+    "sourceAddress": "https://www.iso.org/standard/42001",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "SOURCE_NOT_ACCESSIBLE",
+    "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded. Citation as supplied by the governance team.",
+    "contentLimitation": "Licensed standard: no normative clause text, clause identifiers or invented clause descriptions are recorded. Placeholders only.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000031",
+      "documentId": "RCD-5EED000000000003",
+      "editionLabel": "2023 (per citation)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Publication details not verified in this build. A voluntary standard has no legal effective date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "SOURCE_NOT_ACCESSIBLE",
+      "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded.",
+      "requirementCount": 2,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000004",
+    "referenceKey": "ISO-IEC-23894",
+    "title": "ISO/IEC 23894 — Artificial intelligence — Guidance on risk management",
+    "publisher": "ISO/IEC (International Organization for Standardization / International Electrotechnical Commission)",
+    "citation": "ISO/IEC 23894:2023",
+    "classification": "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "legalForce": "Guidance — not enforceable law",
+    "jurisdiction": "International — voluntary guidance standard",
+    "sourceAddress": "https://www.iso.org/standard/77304.html",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "SOURCE_NOT_ACCESSIBLE",
+    "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded. Citation as supplied by the governance team.",
+    "contentLimitation": "Licensed standard: no normative clause text, clause identifiers or invented clause descriptions are recorded. Placeholders only.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000041",
+      "documentId": "RCD-5EED000000000004",
+      "editionLabel": "2023 (per citation)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Publication details not verified in this build. Guidance has no legal effective date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "SOURCE_NOT_ACCESSIBLE",
+      "verificationNote": "Source limitation (2026-12-07): the ISO catalogue page was not accessible (HTTP 403). Licensed normative clause text is not reproduced and no clause identifier is recorded.",
+      "requirementCount": 1,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000005",
+    "referenceKey": "EU-AI-ACT",
+    "title": "Regulation (EU) 2024/1689 (Artificial Intelligence Act)",
+    "publisher": "European Parliament and Council of the European Union",
+    "citation": "Regulation (EU) 2024/1689",
+    "classification": "BINDING_LEGISLATION",
+    "legalForce": "Binding legislation (as classified) — applicability to any organization or system is NOT determined here",
+    "jurisdiction": "European Union — applicability depends on operator role, system classification and scope, none of which is determined here",
+    "sourceAddress": "https://eur-lex.europa.eu/eli/reg/2024/1689",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "SOURCE_NOT_ACCESSIBLE",
+    "verificationNote": "Source limitation (2026-12-07): the authoritative EUR-Lex text and its consolidated versions returned no content, so the article identifier, heading and any amendment could not be checked in this build. Topic as commonly cited only — verify against the consolidated instrument before relying on it. The governance team reports that amendments affecting certain high-risk application deadlines exist; they are NOT encoded because they could not be read from the authoritative consolidated text.",
+    "contentLimitation": "No consolidation date, entry-into-force date or application date is recorded. Obsolete 2024 timelines are deliberately not encoded. Article entries are unverified topic labels.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000051",
+      "documentId": "RCD-5EED000000000005",
+      "editionLabel": "Consolidation not verified",
+      "amendmentReference": "Amendments reported by the governance team — not verified and not encoded",
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Application dates NOT recorded: the consolidated instrument (including amendments to application deadlines) could not be read in this build. Source version and legal application dates are separate facts; neither is asserted here.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "SOURCE_NOT_ACCESSIBLE",
+      "verificationNote": "Source limitation (2026-12-07): the authoritative EUR-Lex text and its consolidated versions returned no content, so the article identifier, heading and any amendment could not be checked in this build. Topic as commonly cited only — verify against the consolidated instrument before relying on it.",
+      "requirementCount": 6,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000006",
+    "referenceKey": "CA-DADM",
+    "title": "Directive on Automated Decision-Making",
+    "publisher": "Treasury Board of Canada Secretariat (Government of Canada)",
+    "citation": "Government of Canada Directive on Automated Decision-Making",
+    "classification": "GOVERNMENT_POLICY_INSTRUMENT",
+    "legalForce": "Government policy instrument — binding only within its own stated scope; not a general private-sector law",
+    "jurisdiction": "Government of Canada — federal departments using automated decision systems for administrative decisions; not a general private-sector AI law",
+    "sourceAddress": "https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/responsible-use-ai/automated-decision-making/guide-scope-directive-automated-decision-making.html",
+    "sourceFetched": false,
+    "documentStatus": "CURRENT_REFERENCE",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "Scope read on 2026-12-07 on the Guide on the Scope of the Directive on Automated Decision-Making: applies to departments using automated decision systems to fully or partially automate an administrative decision; systems developed or procured after April 1, 2020, or significantly modified.",
+    "contentLimitation": "Only the scope statement of the official guide was checked; individual directive sections are not seeded. The directive does not apply to private-sector organizations.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000061",
+      "documentId": "RCD-5EED000000000006",
+      "editionLabel": "Current version per Guide on Scope (checked 2026-12-07)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "No directive effective or amendment date is recorded (the guide does not state one). April 1, 2020 is a scope cut-off for systems, not an edition date.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Guide page read on 2026-12-07.",
+      "requirementCount": 1,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   },
+   {
+    "documentId": "RCD-5EED000000000007",
+    "referenceKey": "CA-BILL-C27-44-1-AIDA",
+    "title": "Bill C-27 (44th Parliament, 1st session) — proposed Artificial Intelligence and Data Act (historical)",
+    "publisher": "Parliament of Canada",
+    "citation": "Bill C-27, 44th Parliament, 1st session (Digital Charter Implementation Act, 2022)",
+    "classification": "PROPOSAL_WITHDRAWN_OR_SUPERSEDED",
+    "legalForce": "Proposal, withdrawn or superseded instrument — not an active legal obligation",
+    "jurisdiction": "Canada — historical proposal; never enacted",
+    "sourceAddress": "https://www.parl.ca/legisinfo/en/bill/44-1/c-27",
+    "sourceFetched": false,
+    "documentStatus": "HISTORICAL_PROPOSAL_NOT_ENACTED",
+    "provenanceType": "SEEDED_CATALOG",
+    "verificationState": "PUBLIC_SOURCE_CHECKED",
+    "verificationNote": "LEGISinfo read on 2026-12-07: session November 22, 2021 to January 6, 2025; latest activity second reading and referral to committee (April 24, 2023); committee consideration not completed; no Royal Assent shown.",
+    "contentLimitation": "Historical proposal: not an active legal obligation. Do not confuse with bills numbered C-27 in later parliamentary sessions. No requirement is seeded.",
+    "catalogVersion": "rcw-catalog-2026.12-v1",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "editions": [
+     {
+      "editionId": "RCE-5EED000000000071",
+      "documentId": "RCD-5EED000000000007",
+      "editionLabel": "As introduced, 44th Parliament 1st session (historical)",
+      "amendmentReference": null,
+      "publicationDate": null,
+      "consolidationDate": null,
+      "effectiveDateNote": "Never enacted: no effective or application date exists.",
+      "supersedesEditionId": null,
+      "supersededByEditionId": null,
+      "editionStatus": "CURRENT",
+      "provenanceType": "SEEDED_CATALOG",
+      "verificationState": "PUBLIC_SOURCE_CHECKED",
+      "verificationNote": "Status read on LEGISinfo on 2026-12-07.",
+      "requirementCount": 0,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+     }
+    ]
+   }
+  ],
+  "seedCatalogVersion": "rcw-catalog-2026.12-v1",
+  "controls": [
+   {
+    "controlId": "GC-GOV-01",
+    "title": "Accountable owner assigned",
+    "category": "GOVERNANCE_ACCOUNTABILITY"
+   },
+   {
+    "controlId": "GC-GOV-02",
+    "title": "AI system inventory record maintained",
+    "category": "GOVERNANCE_ACCOUNTABILITY"
+   },
+   {
+    "controlId": "GC-RSK-01",
+    "title": "Risk assessment recorded before deployment",
+    "category": "RISK_ASSESSMENT"
+   },
+   {
+    "controlId": "GC-RSK-02",
+    "title": "Reassessment after material change",
+    "category": "RISK_ASSESSMENT"
+   },
+   {
+    "controlId": "GC-DAT-01",
+    "title": "Data sources documented",
+    "category": "DATA_GOVERNANCE_PRIVACY"
+   },
+   {
+    "controlId": "GC-DAT-02",
+    "title": "Personal data minimised",
+    "category": "DATA_GOVERNANCE_PRIVACY"
+   },
+   {
+    "controlId": "GC-SEC-01",
+    "title": "Access to models and prompts restricted",
+    "category": "AI_SECURITY"
+   },
+   {
+    "controlId": "GC-SEC-02",
+    "title": "Adversarial and misuse testing performed",
+    "category": "AI_SECURITY"
+   },
+   {
+    "controlId": "GC-HUM-01",
+    "title": "Human review of consequential outputs",
+    "category": "HUMAN_OVERSIGHT"
+   },
+   {
+    "controlId": "GC-HUM-02",
+    "title": "Override and escalation path defined",
+    "category": "HUMAN_OVERSIGHT"
+   },
+   {
+    "controlId": "GC-EVL-01",
+    "title": "Pre-release performance evaluation",
+    "category": "EVALUATION_MONITORING"
+   },
+   {
+    "controlId": "GC-EVL-02",
+    "title": "Production monitoring plan defined",
+    "category": "EVALUATION_MONITORING"
+   },
+   {
+    "controlId": "GC-TPA-01",
+    "title": "Third-party AI supplier due diligence",
+    "category": "THIRD_PARTY_AI"
+   },
+   {
+    "controlId": "GC-TPA-02",
+    "title": "Third-party model change notification",
+    "category": "THIRD_PARTY_AI"
+   }
+  ],
+  "controlCatalogVersion": "prasastek-demo-controls-2026.1",
+  "settings": {
+   "classifications": [
+    "BINDING_LEGISLATION",
+    "VOLUNTARY_RISK_FRAMEWORK",
+    "MANAGEMENT_SYSTEM_STANDARD",
+    "GUIDANCE_OR_RECOMMENDED_PRACTICE",
+    "GOVERNMENT_POLICY_INSTRUMENT",
+    "PROPOSAL_WITHDRAWN_OR_SUPERSEDED"
+   ],
+   "documentStatuses": [
+    "CURRENT_REFERENCE",
+    "HISTORICAL_PROPOSAL_NOT_ENACTED",
+    "WITHDRAWN_REFERENCE",
+    "SUPERSEDED_REFERENCE"
+   ],
+   "legalForce": {
+    "BINDING_LEGISLATION": "Binding legislation (as classified) — applicability to any organization or system is NOT determined here",
+    "VOLUNTARY_RISK_FRAMEWORK": "Voluntary framework — not enforceable law",
+    "MANAGEMENT_SYSTEM_STANDARD": "Voluntary standard — not enforceable law; conformity is not certified here",
+    "GUIDANCE_OR_RECOMMENDED_PRACTICE": "Guidance — not enforceable law",
+    "GOVERNMENT_POLICY_INSTRUMENT": "Government policy instrument — binding only within its own stated scope; not a general private-sector law",
+    "PROPOSAL_WITHDRAWN_OR_SUPERSEDED": "Proposal, withdrawn or superseded instrument — not an active legal obligation"
+   },
+   "verificationStates": [
+    "PUBLIC_SOURCE_CHECKED",
+    "SOURCE_NOT_ACCESSIBLE",
+    "USER_DECLARED_UNVERIFIED"
+   ],
+   "requirementCategories": [
+    "GOVERNANCE_ACCOUNTABILITY",
+    "AI_RISK_MANAGEMENT",
+    "DATA_GOVERNANCE",
+    "TRANSPARENCY_DOCUMENTATION",
+    "HUMAN_OVERSIGHT",
+    "MODEL_TESTING_EVALUATION",
+    "MONITORING_LIFECYCLE",
+    "THIRD_PARTY_OVERSIGHT",
+    "SECURITY_RESILIENCE",
+    "INCIDENT_REPORTING_RESPONSE",
+    "SCOPE_AND_APPLICABILITY"
+   ],
+   "requirementNatures": [
+    "OBLIGATION_AS_CITED",
+    "OUTCOME_OR_PRACTICE",
+    "GUIDANCE_STATEMENT",
+    "SCOPE_STATEMENT",
+    "PLACEHOLDER_NOT_POPULATED"
+   ],
+   "requirementStates": [
+    "CURRENT_REFERENCE",
+    "SUPERSEDED_REFERENCE",
+    "DRAFT_REFERENCE",
+    "HISTORICAL_REFERENCE",
+    "SOURCE_UNVERIFIED"
+   ],
+   "storedRequirementStates": [
+    "CURRENT_REFERENCE",
+    "DRAFT_REFERENCE",
+    "HISTORICAL_REFERENCE",
+    "SOURCE_UNVERIFIED"
+   ],
+   "textProvenance": [
+    "PARAPHRASED_SUMMARY_PUBLIC_SOURCE",
+    "LICENSED_TEXT_NOT_REPRODUCED",
+    "USER_SUMMARY_UNVERIFIED",
+    "NOT_POPULATED"
+   ],
+   "dispositions": [
+    "NOT_ASSESSED",
+    "APPLICABLE_RECORDED",
+    "NOT_APPLICABLE_RECORDED",
+    "POTENTIALLY_APPLICABLE",
+    "REQUIRES_LEGAL_REVIEW"
+   ],
+   "rationaleDispositions": [
+    "APPLICABLE_RECORDED",
+    "NOT_APPLICABLE_RECORDED"
+   ],
+   "operatorRoles": [
+    "NOT_DECLARED",
+    "PROVIDER_DECLARED",
+    "DEPLOYER_DECLARED",
+    "IMPORTER_DECLARED",
+    "DISTRIBUTOR_DECLARED",
+    "PRODUCT_MANUFACTURER_DECLARED",
+    "AUTHORISED_REPRESENTATIVE_DECLARED",
+    "FEDERAL_INSTITUTION_DECLARED",
+    "ORGANIZATION_ADOPTING_VOLUNTARY_FRAMEWORK",
+    "OTHER_DECLARED"
+   ],
+   "relationships": [
+    "SUPPORTING_CONTROL",
+    "PARTIAL_SUPPORT",
+    "RELATED_REFERENCE",
+    "REQUIRES_REVIEW"
+   ],
+   "supportRelationships": [
+    "SUPPORTING_CONTROL",
+    "PARTIAL_SUPPORT"
+   ],
+   "reviewDispositions": [
+    "NOT_REVIEWED",
+    "REVIEW_RECORDED",
+    "REVIEW_FINDING_RECORDED"
+   ],
+   "recordTypes": {
+    "GOVERNANCE_REVIEW": "QW15 governance review",
+    "DRIFT_EVALUATION": "QW17 drift evaluation",
+    "PERFORMANCE_EVALUATION": "QW18 performance / fairness evaluation",
+    "LLM_RAG_EVALUATION": "QW19 LLM / RAG evaluation",
+    "AGENT_RUNTIME_EVALUATION": "QW20 agentic runtime evaluation",
+    "AI_BOM_SNAPSHOT": "QW21 AI-BOM snapshot",
+    "THIRD_PARTY_ASSESSMENT": "QW22 supplier assessment",
+    "GOVERNANCE_ALERT": "QW16 governance alert (an observation — never proof of a violation)"
+   },
+   "crosswalkStates": [
+    "REFERENCE_CONTEXT_CHANGED",
+    "EVIDENCE_UNAVAILABLE",
+    "REVIEW_FINDING_RECORDED",
+    "MAPPING_NOT_REVIEWED",
+    "NO_SUPPORTING_EVIDENCE",
+    "REVIEWED_WITH_EVIDENCE_REFERENCES",
+    "RETIRED_RECORDED"
+   ],
+   "requirementStatuses": [
+    "APPLICABILITY_UNDETERMINED",
+    "REVIEW_PENDING",
+    "NOT_APPLICABLE_RECORDED",
+    "UNMAPPED",
+    "PARTIALLY_MAPPED",
+    "MAPPED",
+    "EVIDENCE_UNAVAILABLE",
+    "REFERENCE_VERSION_CHANGED"
+   ],
+   "limits": {
+    "documentsMax": 200,
+    "editionsPerDocumentMax": 50,
+    "requirementsPerEditionMax": 300,
+    "requirementRevisionsMax": 50,
+    "applicabilityPerSystemMax": 1000,
+    "crosswalksPerSystemMax": 2000,
+    "revisionsMax": 100,
+    "evidenceLinksMax": 10,
+    "recordLinksMax": 10,
+    "listMax": 1000,
+    "exportMaxBytes": 4194304
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "publisher": {
+     "min": 2,
+     "max": 160
+    },
+    "citation": {
+     "min": 3,
+     "max": 200
+    },
+    "jurisdiction": {
+     "min": 2,
+     "max": 200
+    },
+    "note": {
+     "min": 10,
+     "max": 800
+    },
+    "editionLabel": {
+     "min": 1,
+     "max": 80
+    },
+    "amendment": {
+     "min": 3,
+     "max": 300
+    },
+    "summary": {
+     "min": 10,
+     "max": 600
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "affirmativeRationale": {
+     "min": 25,
+     "max": 1200
+    },
+    "context": {
+     "min": 3,
+     "max": 400
+    },
+    "reviewer": {
+     "min": 2,
+     "max": 100
+    },
+    "reason": {
+     "min": 5,
+     "max": 300
+    },
+    "linkReason": {
+     "min": 10,
+     "max": 300
+    },
+    "sourceAddress": {
+     "min": 12,
+     "max": 300
+    }
+   },
+   "maxRequestBytes": 32768,
+   "seedCatalogVersion": "rcw-catalog-2026.12-v1",
+   "controlCatalogVersion": "prasastek-demo-controls-2026.1"
+  },
+  "methods": {
+   "traceability": "Per crosswalk (latest revision), first match wins: RETIRED_RECORDED; REFERENCE_CONTEXT_CHANGED (pinned edition superseded, pinned requirement revision older than current, or the QW13 mapping of the control changed since the crosswalk was recorded); EVIDENCE_UNAVAILABLE (a linked evidence or record reference is not AVAILABLE); REVIEW_FINDING_RECORDED; MAPPING_NOT_REVIEWED; NO_SUPPORTING_EVIDENCE (reviewed, nothing linked); REVIEWED_WITH_EVIDENCE_REFERENCES (adequacy NOT evaluated).",
+   "eligibleCrosswalk": "An eligible reviewed control mapping: ACTIVE crosswalk, relationship SUPPORTING_CONTROL or PARTIAL_SUPPORT, review disposition REVIEW_RECORDED, pinned to the current requirement revision of a non-superseded edition, and its control context unchanged.",
+   "coverage": "Crosswalk coverage = requirements recorded APPLICABLE_RECORDED (current, ACTIVE applicability) having at least one eligible reviewed control mapping / requirements recorded APPLICABLE_RECORDED, within the selected edition and AI system. NOT_DETERMINED when the denominator is 0. NOT_ASSESSED, POTENTIALLY_APPLICABLE and REQUIRES_LEGAL_REVIEW are reported separately and never counted as satisfied; NOT_APPLICABLE_RECORDED is excluded from the denominator and never counted as a successful control assessment.",
+   "evidenceReferences": "Applicable requirements with evidence references = applicable requirements whose eligible mappings have at least one linked reference and all linked references AVAILABLE / requirements recorded APPLICABLE_RECORDED. Availability is not adequacy.",
+   "comparison": "Edition comparison matches requirement identifiers (requirement keys) recorded under two explicitly selected editions and compares their recorded fields literally. It is not a semantic, legal or LLM comparison and does not prove that a requirement changed or did not change."
+  },
+  "limitations": [
+   "No legal advice and no legal applicability determination: dispositions are recorded human determinations.",
+   "No automated compliance, conformity or ISO/IEC certification; coverage counts are not compliance percentages.",
+   "No independent source authenticity attestation; seeded catalog entries record how and when their public source was checked.",
+   "No automatic legal change monitoring or discovery: new editions are registered explicitly and never compared semantically.",
+   "No guaranteed correctness of human-entered summaries, applicability determinations or mappings.",
+   "No reproduction of unlicensed normative standard text; ISO/IEC entries are bibliographic records with unpopulated placeholders.",
+   "Reviewer identities are declared text and are not verified; there is no production IAM / RBAC.",
+   "Evidence presence or availability is not evidence adequacy and not proof of real-world compliance.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "riskDecisionEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "controlMappingEffect": "NONE",
+   "evidenceEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "monitoringResultEffect": "NONE",
+   "legalDetermination": "NOT_SUPPORTED",
+   "applicabilityInference": "NOT_SUPPORTED",
+   "highRiskClassification": "NOT_SUPPORTED",
+   "complianceCertification": "NOT_SUPPORTED",
+   "sourceAuthenticityAttestation": "NOT_SUPPORTED",
+   "legalChangeMonitoring": "NOT_SUPPORTED",
+   "remoteFetching": "NONE",
+   "actorIdentity": "UNVERIFIED",
+   "meaning": "Regulatory crosswalk records document references, recorded applicability determinations and control relationships entered by an unverified local user. They are not legal advice, a legal applicability determination, a compliance or conformity statement, a certification or a regulatory approval.",
+   "applicability": "Applicability dispositions are recorded human determinations. PRASASTEK AI never infers jurisdiction, operator role, a high-risk classification or legal applicability, and an AI risk tier is never a legal classification.",
+   "coverage": "Coverage counts recorded relationships with explicit denominators. It is not a compliance percentage, a score or a readiness statement; evidence availability is not evidence adequacy."
+  },
+  "provenance": {
+   "label": "Regulatory Crosswalks",
+   "storage": "local-sqlite-database",
+   "durability": "Reference documents, immutable editions, requirement revisions, applicability revisions, crosswalk revisions and their evidence / record links are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Recorded by an unverified local user. Source addresses are citations only — nothing is fetched. QW13 controls and mappings, QW14 evidence and QW15–QW22 records are read, never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ }
+}

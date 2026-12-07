@@ -1420,3 +1420,93 @@ Branch `feature/quickwin-22-third-party-ai-risk`, base `921b92e` (QUICKWIN-21). 
 - **Flake note:** in the first full run, one existing `systemChangeApi` test got a 409 on a fresh database. Its `start()` does not verify that the server answering `/health` is its own child. A reproduction (two servers on one port: the second exits with `EADDRINUSE`, then a registration returns 409 from the first server's database) shows that a port collision is sufficient to cause this; that run's stderr was not captured, so the exact cause is not proven. 3 standalone and 2 full re-runs passed. No test was changed; the harness fix is an open item.
 - **Chrome:** 53/53 checks at 1440 and 820 (run 3), covering spec steps 1–43 including the hard restart. Run 3 was served from a bundle built after the last production-source change, and no production source changed afterwards. Runs 1 (43/51, runner bugs) and 2 (51/53, machine sleep plus a volatile timestamp) are kept with their causes.
 - **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW22_verification_evidence\` (`RESULTS_SUMMARY.md`).
+
+## QUICKWIN-23 — Regulatory crosswalks, standards mapping & requirements traceability (2026-12-07) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-23-regulatory-crosswalks`, base `424e6e1` (QUICKWIN-22). Nothing committed, pushed, merged or deployed.
+
+Records are internal references, recorded human applicability determinations and recorded control crosswalks. There is:
+- no legal advice or legal applicability determination;
+- no compliance certification;
+- no high-risk classification;
+- no source fetching or authenticity attestation;
+- no legal change monitoring.
+
+- **Contract** (`server/contracts/regulatoryCrosswalkContract.mjs`):
+  - Strict schemas with server-generated IDs.
+  - Refuses forged compliance, verification, actor, result and fetch fields.
+  - Screens credentials and URLs out of free text.
+  - Refuses `http:`, IP and `localhost` source addresses. A source address is stored as metadata only and is never dereferenced.
+- **Pure domain** (`server/domain/regulatoryCrosswalk.mjs`, no SDK imports):
+  - Admissibility and status precedence.
+  - Coverage as counts with explicit denominators. There is no percentage or score, and a denominator of 0 is NOT_DETERMINED.
+  - Edition comparison of recorded fields, with no migration and legal interpretation `NOT_PERFORMED`.
+  - GMR-REG conditions.
+  - CSV formula neutralisation.
+- **SQLite** (additive, in one transaction, rolled back on failure):
+  - 12 `rcw_*` tables: catalog versions, documents, editions, requirements with immutable revisions, applicability with revisions, crosswalks with revisions, evidence and record links, and submission keys.
+  - Triggers refuse updates and deletes of revisions and links, and enforce same-system evidence.
+  - The `governance_alerts` CHECK lists gain REGULATORY_TRACEABILITY / REGULATORY_CROSSWALK_RECORD through the existing rebuild that preserves rows.
+  - A byte copy of a real QW22 Chrome database (taken with `VACUUM INTO`) was verified:
+    - 89 → 101 tables, and only `governance_monitoring_rules` gained rows (37 → 41, prefix preserved);
+    - integrity ok;
+    - an injected failure left every table unchanged, and the next open migrated the copy.
+- **Seeded catalog** (7 documents):
+  - **NIST AI RMF 1.0:** 9 subcategory references, internal paraphrases checked on 2026-12-07.
+  - **NIST AI 600-1** and the **Canada Directive on Automated Decision-Making:** public sources checked.
+  - **ISO/IEC 42001 and 23894:** SOURCE_NOT_ACCESSIBLE; placeholders only, with no normative text.
+  - **EU AI Act:** SOURCE_NOT_ACCESSIBLE; edition "Consolidation not verified", with no application dates recorded.
+  - **Bill C-27 / AIDA:** a historical proposal that was not enacted, and can never be recorded as applicable.
+  - Users can register further documents, editions and requirements, labelled as user declared and unverified.
+- **Applicability:**
+  - The default is NOT_ASSESSED.
+  - An affirmative disposition needs a context, an operator role, a declared reviewer and a rationale.
+  - REQUIRES_LEGAL_REVIEW is supported.
+  - Wording follows legal force: voluntary adoption is never shown as a legal obligation.
+- **Crosswalks:**
+  - Many-to-many links to QW13 controls.
+  - Relationships are SUPPORTING_CONTROL / PARTIAL_SUPPORT / … .
+  - Links go to same-system SUBMITTED QW14 evidence and to existing QW15–QW22 records, read-only.
+  - Revisions are immutable.
+  - `evidenceAdequacy` is NOT_EVALUATED and `complianceDetermination` is NOT_PERFORMED.
+- **Alerts:**
+  - GMR-REG-001 to GMR-REG-004 are appended. The ruleset is `2026.12-qw23.1`, and the 37 earlier definitions are pinned by SHA-256 to `424e6e1`.
+  - Acknowledging an alert does not clear it. An alert clears only through a new evaluation.
+  - An unreadable source skips the GMR-REG rules and keeps their alerts.
+- **Routes:**
+  - `/api/registry/systems/regulatory-catalog[/documents|editions|requirements|compare…]`
+  - `/api/registry/systems/{id}/regulatory-crosswalks[/applicability|crosswalks|compare|export[/{id}]]`
+  - Both use the existing loopback, JSON, origin and size guards.
+  - Exports are JSON or CSV attachments, with `X-Regulatory-Crosswalk-Export-Sha256` over the exact bytes, plus nosniff, no-store and a sandbox CSP.
+- **UI:** a "Regulatory Crosswalks" section on the registered-system detail page, with sections A–H:
+  - A: overview
+  - B: catalog
+  - C: applicability
+  - D: crosswalks
+  - E: traceability
+  - F: coverage
+  - G: change and monitoring
+  - H: export and limitations
+
+  GMR-REG alerts appear in Governance Alerting, with focus on the source record.
+- **Changes to existing tests (extended, not weakened):**
+  - Rule catalog 37 → 41, with a new SHA-256 pin.
+  - Ruleset id updated in five API tests.
+  - The store downgrade helpers drop and exclude `rcw_*` and assert its inventory.
+  - Table inventory +12.
+  - A regex in `governanceAlertContract.test.mjs` had been corrupted during editing (a literal backspace character) and was corrected to `\b(compliant|certified|legally required)\b`.
+- **Tests:**
+  - API 693, Web 244, UI 265, total 1202 (QW22 baseline 1170; +32).
+  - Typecheck (app, server, test), lint, build, secret scan and `git diff --check` pass.
+  - Spec test cases 1–70 are tagged in the test titles.
+- **Flake note:** in development, the full UI suite failed in 3 of 6 runs:
+  - the existing QW21 `AiLineageBom` alert-filter test hit a race;
+  - a QW23 UI test hit a race, and that test was fixed;
+  - the existing QW19 `LlmRagGovernance` `beforeAll` got ECONNREFUSED in its start window, which skipped 5 tests.
+
+  The final full run passed 265/265. No existing test was changed. The harness hardening is an open item.
+- **Chrome:** 53/53 checks at 1440 and 820 (run 4), covering spec steps 1–45 including the hard restart.
+  - Runs 1–3 (49/54, 48/54 and 52/53) failed on runner bugs and timing only. They are kept with their causes.
+  - No production source changed after the bundle used for run 1 was built.
+- **Disclosure:** opening the QW22 Chrome database read-only, to copy it for the migration check, rebuilt its `-shm` WAL-index file in the QW22 worktree's git-ignored `.local-data`. The `.sqlite` and `-wal` bytes are unchanged, and QW22's `git status` is clean.
+- **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW23_verification_evidence\` (`RESULTS_SUMMARY.md`).

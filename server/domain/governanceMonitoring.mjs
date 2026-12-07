@@ -13,7 +13,7 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS, THIRD_PARTY_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS, THIRD_PARTY_RULE_IDS, REGULATORY_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
@@ -115,6 +115,7 @@ const LLM_INTERPRETATION = Object.freeze({
  *   agentRuntime?: { available: boolean, results: Array<Record<string, any>> },
  *   aiLineage?: { available: boolean, results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean },
  *   thirdPartyRisk?: { available: boolean, results: Array<Record<string, any>> },
+ *   regulatoryCrosswalk?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -423,6 +424,20 @@ export function evaluateConditions(snapshots) {
           `Recorded supplier concentration: ${clip(r.supplierName, 80)} (${r.count} systems)`,
           `${r.count} distinct non-retired registered AI systems (threshold ${r.threshold}) have ACTIVE MANDATORY dependencies on ${clip(r.supplierName, 80)}, including this one. A recorded concentration indicator — no outage is predicted. ${TPR_NOTE}`,
           { ...base, concentrationCount: Number(r.count), threshold: Number(r.threshold), dependentSystemIds: /** @type {string[]} */ (r.systemIds).slice(0, CONTEXT_FINDINGS_MAX), calculationVersion: String(r.calculationVersion) });
+      }
+    }
+
+    // QUICKWIN-23 GMR-REG-001..004 — recorded applicability dispositions and control crosswalks with live evidence /
+    // record states. The provider pre-computes each condition (pure domain/regulatoryCrosswalk.mjs) and fails closed:
+    // unreadable / truncated ⇒ rules skipped, alerts kept. Nothing here is a legal or compliance determination.
+    const rc = s.regulatoryCrosswalk;
+    if (!rc || !rc.available) skip(s, [...REGULATORY_RULE_IDS]);
+    else {
+      for (const r of rc.results) {
+        records++;
+        if (!REGULATORY_RULE_IDS.includes(String(r.ruleId))) continue;
+        add(String(r.ruleId), s, String(r.sourceKey), String(r.sourceRecordId), String(r.sourceRevision), String(r.title), String(r.description),
+          { aiSystemId: sys.id, ...(r.context ?? {}), legalDetermination: 'NOT_PERFORMED', complianceDetermination: 'NOT_PERFORMED' });
       }
     }
   }
