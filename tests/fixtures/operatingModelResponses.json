@@ -1,0 +1,5089 @@
+{
+ "actions_detail": {
+  "collection": "actions",
+  "record": {
+   "actionId": "OFA-3EF214596CEF4714",
+   "revision": 1,
+   "currentRevision": 1,
+   "status": "NOT_STARTED",
+   "eventType": "RECORDED",
+   "changeReason": null,
+   "declaredActor": "Smoke",
+   "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "recordedAt": "2026-12-07T19:12:11.276Z",
+   "scopeKind": "AI_SYSTEM",
+   "scopeSystemId": "AIS-E14EDED002D6",
+   "scopeKey": "AIS-E14EDED002D6",
+   "createdAt": "2026-12-07T19:12:11.276Z",
+   "updatedAt": "2026-12-07T19:12:11.276Z",
+   "sourceKind": "ESCALATION",
+   "sessionId": null,
+   "escalationId": "GES-6ED313A1876D4848",
+   "description": "Assign an accountable owner",
+   "declaredOwner": "Synthetic Owner",
+   "dueDate": "2026-11-20",
+   "statusReason": null,
+   "completionRationale": null,
+   "completionVerification": "NOT_VALIDATED",
+   "correctiveActionEffect": "NONE",
+   "sourceId": "GES-6ED313A1876D4848"
+  },
+  "history": [
+   {
+    "actionId": "OFA-3EF214596CEF4714",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "NOT_STARTED",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.276Z",
+    "description": "Assign an accountable owner",
+    "declaredOwner": "Synthetic Owner",
+    "dueDate": "2026-11-20",
+    "statusReason": null,
+    "completionRationale": null,
+    "completionVerification": "NOT_VALIDATED",
+    "correctiveActionEffect": "NONE",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.276Z",
+    "sourceKind": "ESCALATION",
+    "sessionId": null,
+    "escalationId": "GES-6ED313A1876D4848",
+    "sourceId": "GES-6ED313A1876D4848"
+   }
+  ],
+  "references": [],
+  "events": [
+   {
+    "seq": 10,
+    "recordKind": "ACTION",
+    "recordId": "OFA-3EF214596CEF4714",
+    "parentId": "GES-6ED313A1876D4848",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Governance follow-up action recorded for Synthetic Owner (declared), due 2026-11-20. Governance coordination only — linked QW24 corrective actions are not changed.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.276Z"
+   }
+  ],
+  "asOf": "2026-12-07",
+  "dueState": "OVERDUE",
+  "allowedTransitions": [
+   "IN_PROGRESS",
+   "BLOCKED",
+   "COMPLETED_RECORDED",
+   "CANCELLED_WITH_REASON"
+  ],
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "actions_list": {
+  "collection": "actions",
+  "items": [
+   {
+    "actionId": "OFA-3EF214596CEF4714",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "NOT_STARTED",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.276Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.276Z",
+    "updatedAt": "2026-12-07T19:12:11.276Z",
+    "sourceKind": "ESCALATION",
+    "sessionId": null,
+    "escalationId": "GES-6ED313A1876D4848",
+    "description": "Assign an accountable owner",
+    "declaredOwner": "Synthetic Owner",
+    "dueDate": "2026-11-20",
+    "statusReason": null,
+    "completionRationale": null,
+    "completionVerification": "NOT_VALIDATED",
+    "correctiveActionEffect": "NONE",
+    "sourceId": "GES-6ED313A1876D4848",
+    "dueState": "OVERDUE"
+   }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0,
+  "nextOffset": null,
+  "asOf": "2026-12-07",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "assignments_detail": {
+  "collection": "assignments",
+  "record": {
+   "assignmentId": "RAS-A9866E9535164A77",
+   "revision": 1,
+   "currentRevision": 1,
+   "status": "ACTIVE",
+   "eventType": "RECORDED",
+   "changeReason": null,
+   "declaredActor": "Smoke",
+   "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "recordedAt": "2026-12-07T19:12:11.128Z",
+   "scopeKind": "AI_SYSTEM",
+   "scopeSystemId": "AIS-E14EDED002D6",
+   "scopeKey": "AIS-E14EDED002D6",
+   "createdAt": "2026-12-07T19:12:11.128Z",
+   "updatedAt": "2026-12-07T19:12:11.128Z",
+   "activity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "roleId": "GRL-EF285641F8524DBF",
+   "raci": "A",
+   "rationale": "Synthetic rationale",
+   "roleRevisionAtRecord": 1,
+   "permissionEffect": "NONE"
+  },
+  "history": [
+   {
+    "assignmentId": "RAS-A9866E9535164A77",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.128Z",
+    "raci": "A",
+    "rationale": "Synthetic rationale",
+    "roleRevisionAtRecord": 1,
+    "permissionEffect": "NONE",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.128Z",
+    "activity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "roleId": "GRL-EF285641F8524DBF"
+   }
+  ],
+  "references": [],
+  "events": [
+   {
+    "seq": 2,
+    "recordKind": "ASSIGNMENT",
+    "recordId": "RAS-A9866E9535164A77",
+    "parentId": "GRL-EF285641F8524DBF",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "A assignment of role GRL-EF285641F8524DBF to AI_SYSTEM_REGISTRATION_AND_OWNERSHIP (AIS-E14EDED002D6) recorded — an accountability record; no permission is granted.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.128Z"
+   }
+  ],
+  "asOf": "2026-12-07",
+  "role": {
+   "roleId": "GRL-EF285641F8524DBF",
+   "title": "AI Risk Lead",
+   "status": "ACTIVE",
+   "declaredAssignee": "Synthetic Person A",
+   "currentRevision": 1
+  },
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "assignments_list": {
+  "collection": "assignments",
+  "items": [
+   {
+    "assignmentId": "RAS-A9866E9535164A77",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.128Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.128Z",
+    "updatedAt": "2026-12-07T19:12:11.128Z",
+    "activity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "roleId": "GRL-EF285641F8524DBF",
+    "raci": "A",
+    "rationale": "Synthetic rationale",
+    "roleRevisionAtRecord": 1,
+    "permissionEffect": "NONE"
+   }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0,
+  "nextOffset": null,
+  "asOf": "2026-12-07",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "cands": {
+  "scopeSystemId": "AIS-E14EDED002D6",
+  "candidates": {
+   "AI_SYSTEM": [
+    {
+     "sourceId": "AIS-E14EDED002D6",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "Smoke Assistant (QW11 owner: AI Platform Team)",
+     "revision": "r1",
+     "state": "PRODUCTION"
+    }
+   ],
+   "CONTROL_MAPPING": [
+    {
+     "sourceId": "CMP-9364870E190B4EF5",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "GC-HUM-01 — IN_PROGRESS",
+     "revision": "r1",
+     "state": "APPLICABLE"
+    }
+   ],
+   "EVIDENCE": [
+    {
+     "sourceId": "EVD-48981292EDB14865",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "Supplier statement (synthetic)",
+     "revision": "fff40be32680839d0420c3adf63d7563693ebb928622a6d9b88568f550925736",
+     "state": "SUBMITTED"
+    },
+    {
+     "sourceId": "EVD-2E23DC2584824AF0",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "Lineage runbook",
+     "revision": "e2c2a124bd847c90fa26bc629fdf1f405b63a39648624f9ed199bb2a76efcf14",
+     "state": "SUBMITTED"
+    }
+   ],
+   "GOVERNANCE_REVIEW": [
+    {
+     "sourceId": "GRV-4AC038302F4C4E4F",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "Initial governance review",
+     "revision": "r1:DRAFT:-",
+     "state": "DRAFT"
+    }
+   ],
+   "GOVERNANCE_ALERT": [
+    {
+     "sourceId": "GAL-4DD135A67A9A41D9",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "GMR-OPS-003: Governance follow-up action past its due date",
+     "revision": "r1",
+     "state": "ACTIVE / UNACKNOWLEDGED"
+    },
+    {
+     "sourceId": "GAL-FECD61856DDD4471",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "GMR-OPS-004: Unresolved escalation past its target review date",
+     "revision": "r1",
+     "state": "ACTIVE / UNACKNOWLEDGED"
+    },
+    {
+     "sourceId": "GAL-6E4D445D1EA34030",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "GMR-OPS-002: Oversight review past its recorded date: Monthly review",
+     "revision": "r1",
+     "state": "ACTIVE / UNACKNOWLEDGED"
+    },
+    {
+     "sourceId": "GAL-18FC1C582AB6477A",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "GMR-RISK-002: Latest risk assessment of Smoke Assistant requires review",
+     "revision": "r1",
+     "state": "ACTIVE / UNACKNOWLEDGED"
+    }
+   ],
+   "DRIFT_EVALUATION": [],
+   "PERFORMANCE_EVALUATION": [],
+   "LLM_RAG_EVALUATION": [],
+   "AGENT_RUNTIME_EVALUATION": [],
+   "AI_LINEAGE_COMPONENT": [],
+   "AI_BOM_SNAPSHOT": [],
+   "THIRD_PARTY_SUPPLIER": [],
+   "THIRD_PARTY_DEPENDENCY": [],
+   "THIRD_PARTY_ASSESSMENT": [],
+   "REGULATORY_APPLICABILITY": [],
+   "REGULATORY_REQUIREMENT": [
+    {
+     "sourceId": "RCR-5EED000000000601",
+     "systemId": null,
+     "label": "SCOPE (Guide) — Guide on the Scope of the Directive on Automated Decision-Making",
+     "revision": "RCE-5EED000000000061:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000506",
+     "systemId": null,
+     "label": "Article 72 — Regulation (EU) 2024/1689, Article 72 (identifier not verified in this build)",
+     "revision": "RCE-5EED000000000051:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000505",
+     "systemId": null,
+     "label": "Article 26 — Regulation (EU) 2024/1689, Article 26 (identifier not verified in this build)",
+     "revision": "RCE-5EED000000000051:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000504",
+     "systemId": null,
+     "label": "Article 14 — Regulation (EU) 2024/1689, Article 14 (identifier not verified in this build)",
+     "revision": "RCE-5EED000000000051:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000503",
+     "systemId": null,
+     "label": "Article 13 — Regulation (EU) 2024/1689, Article 13 (identifier not verified in this build)",
+     "revision": "RCE-5EED000000000051:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000502",
+     "systemId": null,
+     "label": "Article 10 — Regulation (EU) 2024/1689, Article 10 (identifier not verified in this build)",
+     "revision": "RCE-5EED000000000051:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000501",
+     "systemId": null,
+     "label": "Article 9 — Regulation (EU) 2024/1689, Article 9 (identifier not verified in this build)",
+     "revision": "RCE-5EED000000000051:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000401",
+     "systemId": null,
+     "label": "PLACEHOLDER-01 — No clause identifier recorded (licensed text not available to this catalog)",
+     "revision": "RCE-5EED000000000041:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000302",
+     "systemId": null,
+     "label": "PLACEHOLDER-02 — No clause identifier recorded (licensed text not available to this catalog)",
+     "revision": "RCE-5EED000000000031:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000301",
+     "systemId": null,
+     "label": "PLACEHOLDER-01 — No clause identifier recorded (licensed text not available to this catalog)",
+     "revision": "RCE-5EED000000000031:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000201",
+     "systemId": null,
+     "label": "PLACEHOLDER-01 — No action identifier recorded (not checked in this build)",
+     "revision": "RCE-5EED000000000021:r1",
+     "state": "SOURCE_UNVERIFIED"
+    },
+    {
+     "sourceId": "RCR-5EED000000000109",
+     "systemId": null,
+     "label": "MANAGE 4.1 — AI RMF Core, MANAGE function, subcategory MANAGE 4.1",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000108",
+     "systemId": null,
+     "label": "MEASURE 2.11 — AI RMF Core, MEASURE function, subcategory MEASURE 2.11",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000107",
+     "systemId": null,
+     "label": "MEASURE 2.4 — AI RMF Core, MEASURE function, subcategory MEASURE 2.4",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000106",
+     "systemId": null,
+     "label": "MAP 4.1 — AI RMF Core, MAP function, subcategory MAP 4.1",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000105",
+     "systemId": null,
+     "label": "MAP 1.1 — AI RMF Core, MAP function, subcategory MAP 1.1",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000104",
+     "systemId": null,
+     "label": "GOVERN 6.1 — AI RMF Core, GOVERN function, subcategory GOVERN 6.1",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000103",
+     "systemId": null,
+     "label": "GOVERN 3.2 — AI RMF Core, GOVERN function, subcategory GOVERN 3.2",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000102",
+     "systemId": null,
+     "label": "GOVERN 1.5 — AI RMF Core, GOVERN function, subcategory GOVERN 1.5",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    },
+    {
+     "sourceId": "RCR-5EED000000000101",
+     "systemId": null,
+     "label": "GOVERN 1.1 — AI RMF Core, GOVERN function, subcategory GOVERN 1.1",
+     "revision": "RCE-5EED000000000011:r1",
+     "state": "CURRENT_REFERENCE"
+    }
+   ],
+   "INCIDENT": [],
+   "INCIDENT_ACTION": [],
+   "GOM_SCHEDULE": [
+    {
+     "sourceId": "OSC-CF794F6DCF744CEF",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "Oversight schedule: Monthly review",
+     "revision": "r1",
+     "state": "ACTIVE"
+    }
+   ],
+   "GOM_SESSION": [
+    {
+     "sourceId": "OSS-92ADFC50EC5A484A",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "Oversight session: Dec session",
+     "revision": "r3",
+     "state": "OUTCOME_RECORDED"
+    }
+   ],
+   "GOM_ACTION": [
+    {
+     "sourceId": "OFA-3EF214596CEF4714",
+     "systemId": "AIS-E14EDED002D6",
+     "label": "Follow-up action: Assign an accountable owner",
+     "revision": "r1",
+     "state": "NOT_STARTED"
+    }
+   ]
+  },
+  "referenceTypes": {
+   "AI_SYSTEM": {
+    "label": "Registered AI system (QW11 ownership is authoritative)",
+    "scope": "SYSTEM",
+    "module": "QW10–QW11"
+   },
+   "CONTROL_MAPPING": {
+    "label": "Control mapping",
+    "scope": "SYSTEM",
+    "module": "QW13"
+   },
+   "EVIDENCE": {
+    "label": "Evidence record (submitted, not verified)",
+    "scope": "SYSTEM",
+    "module": "QW14"
+   },
+   "GOVERNANCE_REVIEW": {
+    "label": "Governance review (its outcome is never changed here)",
+    "scope": "SYSTEM",
+    "module": "QW15"
+   },
+   "GOVERNANCE_ALERT": {
+    "label": "Governance alert (an observation; never resolved here)",
+    "scope": "SYSTEM",
+    "module": "QW16"
+   },
+   "DRIFT_EVALUATION": {
+    "label": "Drift evaluation",
+    "scope": "SYSTEM",
+    "module": "QW17"
+   },
+   "PERFORMANCE_EVALUATION": {
+    "label": "Performance / fairness evaluation",
+    "scope": "SYSTEM",
+    "module": "QW18"
+   },
+   "LLM_RAG_EVALUATION": {
+    "label": "LLM / RAG evaluation",
+    "scope": "SYSTEM",
+    "module": "QW19"
+   },
+   "AGENT_RUNTIME_EVALUATION": {
+    "label": "Retrospective agent runtime evaluation",
+    "scope": "SYSTEM",
+    "module": "QW20"
+   },
+   "AI_LINEAGE_COMPONENT": {
+    "label": "Lineage component",
+    "scope": "SYSTEM",
+    "module": "QW21"
+   },
+   "AI_BOM_SNAPSHOT": {
+    "label": "AI-BOM snapshot",
+    "scope": "SYSTEM",
+    "module": "QW21"
+   },
+   "THIRD_PARTY_SUPPLIER": {
+    "label": "Supplier record (declared)",
+    "scope": "CATALOG",
+    "module": "QW22"
+   },
+   "THIRD_PARTY_DEPENDENCY": {
+    "label": "Declared supplier dependency",
+    "scope": "SYSTEM",
+    "module": "QW22"
+   },
+   "THIRD_PARTY_ASSESSMENT": {
+    "label": "Supplier assessment",
+    "scope": "SYSTEM",
+    "module": "QW22"
+   },
+   "REGULATORY_APPLICABILITY": {
+    "label": "Recorded applicability review",
+    "scope": "SYSTEM",
+    "module": "QW23"
+   },
+   "REGULATORY_REQUIREMENT": {
+    "label": "Regulatory requirement reference (pinned revision)",
+    "scope": "CATALOG",
+    "module": "QW23"
+   },
+   "INCIDENT": {
+    "label": "AI incident (primary system; never closed here)",
+    "scope": "SYSTEM",
+    "module": "QW24"
+   },
+   "INCIDENT_ACTION": {
+    "label": "Incident corrective / response action (authoritative; never updated here)",
+    "scope": "SYSTEM",
+    "module": "QW24"
+   },
+   "GOM_SCHEDULE": {
+    "label": "Oversight schedule",
+    "scope": "GOM",
+    "module": "QW25"
+   },
+   "GOM_SESSION": {
+    "label": "Oversight session",
+    "scope": "GOM",
+    "module": "QW25"
+   },
+   "GOM_ACTION": {
+    "label": "Governance follow-up action",
+    "scope": "GOM",
+    "module": "QW25"
+   }
+  },
+  "note": "Candidates are existing records, most recent first (at most 50 per type). Referencing a record never changes it.",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "escalations_detail": {
+  "collection": "escalations",
+  "record": {
+   "escalationId": "GES-D2CEFA0C882A487B",
+   "revision": 1,
+   "currentRevision": 1,
+   "status": "OPEN",
+   "eventType": "RECORDED",
+   "changeReason": null,
+   "declaredActor": "Smoke",
+   "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "recordedAt": "2026-12-07T19:12:11.317Z",
+   "scopeKind": "AI_SYSTEM",
+   "scopeSystemId": "AIS-E14EDED002D6",
+   "scopeKey": "AIS-E14EDED002D6",
+   "createdAt": "2026-12-07T19:12:11.317Z",
+   "updatedAt": "2026-12-07T19:12:11.317Z",
+   "concernType": "OVERDUE_GOVERNANCE_FOLLOW_UP",
+   "activity": null,
+   "sessionId": null,
+   "concern": "Follow-up overdue synthetic",
+   "priority": "LOW",
+   "priorityRationale": "Synthetic priority rationale",
+   "declaredOwner": "Synthetic Owner",
+   "targetReviewDate": null,
+   "referredTo": null,
+   "response": null,
+   "dispositionRationale": null,
+   "sourceAlertEffect": "NONE"
+  },
+  "history": [
+   {
+    "escalationId": "GES-D2CEFA0C882A487B",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "OPEN",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.317Z",
+    "concern": "Follow-up overdue synthetic",
+    "priority": "LOW",
+    "priorityRationale": "Synthetic priority rationale",
+    "declaredOwner": "Synthetic Owner",
+    "targetReviewDate": null,
+    "referredTo": null,
+    "response": null,
+    "dispositionRationale": null,
+    "sourceAlertEffect": "NONE",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.317Z",
+    "concernType": "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "activity": null,
+    "sessionId": null
+   }
+  ],
+  "references": [
+   {
+    "referenceId": "ORF-4F47E77DE82A4FD4",
+    "ownerKind": "ESCALATION",
+    "ownerId": "GES-D2CEFA0C882A487B",
+    "sourceType": "AI_SYSTEM",
+    "sourceId": "AIS-E14EDED002D6",
+    "sourceModule": "QW10–QW11",
+    "sourceSystemId": "AIS-E14EDED002D6",
+    "sourceLabelAtLink": "Smoke Assistant (QW11 owner: AI Platform Team)",
+    "sourceRevisionAtLink": "r1",
+    "sourceStateAtLink": "PRODUCTION",
+    "agendaTopic": null,
+    "reason": "Source of escalation (OVERDUE_GOVERNANCE_FOLLOW_UP).",
+    "ownerRevisionAtLink": 1,
+    "declaredActor": "Smoke",
+    "recordedAt": "2026-12-07T19:12:11.317Z",
+    "sourceEffect": "NONE",
+    "liveState": "AVAILABLE",
+    "liveLabel": "Smoke Assistant (QW11 owner: AI Platform Team)",
+    "liveRevision": "r1",
+    "liveRecordState": "PRODUCTION",
+    "changedSinceLink": false
+   }
+  ],
+  "events": [
+   {
+    "seq": 12,
+    "recordKind": "REFERENCE",
+    "recordId": "ORF-4F47E77DE82A4FD4",
+    "parentId": "GES-D2CEFA0C882A487B",
+    "recordRevision": null,
+    "eventType": "REFERENCE_RECORDED",
+    "summary": "AI_SYSTEM AIS-E14EDED002D6 referenced (pinned r1; read-only — the source record is not changed).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.317Z"
+   },
+   {
+    "seq": 13,
+    "recordKind": "ESCALATION",
+    "recordId": "GES-D2CEFA0C882A487B",
+    "parentId": null,
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Escalation opened (OVERDUE_GOVERNANCE_FOLLOW_UP, priority LOW) owned by Synthetic Owner (declared). Source AI_SYSTEM AIS-E14EDED002D6 is not changed.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.317Z"
+   }
+  ],
+  "asOf": "2026-12-07",
+  "dueState": "NOT_SCHEDULED",
+  "allowedTransitions": [
+   "UNDER_REVIEW",
+   "REFERRED",
+   "RESPONSE_RECORDED",
+   "CLOSED_RECORDED"
+  ],
+  "actions": [],
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "escalations_list": {
+  "collection": "escalations",
+  "items": [
+   {
+    "escalationId": "GES-D2CEFA0C882A487B",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "OPEN",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.317Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.317Z",
+    "updatedAt": "2026-12-07T19:12:11.317Z",
+    "concernType": "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "activity": null,
+    "sessionId": null,
+    "concern": "Follow-up overdue synthetic",
+    "priority": "LOW",
+    "priorityRationale": "Synthetic priority rationale",
+    "declaredOwner": "Synthetic Owner",
+    "targetReviewDate": null,
+    "referredTo": null,
+    "response": null,
+    "dispositionRationale": null,
+    "sourceAlertEffect": "NONE",
+    "dueState": "NOT_SCHEDULED",
+    "sourceReference": {
+     "referenceId": "ORF-4F47E77DE82A4FD4",
+     "ownerKind": "ESCALATION",
+     "ownerId": "GES-D2CEFA0C882A487B",
+     "sourceType": "AI_SYSTEM",
+     "sourceId": "AIS-E14EDED002D6",
+     "sourceModule": "QW10–QW11",
+     "sourceSystemId": "AIS-E14EDED002D6",
+     "sourceLabelAtLink": "Smoke Assistant (QW11 owner: AI Platform Team)",
+     "sourceRevisionAtLink": "r1",
+     "sourceStateAtLink": "PRODUCTION",
+     "agendaTopic": null,
+     "reason": "Source of escalation (OVERDUE_GOVERNANCE_FOLLOW_UP).",
+     "ownerRevisionAtLink": 1,
+     "declaredActor": "Smoke",
+     "recordedAt": "2026-12-07T19:12:11.317Z",
+     "sourceEffect": "NONE",
+     "liveState": "AVAILABLE",
+     "liveLabel": "Smoke Assistant (QW11 owner: AI Platform Team)",
+     "liveRevision": "r1",
+     "liveRecordState": "PRODUCTION",
+     "changedSinceLink": false
+    }
+   },
+   {
+    "escalationId": "GES-6ED313A1876D4848",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "OPEN",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.258Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.258Z",
+    "updatedAt": "2026-12-07T19:12:11.258Z",
+    "concernType": "UNASSIGNED_ACCOUNTABILITY",
+    "activity": "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "sessionId": null,
+    "concern": "No accountable owner recorded",
+    "priority": "HIGH",
+    "priorityRationale": "Synthetic priority rationale",
+    "declaredOwner": "Synthetic Owner",
+    "targetReviewDate": "2026-11-15",
+    "referredTo": null,
+    "response": null,
+    "dispositionRationale": null,
+    "sourceAlertEffect": "NONE",
+    "dueState": "PAST_TARGET",
+    "sourceReference": null
+   }
+  ],
+  "total": 2,
+  "limit": 50,
+  "offset": 0,
+  "nextOffset": null,
+  "asOf": "2026-12-07",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "forums_detail": {
+  "collection": "forums",
+  "record": {
+   "forumId": "GFM-A103FEC20E3944EE",
+   "revision": 1,
+   "currentRevision": 1,
+   "status": "ACTIVE",
+   "eventType": "RECORDED",
+   "changeReason": null,
+   "declaredActor": "Smoke",
+   "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "recordedAt": "2026-12-07T19:12:11.147Z",
+   "scopeKind": "AI_SYSTEM",
+   "scopeSystemId": "AIS-E14EDED002D6",
+   "scopeKey": "AIS-E14EDED002D6",
+   "createdAt": "2026-12-07T19:12:11.147Z",
+   "updatedAt": "2026-12-07T19:12:11.147Z",
+   "name": "AI Oversight Board",
+   "purpose": "Synthetic oversight.",
+   "chairRoleId": "GRL-EF285641F8524DBF",
+   "participantRoleIds": [],
+   "responsibilities": [
+    "Review"
+   ],
+   "cadence": "MONTHLY",
+   "escalationRoute": null,
+   "charterReference": null,
+   "constitutionVerified": "NOT_VERIFIED"
+  },
+  "history": [
+   {
+    "forumId": "GFM-A103FEC20E3944EE",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.147Z",
+    "name": "AI Oversight Board",
+    "purpose": "Synthetic oversight.",
+    "chairRoleId": "GRL-EF285641F8524DBF",
+    "participantRoleIds": [],
+    "responsibilities": [
+     "Review"
+    ],
+    "cadence": "MONTHLY",
+    "escalationRoute": null,
+    "charterReference": null,
+    "constitutionVerified": "NOT_VERIFIED",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.147Z"
+   }
+  ],
+  "references": [],
+  "events": [
+   {
+    "seq": 3,
+    "recordKind": "FORUM",
+    "recordId": "GFM-A103FEC20E3944EE",
+    "parentId": null,
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Forum “AI Oversight Board” recorded (AIS-E14EDED002D6; cadence MONTHLY). A record — not proof that a committee was formally constituted.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.147Z"
+   },
+   {
+    "seq": 4,
+    "recordKind": "SCHEDULE",
+    "recordId": "OSC-CF794F6DCF744CEF",
+    "parentId": "GFM-A103FEC20E3944EE",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Oversight schedule “Monthly review” recorded (MONTHLY; next review 2026-11-01). A recorded plan — nothing is scheduled or sent automatically.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.165Z"
+   },
+   {
+    "seq": 5,
+    "recordKind": "SESSION",
+    "recordId": "OSS-92ADFC50EC5A484A",
+    "parentId": "GFM-A103FEC20E3944EE",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Oversight session “Dec session” planned for 2026-12-10. No invitation or calendar entry is created.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.184Z"
+   }
+  ],
+  "asOf": "2026-12-07",
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "forums_list": {
+  "collection": "forums",
+  "items": [
+   {
+    "forumId": "GFM-A103FEC20E3944EE",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.147Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.147Z",
+    "updatedAt": "2026-12-07T19:12:11.147Z",
+    "name": "AI Oversight Board",
+    "purpose": "Synthetic oversight.",
+    "chairRoleId": "GRL-EF285641F8524DBF",
+    "participantRoleIds": [],
+    "responsibilities": [
+     "Review"
+    ],
+    "cadence": "MONTHLY",
+    "escalationRoute": null,
+    "charterReference": null,
+    "constitutionVerified": "NOT_VERIFIED"
+   }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0,
+  "nextOffset": null,
+  "asOf": "2026-12-07",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "history": {
+  "events": [
+   {
+    "seq": 13,
+    "recordKind": "ESCALATION",
+    "recordId": "GES-D2CEFA0C882A487B",
+    "parentId": null,
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Escalation opened (OVERDUE_GOVERNANCE_FOLLOW_UP, priority LOW) owned by Synthetic Owner (declared). Source AI_SYSTEM AIS-E14EDED002D6 is not changed.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.317Z"
+   },
+   {
+    "seq": 12,
+    "recordKind": "REFERENCE",
+    "recordId": "ORF-4F47E77DE82A4FD4",
+    "parentId": "GES-D2CEFA0C882A487B",
+    "recordRevision": null,
+    "eventType": "REFERENCE_RECORDED",
+    "summary": "AI_SYSTEM AIS-E14EDED002D6 referenced (pinned r1; read-only — the source record is not changed).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.317Z"
+   },
+   {
+    "seq": 11,
+    "recordKind": "SESSION",
+    "recordId": "OSS-92ADFC50EC5A484A",
+    "parentId": null,
+    "recordRevision": 3,
+    "eventType": "STATUS_CHANGED",
+    "summary": "session revised (actualDate, discussionSummary, status IN_PROGRESS → OUTCOME_RECORDED).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.292Z"
+   },
+   {
+    "seq": 10,
+    "recordKind": "ACTION",
+    "recordId": "OFA-3EF214596CEF4714",
+    "parentId": "GES-6ED313A1876D4848",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Governance follow-up action recorded for Synthetic Owner (declared), due 2026-11-20. Governance coordination only — linked QW24 corrective actions are not changed.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.276Z"
+   },
+   {
+    "seq": 9,
+    "recordKind": "ESCALATION",
+    "recordId": "GES-6ED313A1876D4848",
+    "parentId": null,
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Escalation opened (UNASSIGNED_ACCOUNTABILITY, priority HIGH) owned by Synthetic Owner (declared). Identified oversight issue: RISK_ASSESSMENT_AND_REASSESSMENT (AIS-E14EDED002D6).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.258Z"
+   },
+   {
+    "seq": 8,
+    "recordKind": "OUTCOME",
+    "recordId": "OOC-747ED9E189734AE2",
+    "parentId": "OSS-92ADFC50EC5A484A",
+    "recordRevision": null,
+    "eventType": "OUTCOME_RECORDED",
+    "summary": "ACTION_REQUIRED_RECORDED recorded by declared decision owner Synthetic Chair. A recommendation — not an approval or authorization; no source record is changed.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.238Z"
+   },
+   {
+    "seq": 7,
+    "recordKind": "SESSION",
+    "recordId": "OSS-92ADFC50EC5A484A",
+    "parentId": null,
+    "recordRevision": 2,
+    "eventType": "STATUS_CHANGED",
+    "summary": "session revised (status PLANNED → IN_PROGRESS).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.220Z"
+   },
+   {
+    "seq": 6,
+    "recordKind": "REFERENCE",
+    "recordId": "ORF-CCB240B91ED24ECC",
+    "parentId": "OSS-92ADFC50EC5A484A",
+    "recordRevision": null,
+    "eventType": "REFERENCE_RECORDED",
+    "summary": "AI_SYSTEM AIS-E14EDED002D6 referenced (pinned r1; read-only — the source record is not changed).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.202Z"
+   },
+   {
+    "seq": 5,
+    "recordKind": "SESSION",
+    "recordId": "OSS-92ADFC50EC5A484A",
+    "parentId": "GFM-A103FEC20E3944EE",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Oversight session “Dec session” planned for 2026-12-10. No invitation or calendar entry is created.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.184Z"
+   },
+   {
+    "seq": 4,
+    "recordKind": "SCHEDULE",
+    "recordId": "OSC-CF794F6DCF744CEF",
+    "parentId": "GFM-A103FEC20E3944EE",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Oversight schedule “Monthly review” recorded (MONTHLY; next review 2026-11-01). A recorded plan — nothing is scheduled or sent automatically.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.165Z"
+   },
+   {
+    "seq": 3,
+    "recordKind": "FORUM",
+    "recordId": "GFM-A103FEC20E3944EE",
+    "parentId": null,
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Forum “AI Oversight Board” recorded (AIS-E14EDED002D6; cadence MONTHLY). A record — not proof that a committee was formally constituted.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.147Z"
+   },
+   {
+    "seq": 2,
+    "recordKind": "ASSIGNMENT",
+    "recordId": "RAS-A9866E9535164A77",
+    "parentId": "GRL-EF285641F8524DBF",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "A assignment of role GRL-EF285641F8524DBF to AI_SYSTEM_REGISTRATION_AND_OWNERSHIP (AIS-E14EDED002D6) recorded — an accountability record; no permission is granted.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.128Z"
+   },
+   {
+    "seq": 1,
+    "recordKind": "ROLE",
+    "recordId": "GRL-EF285641F8524DBF",
+    "parentId": null,
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Role “AI Risk Lead” (MODEL_AI_RISK_LEAD) recorded for AIS-E14EDED002D6; assignee Synthetic Person A — declared, identity unverified.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.061Z"
+   }
+  ],
+  "total": 13,
+  "limit": 50,
+  "offset": 0,
+  "ordering": "Newest first by local sequence. Every write appends one or more events; events are never updated or deleted.",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "overview": {
+  "asOf": "2026-12-07",
+  "metrics": {
+   "asOf": "2026-12-07",
+   "activeRoles": {
+    "count": 1,
+    "denominator": 1,
+    "value": "1 of 1",
+    "population": "Recorded governance roles (active of all recorded)."
+   },
+   "accountabilityAssigned": {
+    "count": 1,
+    "denominator": 20,
+    "value": "1 of 20",
+    "population": "Matrix cells: the enterprise scope plus each AI-system scope with a recorded role or assignment, × 10 defined activities.",
+    "note": "Exactly one active Accountable role recorded. Recorded accountability, not verified authority."
+   },
+   "accountabilityMissing": {
+    "count": 19,
+    "denominator": 20,
+    "value": "19 of 20",
+    "population": "Same matrix cells.",
+    "note": "0 with participants but no Accountable; 19 with no assignment at all. Neither is counted as covered."
+   },
+   "accountabilityConflicts": {
+    "count": 0,
+    "denominator": 20,
+    "value": "0 of 20",
+    "population": "Same matrix cells.",
+    "note": "Two or more active Accountable roles; shown, never resolved automatically."
+   },
+   "ownershipGaps": {
+    "count": 1,
+    "denominator": 1,
+    "value": "1 of 1",
+    "population": "AI-system scopes in the matrix population, compared with their QW11 recorded owner."
+   },
+   "activeForums": {
+    "count": 1,
+    "denominator": 1,
+    "value": "1 of 1",
+    "population": "Recorded governance forums (a record is not proof of a constituted committee)."
+   },
+   "overdueOversight": {
+    "count": 1,
+    "denominator": 1,
+    "value": "1 of 1",
+    "population": "Active oversight schedules.",
+    "note": "0 have no next review date (NOT_SCHEDULED — not counted as overdue or on time)."
+   },
+   "plannedSessions": {
+    "count": 0,
+    "denominator": 1,
+    "value": "0 of 1",
+    "population": "Recorded oversight sessions (planned or in progress of all)."
+   },
+   "sessionsWithOutcomes": {
+    "count": 1,
+    "denominator": 1,
+    "value": "1 of 1",
+    "population": "Recorded oversight sessions.",
+    "note": "1 current recorded outcome(s); recommendations are not approvals."
+   },
+   "openEscalations": {
+    "count": 2,
+    "denominator": 2,
+    "value": "2 of 2",
+    "population": "Recorded escalations (OPEN, UNDER_REVIEW, REFERRED or RESPONSE_RECORDED of all).",
+    "note": "1 past their target review date; 1 without a target date."
+   },
+   "openActions": {
+    "count": 1,
+    "denominator": 1,
+    "value": "1 of 1",
+    "population": "Recorded governance follow-up actions (open of all)."
+   },
+   "overdueActions": {
+    "count": 1,
+    "denominator": 1,
+    "value": "1 of 1",
+    "population": "Open governance follow-up actions.",
+    "note": "0 open action(s) have no due date (NOT_SCHEDULED — not counted as on time)."
+   },
+   "awaitingHumanReview": {
+    "count": 2,
+    "denominator": 3,
+    "value": "2 of 3",
+    "population": "Escalations not yet picked up (OPEN) or with a response awaiting disposition (RESPONSE_RECORDED), plus current outcomes requesting additional review — of all escalations and current outcomes."
+   },
+   "noScoreComputed": "No governance-effectiveness, compliance or readiness score is computed. A recorded role, meeting or outcome does not show that governance is operating effectively."
+  },
+  "matrix": {
+   "scopes": [
+    {
+     "scopeKey": "ENTERPRISE",
+     "systemName": null
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "systemName": "Smoke Assistant"
+    }
+   ],
+   "cells": [
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "RISK_ASSESSMENT_AND_REASSESSMENT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "GOVERNANCE_CONTROL_MAINTENANCE",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "EVIDENCE_STEWARDSHIP",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "GOVERNANCE_REVIEW_COORDINATION",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "MODEL_MONITORING_OVERSIGHT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "SUPPLIER_RISK_OVERSIGHT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "REGULATORY_APPLICABILITY_REVIEW",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "AI_INCIDENT_RESPONSE_OVERSIGHT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "ENTERPRISE",
+     "activity": "GOVERNANCE_ESCALATION_AND_FOLLOW_UP",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+     "state": "ACCOUNTABLE_RECORDED",
+     "accountable": [
+      {
+       "assignmentId": "RAS-A9866E9535164A77",
+       "roleId": "GRL-EF285641F8524DBF",
+       "roleTitle": "AI Risk Lead",
+       "roleStatus": "ACTIVE",
+       "declaredAssignee": "Synthetic Person A",
+       "identity": "DECLARED_IDENTITY_UNVERIFIED",
+       "raci": "A",
+       "revision": 1
+      }
+     ],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "RISK_ASSESSMENT_AND_REASSESSMENT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "GOVERNANCE_CONTROL_MAINTENANCE",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "EVIDENCE_STEWARDSHIP",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "GOVERNANCE_REVIEW_COORDINATION",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "MODEL_MONITORING_OVERSIGHT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "SUPPLIER_RISK_OVERSIGHT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "REGULATORY_APPLICABILITY_REVIEW",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "AI_INCIDENT_RESPONSE_OVERSIGHT",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    },
+    {
+     "scopeKey": "AIS-E14EDED002D6",
+     "activity": "GOVERNANCE_ESCALATION_AND_FOLLOW_UP",
+     "state": "NOT_CONFIGURED",
+     "accountable": [],
+     "responsible": [],
+     "consulted": [],
+     "informed": [],
+     "inactiveRoleAssignments": []
+    }
+   ]
+  },
+  "ownership": [
+   {
+    "systemId": "AIS-E14EDED002D6",
+    "systemName": "Smoke Assistant",
+    "lifecycleStage": "PRODUCTION",
+    "qw11Owner": "AI Platform Team",
+    "qw11OwnerAuthority": "AUTHORITATIVE_SYSTEM_RECORD",
+    "accountableAssignee": "Synthetic Person A",
+    "accountableRoleIds": [
+     "GRL-EF285641F8524DBF"
+    ],
+    "state": "DECLARED_NAMES_DIFFER",
+    "gap": true,
+    "qw11OwnerChanged": false,
+    "note": "Shown as a governance gap. The QW11 owner is unchanged; reconcile through the AI Registry if appropriate."
+   }
+  ],
+  "schedules": [
+   {
+    "scheduleId": "OSC-CF794F6DCF744CEF",
+    "topic": "Monthly review",
+    "forumId": "GFM-A103FEC20E3944EE",
+    "scopeKey": "AIS-E14EDED002D6",
+    "nextReviewDate": "2026-11-01",
+    "cadence": "MONTHLY",
+    "status": "ACTIVE",
+    "dueState": "OVERDUE"
+   }
+  ],
+  "overdueActions": [
+   {
+    "actionId": "OFA-3EF214596CEF4714",
+    "description": "Assign an accountable owner",
+    "dueDate": "2026-11-20",
+    "declaredOwner": "Synthetic Owner",
+    "scopeKey": "AIS-E14EDED002D6",
+    "status": "NOT_STARTED"
+   }
+  ],
+  "escalationsPastTarget": [
+   {
+    "escalationId": "GES-6ED313A1876D4848",
+    "concernType": "UNASSIGNED_ACCOUNTABILITY",
+    "targetReviewDate": "2026-11-15",
+    "scopeKey": "AIS-E14EDED002D6",
+    "status": "OPEN"
+   }
+  ],
+  "counts": {
+   "roles": 1,
+   "assignments": 1,
+   "forums": 1,
+   "schedules": 1,
+   "sessions": 1,
+   "outcomes": 1,
+   "escalations": 2,
+   "actions": 1
+  },
+  "asOfSource": "REQUESTED",
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "methods": {
+   "dates": "Dates are UTC calendar dates (YYYY-MM-DD). A date is overdue when it is strictly earlier than the evaluation-as-of date (default: today in UTC). A missing due date is NOT_SCHEDULED, never overdue.",
+   "matrix": "Each (scope, activity) cell is classified from ACTIVE assignments to ACTIVE roles: exactly one Accountable ⇒ ACCOUNTABLE_RECORDED; two or more ⇒ CONFLICTING_ACCOUNTABLE (shown, never resolved automatically); assignments but no Accountable ⇒ NO_ACCOUNTABLE_RECORDED; no assignment ⇒ NOT_CONFIGURED. Assignments to inactive roles do not count.",
+   "population": "The matrix population is the enterprise scope plus every registered AI system scope that has at least one recorded role or assignment, each with the ten defined governance activities.",
+   "ownership": "For each AI-system scope, the declared assignee of the Accountable role for AI system registration and ownership is compared (case- and space-insensitive text) with the QW11 recorded owner. The comparison is informational; neither record is changed.",
+   "schedule": "A schedule cycle is the next review date recorded on its current revision. A session created from a schedule pins that date. The cycle is OUTCOME_RECORDED_FOR_CYCLE / CANCELLED_FOR_CYCLE once such a session is in that state; otherwise it is UPCOMING, DUE_TODAY or OVERDUE against the evaluation date."
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "ruleIds": [
+   "GMR-OPS-001",
+   "GMR-OPS-002",
+   "GMR-OPS-003",
+   "GMR-OPS-004"
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "roles_detail": {
+  "collection": "roles",
+  "record": {
+   "roleId": "GRL-EF285641F8524DBF",
+   "revision": 1,
+   "currentRevision": 1,
+   "status": "ACTIVE",
+   "eventType": "RECORDED",
+   "changeReason": null,
+   "declaredActor": "Smoke",
+   "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "recordedAt": "2026-12-07T19:12:11.061Z",
+   "scopeKind": "AI_SYSTEM",
+   "scopeSystemId": "AIS-E14EDED002D6",
+   "scopeKey": "AIS-E14EDED002D6",
+   "createdAt": "2026-12-07T19:12:11.061Z",
+   "updatedAt": "2026-12-07T19:12:11.061Z",
+   "title": "AI Risk Lead",
+   "category": "MODEL_AI_RISK_LEAD",
+   "customCategoryLabel": null,
+   "description": "Synthetic risk lead role.",
+   "responsibilities": [
+    "Own risk register"
+   ],
+   "declaredAssignee": "Synthetic Person A",
+   "reportingLine": null,
+   "effectiveDate": "2026-12-01",
+   "assigneeIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "provenance": "DECLARED_BY_UNVERIFIED_LOCAL_USER"
+  },
+  "history": [
+   {
+    "roleId": "GRL-EF285641F8524DBF",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.061Z",
+    "title": "AI Risk Lead",
+    "category": "MODEL_AI_RISK_LEAD",
+    "customCategoryLabel": null,
+    "description": "Synthetic risk lead role.",
+    "responsibilities": [
+     "Own risk register"
+    ],
+    "declaredAssignee": "Synthetic Person A",
+    "reportingLine": null,
+    "effectiveDate": "2026-12-01",
+    "assigneeIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "provenance": "DECLARED_BY_UNVERIFIED_LOCAL_USER",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.061Z"
+   }
+  ],
+  "references": [],
+  "events": [
+   {
+    "seq": 1,
+    "recordKind": "ROLE",
+    "recordId": "GRL-EF285641F8524DBF",
+    "parentId": null,
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Role “AI Risk Lead” (MODEL_AI_RISK_LEAD) recorded for AIS-E14EDED002D6; assignee Synthetic Person A — declared, identity unverified.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.061Z"
+   },
+   {
+    "seq": 2,
+    "recordKind": "ASSIGNMENT",
+    "recordId": "RAS-A9866E9535164A77",
+    "parentId": "GRL-EF285641F8524DBF",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "A assignment of role GRL-EF285641F8524DBF to AI_SYSTEM_REGISTRATION_AND_OWNERSHIP (AIS-E14EDED002D6) recorded — an accountability record; no permission is granted.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.128Z"
+   }
+  ],
+  "asOf": "2026-12-07",
+  "assignments": [
+   {
+    "assignmentId": "RAS-A9866E9535164A77",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.128Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.128Z",
+    "updatedAt": "2026-12-07T19:12:11.128Z",
+    "activity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "roleId": "GRL-EF285641F8524DBF",
+    "raci": "A",
+    "rationale": "Synthetic rationale",
+    "roleRevisionAtRecord": 1,
+    "permissionEffect": "NONE"
+   }
+  ],
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "roles_list": {
+  "collection": "roles",
+  "items": [
+   {
+    "roleId": "GRL-EF285641F8524DBF",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.061Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.061Z",
+    "updatedAt": "2026-12-07T19:12:11.061Z",
+    "title": "AI Risk Lead",
+    "category": "MODEL_AI_RISK_LEAD",
+    "customCategoryLabel": null,
+    "description": "Synthetic risk lead role.",
+    "responsibilities": [
+     "Own risk register"
+    ],
+    "declaredAssignee": "Synthetic Person A",
+    "reportingLine": null,
+    "effectiveDate": "2026-12-01",
+    "assigneeIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "provenance": "DECLARED_BY_UNVERIFIED_LOCAL_USER"
+   }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0,
+  "nextOffset": null,
+  "asOf": "2026-12-07",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "schedules_detail": {
+  "collection": "schedules",
+  "record": {
+   "scheduleId": "OSC-CF794F6DCF744CEF",
+   "revision": 1,
+   "currentRevision": 1,
+   "status": "ACTIVE",
+   "eventType": "RECORDED",
+   "changeReason": null,
+   "declaredActor": "Smoke",
+   "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "recordedAt": "2026-12-07T19:12:11.165Z",
+   "scopeKind": "AI_SYSTEM",
+   "scopeSystemId": "AIS-E14EDED002D6",
+   "scopeKey": "AIS-E14EDED002D6",
+   "createdAt": "2026-12-07T19:12:11.165Z",
+   "updatedAt": "2026-12-07T19:12:11.165Z",
+   "forumId": "GFM-A103FEC20E3944EE",
+   "topic": "Monthly review",
+   "cadence": "MONTHLY",
+   "nextReviewDate": "2026-11-01",
+   "declaredCoordinator": "Synthetic Coord"
+  },
+  "history": [
+   {
+    "scheduleId": "OSC-CF794F6DCF744CEF",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.165Z",
+    "topic": "Monthly review",
+    "cadence": "MONTHLY",
+    "nextReviewDate": "2026-11-01",
+    "declaredCoordinator": "Synthetic Coord",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.165Z",
+    "forumId": "GFM-A103FEC20E3944EE"
+   }
+  ],
+  "references": [],
+  "events": [
+   {
+    "seq": 4,
+    "recordKind": "SCHEDULE",
+    "recordId": "OSC-CF794F6DCF744CEF",
+    "parentId": "GFM-A103FEC20E3944EE",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Oversight schedule “Monthly review” recorded (MONTHLY; next review 2026-11-01). A recorded plan — nothing is scheduled or sent automatically.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.165Z"
+   }
+  ],
+  "asOf": "2026-12-07",
+  "dueState": "OVERDUE",
+  "sessionIds": [],
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "schedules_list": {
+  "collection": "schedules",
+  "items": [
+   {
+    "scheduleId": "OSC-CF794F6DCF744CEF",
+    "revision": 1,
+    "currentRevision": 1,
+    "status": "ACTIVE",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.165Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.165Z",
+    "updatedAt": "2026-12-07T19:12:11.165Z",
+    "forumId": "GFM-A103FEC20E3944EE",
+    "topic": "Monthly review",
+    "cadence": "MONTHLY",
+    "nextReviewDate": "2026-11-01",
+    "declaredCoordinator": "Synthetic Coord",
+    "dueState": "OVERDUE"
+   }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0,
+  "nextOffset": null,
+  "asOf": "2026-12-07",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "sessions_detail": {
+  "collection": "sessions",
+  "record": {
+   "sessionId": "OSS-92ADFC50EC5A484A",
+   "revision": 3,
+   "currentRevision": 3,
+   "status": "OUTCOME_RECORDED",
+   "eventType": "STATUS_CHANGED",
+   "changeReason": "Outcome now recorded",
+   "declaredActor": "Smoke",
+   "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "recordedAt": "2026-12-07T19:12:11.292Z",
+   "scopeKind": "AI_SYSTEM",
+   "scopeSystemId": "AIS-E14EDED002D6",
+   "scopeKey": "AIS-E14EDED002D6",
+   "createdAt": "2026-12-07T19:12:11.184Z",
+   "updatedAt": "2026-12-07T19:12:11.292Z",
+   "forumId": "GFM-A103FEC20E3944EE",
+   "scheduleId": null,
+   "scheduleCycleDate": null,
+   "title": "Dec session",
+   "scheduledDate": "2026-12-10",
+   "actualDate": "2026-12-07",
+   "declaredChair": "Synthetic Chair",
+   "participantNames": [],
+   "agendaTopics": [
+    "Topic"
+   ],
+   "discussionSummary": "Synthetic minutes summary",
+   "cancellationReason": null
+  },
+  "history": [
+   {
+    "sessionId": "OSS-92ADFC50EC5A484A",
+    "revision": 1,
+    "currentRevision": 3,
+    "status": "PLANNED",
+    "eventType": "RECORDED",
+    "changeReason": null,
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.184Z",
+    "title": "Dec session",
+    "scheduledDate": "2026-12-10",
+    "actualDate": null,
+    "declaredChair": "Synthetic Chair",
+    "participantNames": [],
+    "agendaTopics": [
+     "Topic"
+    ],
+    "discussionSummary": null,
+    "cancellationReason": null,
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.184Z",
+    "forumId": "GFM-A103FEC20E3944EE",
+    "scheduleId": null,
+    "scheduleCycleDate": null
+   },
+   {
+    "sessionId": "OSS-92ADFC50EC5A484A",
+    "revision": 2,
+    "currentRevision": 3,
+    "status": "IN_PROGRESS",
+    "eventType": "STATUS_CHANGED",
+    "changeReason": "Session has started now",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.220Z",
+    "title": "Dec session",
+    "scheduledDate": "2026-12-10",
+    "actualDate": null,
+    "declaredChair": "Synthetic Chair",
+    "participantNames": [],
+    "agendaTopics": [
+     "Topic"
+    ],
+    "discussionSummary": null,
+    "cancellationReason": null,
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.184Z",
+    "forumId": "GFM-A103FEC20E3944EE",
+    "scheduleId": null,
+    "scheduleCycleDate": null
+   },
+   {
+    "sessionId": "OSS-92ADFC50EC5A484A",
+    "revision": 3,
+    "currentRevision": 3,
+    "status": "OUTCOME_RECORDED",
+    "eventType": "STATUS_CHANGED",
+    "changeReason": "Outcome now recorded",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.292Z",
+    "title": "Dec session",
+    "scheduledDate": "2026-12-10",
+    "actualDate": "2026-12-07",
+    "declaredChair": "Synthetic Chair",
+    "participantNames": [],
+    "agendaTopics": [
+     "Topic"
+    ],
+    "discussionSummary": "Synthetic minutes summary",
+    "cancellationReason": null,
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.184Z",
+    "forumId": "GFM-A103FEC20E3944EE",
+    "scheduleId": null,
+    "scheduleCycleDate": null
+   }
+  ],
+  "references": [
+   {
+    "referenceId": "ORF-CCB240B91ED24ECC",
+    "ownerKind": "SESSION",
+    "ownerId": "OSS-92ADFC50EC5A484A",
+    "sourceType": "AI_SYSTEM",
+    "sourceId": "AIS-E14EDED002D6",
+    "sourceModule": "QW10–QW11",
+    "sourceSystemId": "AIS-E14EDED002D6",
+    "sourceLabelAtLink": "Smoke Assistant (QW11 owner: AI Platform Team)",
+    "sourceRevisionAtLink": "r1",
+    "sourceStateAtLink": "PRODUCTION",
+    "agendaTopic": null,
+    "reason": "Synthetic agenda reason",
+    "ownerRevisionAtLink": 1,
+    "declaredActor": "Smoke",
+    "recordedAt": "2026-12-07T19:12:11.202Z",
+    "sourceEffect": "NONE",
+    "liveState": "AVAILABLE",
+    "liveLabel": "Smoke Assistant (QW11 owner: AI Platform Team)",
+    "liveRevision": "r1",
+    "liveRecordState": "PRODUCTION",
+    "changedSinceLink": false
+   }
+  ],
+  "events": [
+   {
+    "seq": 5,
+    "recordKind": "SESSION",
+    "recordId": "OSS-92ADFC50EC5A484A",
+    "parentId": "GFM-A103FEC20E3944EE",
+    "recordRevision": 1,
+    "eventType": "RECORDED",
+    "summary": "Oversight session “Dec session” planned for 2026-12-10. No invitation or calendar entry is created.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.184Z"
+   },
+   {
+    "seq": 6,
+    "recordKind": "REFERENCE",
+    "recordId": "ORF-CCB240B91ED24ECC",
+    "parentId": "OSS-92ADFC50EC5A484A",
+    "recordRevision": null,
+    "eventType": "REFERENCE_RECORDED",
+    "summary": "AI_SYSTEM AIS-E14EDED002D6 referenced (pinned r1; read-only — the source record is not changed).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.202Z"
+   },
+   {
+    "seq": 7,
+    "recordKind": "SESSION",
+    "recordId": "OSS-92ADFC50EC5A484A",
+    "parentId": null,
+    "recordRevision": 2,
+    "eventType": "STATUS_CHANGED",
+    "summary": "session revised (status PLANNED → IN_PROGRESS).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.220Z"
+   },
+   {
+    "seq": 8,
+    "recordKind": "OUTCOME",
+    "recordId": "OOC-747ED9E189734AE2",
+    "parentId": "OSS-92ADFC50EC5A484A",
+    "recordRevision": null,
+    "eventType": "OUTCOME_RECORDED",
+    "summary": "ACTION_REQUIRED_RECORDED recorded by declared decision owner Synthetic Chair. A recommendation — not an approval or authorization; no source record is changed.",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.238Z"
+   },
+   {
+    "seq": 11,
+    "recordKind": "SESSION",
+    "recordId": "OSS-92ADFC50EC5A484A",
+    "parentId": null,
+    "recordRevision": 3,
+    "eventType": "STATUS_CHANGED",
+    "summary": "session revised (actualDate, discussionSummary, status IN_PROGRESS → OUTCOME_RECORDED).",
+    "scopeKey": "AIS-E14EDED002D6",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.292Z"
+   }
+  ],
+  "asOf": "2026-12-07",
+  "outcomes": [
+   {
+    "outcomeId": "OOC-747ED9E189734AE2",
+    "sessionId": "OSS-92ADFC50EC5A484A",
+    "outcomeType": "ACTION_REQUIRED_RECORDED",
+    "subjectReferenceId": null,
+    "rationale": "Synthetic rationale text",
+    "declaredDecisionOwner": "Synthetic Chair",
+    "ownerIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "supportingReference": null,
+    "supersedesOutcomeId": null,
+    "supersededBy": null,
+    "superseded": false,
+    "changeReason": null,
+    "authorizationEffect": "NONE",
+    "approvalStatus": "NOT_AN_APPROVAL",
+    "sessionRevisionAtRecord": 2,
+    "declaredActor": "Smoke",
+    "recordedAt": "2026-12-07T19:12:11.238Z"
+   }
+  ],
+  "allowedTransitions": [],
+  "actions": [],
+  "settings": {
+   "roleCategories": [
+    "EXECUTIVE_AI_SPONSOR",
+    "AI_GOVERNANCE_LEAD",
+    "AI_SYSTEM_OWNER",
+    "MODEL_AI_RISK_LEAD",
+    "DATA_GOVERNANCE_LEAD",
+    "INFORMATION_SECURITY_LEAD",
+    "PRIVACY_LEGAL_COMPLIANCE_REPRESENTATIVE",
+    "TECHNICAL_MLOPS_REPRESENTATIVE",
+    "BUSINESS_PROCESS_OWNER",
+    "INDEPENDENT_REVIEW_FUNCTION",
+    "CUSTOM"
+   ],
+   "scopeKinds": [
+    "ENTERPRISE",
+    "AI_SYSTEM"
+   ],
+   "recordStatuses": [
+    "ACTIVE",
+    "INACTIVE"
+   ],
+   "activities": [
+    "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+    "RISK_ASSESSMENT_AND_REASSESSMENT",
+    "GOVERNANCE_CONTROL_MAINTENANCE",
+    "EVIDENCE_STEWARDSHIP",
+    "GOVERNANCE_REVIEW_COORDINATION",
+    "MODEL_MONITORING_OVERSIGHT",
+    "SUPPLIER_RISK_OVERSIGHT",
+    "REGULATORY_APPLICABILITY_REVIEW",
+    "AI_INCIDENT_RESPONSE_OVERSIGHT",
+    "GOVERNANCE_ESCALATION_AND_FOLLOW_UP"
+   ],
+   "ownershipActivity": "AI_SYSTEM_REGISTRATION_AND_OWNERSHIP",
+   "raciCodes": [
+    "R",
+    "A",
+    "C",
+    "I"
+   ],
+   "accountabilityStates": [
+    "ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "NO_ACCOUNTABLE_RECORDED",
+    "NOT_CONFIGURED"
+   ],
+   "ownershipComparisonStates": [
+    "DECLARED_NAMES_MATCH",
+    "DECLARED_NAMES_DIFFER",
+    "NO_ACCOUNTABLE_RECORDED",
+    "CONFLICTING_ACCOUNTABLE",
+    "ACCOUNTABLE_ASSIGNEE_NOT_DECLARED"
+   ],
+   "cadences": [
+    "MONTHLY",
+    "QUARTERLY",
+    "SEMIANNUAL",
+    "ANNUAL",
+    "AD_HOC"
+   ],
+   "scheduleDueStates": [
+    "NOT_SCHEDULED",
+    "UPCOMING",
+    "DUE_TODAY",
+    "OVERDUE",
+    "OUTCOME_RECORDED_FOR_CYCLE",
+    "CANCELLED_FOR_CYCLE",
+    "INACTIVE"
+   ],
+   "sessionStatuses": [
+    "PLANNED",
+    "IN_PROGRESS",
+    "OUTCOME_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "outcomeTypes": [
+    "RECOMMENDATION_RECORDED",
+    "ADDITIONAL_REVIEW_REQUESTED",
+    "ESCALATION_RECOMMENDED",
+    "ACTION_REQUIRED_RECORDED",
+    "NO_CHANGE_RECOMMENDED",
+    "INFORMATION_ONLY"
+   ],
+   "escalationConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY",
+    "OUTSTANDING_GOVERNANCE_REVIEW",
+    "UNRESOLVED_GOVERNANCE_ALERT",
+    "SUPPLIER_OVERSIGHT_CONCERN",
+    "REGULATORY_REVIEW_GAP",
+    "OPEN_INCIDENT_EXECUTIVE_OVERSIGHT",
+    "OVERDUE_GOVERNANCE_FOLLOW_UP",
+    "OTHER_IDENTIFIED_OVERSIGHT_ISSUE"
+   ],
+   "accountabilityConcerns": [
+    "UNASSIGNED_ACCOUNTABILITY",
+    "CONFLICTING_ACCOUNTABILITY"
+   ],
+   "priorities": [
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+   ],
+   "escalationStatuses": [
+    "OPEN",
+    "UNDER_REVIEW",
+    "REFERRED",
+    "RESPONSE_RECORDED",
+    "CLOSED_RECORDED"
+   ],
+   "actionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "COMPLETED_RECORDED",
+    "CANCELLED_WITH_REASON"
+   ],
+   "openActionStatuses": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED"
+   ],
+   "actionSourceKinds": [
+    "SESSION",
+    "ESCALATION"
+   ],
+   "referenceStates": [
+    "AVAILABLE",
+    "CHANGED_SINCE_LINK",
+    "NOT_FOUND",
+    "UNAVAILABLE"
+   ],
+   "identityState": "DECLARED_IDENTITY_UNVERIFIED",
+   "referenceTypes": {
+    "AI_SYSTEM": {
+     "label": "Registered AI system (QW11 ownership is authoritative)",
+     "scope": "SYSTEM",
+     "module": "QW10–QW11"
+    },
+    "CONTROL_MAPPING": {
+     "label": "Control mapping",
+     "scope": "SYSTEM",
+     "module": "QW13"
+    },
+    "EVIDENCE": {
+     "label": "Evidence record (submitted, not verified)",
+     "scope": "SYSTEM",
+     "module": "QW14"
+    },
+    "GOVERNANCE_REVIEW": {
+     "label": "Governance review (its outcome is never changed here)",
+     "scope": "SYSTEM",
+     "module": "QW15"
+    },
+    "GOVERNANCE_ALERT": {
+     "label": "Governance alert (an observation; never resolved here)",
+     "scope": "SYSTEM",
+     "module": "QW16"
+    },
+    "DRIFT_EVALUATION": {
+     "label": "Drift evaluation",
+     "scope": "SYSTEM",
+     "module": "QW17"
+    },
+    "PERFORMANCE_EVALUATION": {
+     "label": "Performance / fairness evaluation",
+     "scope": "SYSTEM",
+     "module": "QW18"
+    },
+    "LLM_RAG_EVALUATION": {
+     "label": "LLM / RAG evaluation",
+     "scope": "SYSTEM",
+     "module": "QW19"
+    },
+    "AGENT_RUNTIME_EVALUATION": {
+     "label": "Retrospective agent runtime evaluation",
+     "scope": "SYSTEM",
+     "module": "QW20"
+    },
+    "AI_LINEAGE_COMPONENT": {
+     "label": "Lineage component",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "AI_BOM_SNAPSHOT": {
+     "label": "AI-BOM snapshot",
+     "scope": "SYSTEM",
+     "module": "QW21"
+    },
+    "THIRD_PARTY_SUPPLIER": {
+     "label": "Supplier record (declared)",
+     "scope": "CATALOG",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_DEPENDENCY": {
+     "label": "Declared supplier dependency",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "THIRD_PARTY_ASSESSMENT": {
+     "label": "Supplier assessment",
+     "scope": "SYSTEM",
+     "module": "QW22"
+    },
+    "REGULATORY_APPLICABILITY": {
+     "label": "Recorded applicability review",
+     "scope": "SYSTEM",
+     "module": "QW23"
+    },
+    "REGULATORY_REQUIREMENT": {
+     "label": "Regulatory requirement reference (pinned revision)",
+     "scope": "CATALOG",
+     "module": "QW23"
+    },
+    "INCIDENT": {
+     "label": "AI incident (primary system; never closed here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "INCIDENT_ACTION": {
+     "label": "Incident corrective / response action (authoritative; never updated here)",
+     "scope": "SYSTEM",
+     "module": "QW24"
+    },
+    "GOM_SCHEDULE": {
+     "label": "Oversight schedule",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_SESSION": {
+     "label": "Oversight session",
+     "scope": "GOM",
+     "module": "QW25"
+    },
+    "GOM_ACTION": {
+     "label": "Governance follow-up action",
+     "scope": "GOM",
+     "module": "QW25"
+    }
+   },
+   "limits": {
+    "rolesMax": 300,
+    "assignmentsMax": 2000,
+    "forumsMax": 100,
+    "schedulesMax": 300,
+    "sessionsMax": 1000,
+    "outcomesPerSessionMax": 50,
+    "referencesPerOwnerMax": 30,
+    "escalationsMax": 1000,
+    "actionsMax": 2000,
+    "revisionsPerRecordMax": 200,
+    "eventsMax": 50000,
+    "responsibilitiesMax": 12,
+    "participantsMax": 40,
+    "agendaTopicsMax": 20,
+    "actionReferencesMax": 5,
+    "scheduleSubjectsMax": 10,
+    "pageMax": 200,
+    "pageDefault": 50,
+    "candidatesPerTypeMax": 50,
+    "exportMaxBytes": 6291456
+   },
+   "textLimits": {
+    "title": {
+     "min": 3,
+     "max": 200
+    },
+    "name": {
+     "min": 2,
+     "max": 120
+    },
+    "description": {
+     "min": 10,
+     "max": 2000
+    },
+    "item": {
+     "min": 3,
+     "max": 300
+    },
+    "rationale": {
+     "min": 10,
+     "max": 1200
+    },
+    "reason": {
+     "min": 10,
+     "max": 500
+    },
+    "reference": {
+     "min": 3,
+     "max": 400
+    },
+    "summary": {
+     "min": 10,
+     "max": 4000
+    },
+    "label": {
+     "min": 2,
+     "max": 80
+    }
+   }
+  },
+  "limitations": [
+   "Role holders, chairs, coordinators, owners and participants are declared text (DECLARED / IDENTITY_UNVERIFIED); no identity provider or HR system is consulted.",
+   "The responsibility (RACI) matrix is an accountability record. It grants no permission and never changes the QW11 system owner; differences are shown as governance gaps.",
+   "A recorded forum does not establish that a committee was formally constituted or holds legal decision-making authority.",
+   "Schedules are recorded plans. Nothing is scheduled in the background, no session is created automatically and no reminder, invitation or notification is sent.",
+   "Recorded recommendations do not authorize AI systems, override QW15 review outcomes, change QW12 risk decisions, close QW24 incidents or corrective actions, or certify compliance.",
+   "Closing an escalation or completing a follow-up action does not resolve a linked governance alert or complete a QW24 corrective action.",
+   "Operating metrics are factual counts with stated populations; no governance-effectiveness, compliance or readiness score is computed.",
+   "GMR-OPS alerts are raised only for records scoped to a registered AI system: the governance alert store binds every alert to a registered system. Enterprise-scope conditions are shown in the operating-effectiveness view instead.",
+   "QW12 risk assessments live in a separate database and are not referenced directly; reference the registered AI system instead.",
+   "The SQLite history is not a tamper-proof audit ledger."
+  ],
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ },
+ "sessions_list": {
+  "collection": "sessions",
+  "items": [
+   {
+    "sessionId": "OSS-92ADFC50EC5A484A",
+    "revision": 3,
+    "currentRevision": 3,
+    "status": "OUTCOME_RECORDED",
+    "eventType": "STATUS_CHANGED",
+    "changeReason": "Outcome now recorded",
+    "declaredActor": "Smoke",
+    "actorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "recordedAt": "2026-12-07T19:12:11.292Z",
+    "scopeKind": "AI_SYSTEM",
+    "scopeSystemId": "AIS-E14EDED002D6",
+    "scopeKey": "AIS-E14EDED002D6",
+    "createdAt": "2026-12-07T19:12:11.184Z",
+    "updatedAt": "2026-12-07T19:12:11.292Z",
+    "forumId": "GFM-A103FEC20E3944EE",
+    "scheduleId": null,
+    "scheduleCycleDate": null,
+    "title": "Dec session",
+    "scheduledDate": "2026-12-10",
+    "actualDate": "2026-12-07",
+    "declaredChair": "Synthetic Chair",
+    "participantNames": [],
+    "agendaTopics": [
+     "Topic"
+    ],
+    "discussionSummary": "Synthetic minutes summary",
+    "cancellationReason": null
+   }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0,
+  "nextOffset": null,
+  "asOf": "2026-12-07",
+  "boundary": {
+   "authorizationEffect": "NONE",
+   "authorizationStatus": "UNKNOWN",
+   "permissionGrant": "NONE",
+   "riskDecisionEffect": "NONE",
+   "governanceReviewEffect": "NONE",
+   "incidentEffect": "NONE",
+   "correctiveActionEffect": "NONE",
+   "alertEffect": "NONE",
+   "systemOwnershipEffect": "NONE",
+   "controlComplianceCertification": "NOT_PERFORMED",
+   "regulatoryComplianceDetermination": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "organisationalAuthorityDetermination": "NOT_PERFORMED",
+   "committeeApproval": "NOT_PERFORMED",
+   "effectivenessScore": "NOT_COMPUTED",
+   "externalNotification": "NONE",
+   "calendarIntegration": "NONE",
+   "backgroundScheduling": "NONE",
+   "remoteFetching": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED",
+   "meaning": "Operating-model records document roles, responsibilities, forums, schedules, sessions, recommendations, escalations and follow-up actions as DECLARED by an unverified local user. They are not proof of organisational authority, of a formally constituted committee or of an effective governance programme.",
+   "raci": "The responsibility matrix is an accountability record, not an authorization engine: it grants no permission and never changes the QW11 system owner.",
+   "outcomes": "A recorded recommendation is not an authenticated approval. It cannot authorize an AI system, override a QW15 review outcome, change a QW12 risk decision, close a QW24 incident or corrective action, or certify control or regulatory compliance.",
+   "escalation": "Closing an escalation or completing a follow-up action never resolves a linked alert, changes an incident or completes a QW24 corrective action."
+  },
+  "provenance": {
+   "label": "Governance Operating Model",
+   "storage": "local-sqlite-database",
+   "durability": "Roles, responsibility assignments, forums, schedules, sessions, references, outcomes, escalations, follow-up actions, their revisions and the event trail are written in single IMMEDIATE transactions to the local SQLite registry database and retained across API restarts.",
+   "limitations": "Declared by an unverified local user. QW10–QW24 records are referenced read-only and never modified. Ordinary SQLite history: not tamper-proof or audit-certified."
+  }
+ }
+}

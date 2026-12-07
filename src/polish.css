@@ -1152,3 +1152,23 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .inc-timeline small{display:block}
 .inc-section .tpr-actions label{display:grid;gap:4px;min-width:min(100%,200px)}
 .inc-section fieldset{border:1px solid var(--line, #ccc);padding:var(--sp-2);min-width:0}
+/* QUICKWIN-25 governance operating model (reuses the tpr-* layout primitives) */
+.gom-root{min-width:0}
+.gom-toolbar{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:end;margin:var(--sp-3) 0}
+.gom-toolbar label{min-width:min(100%,240px)}
+.gom-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp-2) 0;border-bottom:1px solid var(--border);padding-bottom:6px}
+.gom-tab{appearance:none;border:1px solid var(--border);background:var(--bg-panel);color:var(--ink-700);border-radius:999px;padding:6px 12px;font:inherit;font-size:var(--fs-meta);cursor:pointer}
+.gom-tab.active{background:var(--bg-nav);color:#fff;border-color:var(--bg-nav)}
+.gom-tab:focus-visible{outline:2px solid var(--focus-ring);outline-offset:var(--focus-ring-offset)}
+.gom-panel{min-width:0}
+.gom-checks{border:1px solid var(--border);border-radius:10px;padding:var(--sp-2) var(--sp-3);min-width:0;display:grid;gap:4px}
+.gom-checks legend{font-weight:var(--fw-semibold);padding:0 6px}
+.gom-list{margin:var(--sp-2) 0;padding-left:18px;display:grid;gap:6px}
+.gom-list li{overflow-wrap:anywhere}
+.gom-list small{display:block;color:var(--ink-muted)}
+.gom-detail{margin-top:var(--sp-3);border:1px solid var(--border-strong);overflow-wrap:anywhere}
+.gom-detail-head{display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:space-between;align-items:center}
+.gom-detail h5{margin:var(--sp-3) 0 var(--sp-1)}
+.gom-matrix th[scope=row]{font-weight:var(--fw-semibold);min-width:180px}
+.gom-root h6{margin:var(--sp-2) 0 var(--sp-1);font-size:var(--fs-body-sm)}
+@media (forced-colors:active){.gom-tab.active{border-color:Highlight;outline:2px solid Highlight}}

@@ -1590,3 +1590,98 @@ Actor identities are unverified text.
   - GMR-INC-002/003 persist across closure by design.
   - The `rcw_` sequence counters advance on each open (pre-existing QW23 seed behaviour).
 - **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW24_verification_evidence\` (`RESULTS_SUMMARY.md`).
+
+## QUICKWIN-25 — Enterprise AI governance operating model & accountability assurance (2026-12-07) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-25-governance-operating-model`, base `6325887` (QUICKWIN-24). Nothing is committed, pushed, merged or deployed.
+
+Operating-model records document roles, RACI responsibilities, forums, oversight schedules, sessions, recommendations, escalations and follow-up actions **as declared by an unverified local user**. None of the following is performed:
+- authorization or permission grant;
+- determination of organisational authority;
+- committee approval;
+- legal, compliance or certification determination;
+- effectiveness score;
+- outbound notification or calendar integration;
+- background scheduling;
+- remote fetching;
+- production RBAC.
+
+- **Contract** (`server/contracts/operatingModelContract.mjs`):
+  - Strict create and revise schemas with server-generated ids: GRL, RAS, GFM, OSC, OSS, ORF, OOC, GES and OFA.
+  - Refuses forged state, actor, verification, authorization, determination, source-change, notification, fetch and credential fields.
+  - Request bodies are capped at 32 KiB.
+  - `GOM_BOUNDARY`: all effects NONE; determinations NOT_PERFORMED; score NOT_COMPUTED; identity `DECLARED_IDENTITY_UNVERIFIED`.
+- **Pure domain** (`server/domain/operatingModel.mjs`, no SDK imports):
+  - Accountability matrix (enterprise scope + system scopes with recorded roles or assignments) × 10 activities. Conflicts are shown and never resolved.
+  - QW11 ownership comparison; QW11 stays authoritative and is never written.
+  - UTC date-only due states: a missing date is NOT_SCHEDULED, never overdue.
+  - Lifecycles.
+  - "n of d" metrics with populations; NOT_DETERMINED rather than success.
+  - GMR-OPS conditions.
+  - Deterministic CSV.
+- **SQLite:**
+  - 18 additive `gom_` tables, created in one transaction and rolled back on failure.
+  - Triggers refuse DELETE of every row and UPDATE of revisions, outcomes, references and events.
+  - `expectedRevision` (stale → 409) and `Idempotency-Key` replay and conflict.
+  - Outcomes are CHECK-constrained to authorization effect NONE / NOT_AN_APPROVAL.
+- **References:** read-only to QW11 and QW13–QW24 records (and QW25 schedules, sessions and actions), limited to the scope. Each pins the source revision at link time; the live state is computed on read. QW15 reviews, QW16 alerts, QW23 applicability and QW24 incidents and incident actions are never changed.
+- **Alerts:** GMR-OPS-001..004 appended to the QW16 engine:
+  - 001: activity without an Accountable;
+  - 002: oversight review past its date;
+  - 003: follow-up action past its due date;
+  - 004: escalation past its target.
+
+  Ruleset `2026.12-qw25.1`, 48 rules. The 44 earlier definitions are SHA-256-pinned to `6325887`. Acknowledging is not clearing; removing a date while active keeps the alert (suspended); an unreadable source fails closed. Only system-scoped records can raise alerts, because the alert store binds alerts to registered systems; enterprise gaps appear in the effectiveness view.
+- **Routes:** `/api/governance/operating-model/{overview|roles|assignments|forums|schedules|sessions|escalations|actions|reference-candidates|history|export}` with references, outcomes and revisions sub-resources.
+  - The existing loopback, JSON, Origin, size and method guards apply.
+  - JSON / CSV exports are attachments with `X-Operating-Model-Export-Sha256` over the exact bytes.
+- **UI:** an "Operating Model" workspace entry with tabs:
+  - A: overview
+  - B: roles & accountability
+  - C: forums
+  - D: oversight calendar
+  - E: sessions
+  - F: escalations & actions
+  - G: operating effectiveness
+  - H: traceability & export
+
+  Keyboard tablist; response-validating client; GMR-OPS alerts in Governance Alerting open the record they concern.
+- **Defects found and fixed during verification:**
+  - A duplicate element id (`gom-ss-title`, shared by the sessions heading and the session form field) was found by Chrome run A. A UI regression test was added; it fails on the old code.
+  - Client due-state labels did not match the server enumeration. They are now pinned to the contract enums by a test.
+- **Changes to existing tests (extended, not weakened):**
+  - Rule count 44 → 48, with a ninth SHA-256 pin.
+  - Ruleset id updated.
+  - Older-database downgrade helpers also drop `gom_` tables and GMR-OPS rows.
+  - Sequence and index comparisons exclude `gom_`, as they already excluded `inc_`.
+- **Tests:**
+  - API 728, Web 258, UI 278 (27 files), total 1264 (QW24 baseline 1233; +31).
+  - Typecheck (app, server, test), lint, build, secret scan and `git diff --check` pass.
+  - At base, before changes, one `controlMappingApi` 409 flake occurred (709/710); that file is unchanged and passed in every later run.
+- **Migration:** verified on **copies** of the QW24 Chrome database; the original's SHA-256 was unchanged. Result 29/29:
+  - all 112 tables row for row;
+  - 44 rules untouched, 4 appended;
+  - non-`rcw_` sequences identical;
+  - indexes and triggers kept;
+  - 130 tables;
+  - integrity and foreign keys ok;
+  - injected-failure rollback leaves everything unchanged.
+
+  The `rcw_` counters advance on open exactly as the unmodified QW24 code does (pre-existing). The failed first run is retained.
+- **Chrome:** 58/58 checks at 1440 and 820 (final run F):
+  - the 43 spec steps plus additional checks;
+  - `taskkill /F /T` hard stop, connection refused and restart on the same SQLite files, with identical state;
+  - QW10–QW24 preservation (20 areas identical).
+
+  Runs A–E are retained with their causes in `browser/RUN_HISTORY.md`:
+  - A 31/44: duplicate-id defect plus runner bugs;
+  - B 54/58 and C 56/58: runner races and a claims-heuristic false positive;
+  - D 58/58;
+  - E 58/58.
+- **Known limitations:**
+  - Identities are declared text.
+  - There are no enterprise-scope alerts.
+  - QW12 risk assessments are referenced through the AI system.
+  - The SQLite history is not tamper-proof.
+  - The vitest UI suite must be run from an uppercase `D:\` working directory (pre-existing harness behaviour, as recorded for QW24).
+- **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW25_verification_evidence\` (`RESULTS_SUMMARY.md`).

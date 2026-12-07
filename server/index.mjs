@@ -52,6 +52,8 @@ import {createRegulatoryCrosswalkService} from './application/regulatoryCrosswal
 import {RCW_ERROR_CATALOG,RCW_PROVENANCE,RCW_MAX_REQUEST_BYTES} from './contracts/regulatoryCrosswalkContract.mjs';
 import {createIncidentManagementService} from './application/incidentManagementService.mjs';
 import {INC_ERROR_CATALOG,INC_MAX_REQUEST_BYTES} from './contracts/incidentManagementContract.mjs';
+import {createOperatingModelService} from './application/operatingModelService.mjs';
+import {GOM_ERROR_CATALOG,GOM_MAX_REQUEST_BYTES} from './contracts/operatingModelContract.mjs';
 import {LINEAGE_ERROR_CATALOG as LIN_ERROR_CATALOG,LINEAGE_PROVENANCE,LINEAGE_LIMITS,LINEAGE_MAX_REQUEST_BYTES,COMPONENT_CATEGORIES as LIN_COMPONENT_CATEGORIES,RELATIONSHIP_TYPES as LIN_RELATIONSHIP_TYPES,DISCOVERY_ONLY_TYPES as LIN_DISCOVERY_ONLY_TYPES,SOURCE_SUBSYSTEMS as LIN_SOURCE_SUBSYSTEMS,REFERENCE_STATES as LIN_REFERENCE_STATES,PROVENANCE_TYPES as LIN_PROVENANCE_TYPES,DECLARABLE_PROVENANCE as LIN_DECLARABLE_PROVENANCE,COMPONENT_ORIGINS as LIN_COMPONENT_ORIGINS,REFERENCE_KINDS as LIN_REFERENCE_KINDS,TYPE_RULES as LIN_TYPE_RULES,INTERNAL_REFERENCE_PREFIXES as LIN_PREFIXES,TEXT_LIMITS as LIN_TEXT_LIMITS} from './contracts/aiLineageContract.mjs';
 import {AGENT_ERROR_CATALOG as AGT_ERROR_CATALOG,AGENT_PROVENANCE,AGENT_LIMITS,AGENT_MAX_REQUEST_BYTES,AGENT_TYPES,AGENT_STATUSES,TOOL_STATUSES,SENSITIVITY_LEVELS,RUN_ROLES,RETROSPECTIVE_LABEL,EVENT_TYPES as AGT_EVENT_TYPES,TOOL_CATEGORIES as AGT_TOOL_CATEGORIES,ACCESS_CLASSES as AGT_ACCESS_CLASSES,CONFLICT_RESOLUTIONS,TRACE_STATES as AGT_TRACE_STATES,FINDING_CATEGORIES as AGT_FINDING_CATEGORIES,OUTCOMES as AGT_OUTCOMES,APPROVAL_STATUSES as AGT_APPROVAL_STATUSES,LIMIT_KEYS as AGT_LIMIT_KEYS,CALCULATION_VERSION as AGT_CALCULATION_VERSION} from './contracts/agentRuntimeContract.mjs';
 import {LLM_ERROR_CATALOG,LLM_PROVENANCE,LLM_LIMITS,LLM_MAX_REQUEST_BYTES,DEFAULT_TEST_THRESHOLDS,DEFAULT_MINIMUM_CASE_COVERAGE,THRESHOLD_RANGE,COVERAGE_RANGE,APPLICATION_TYPES,TEST_CATEGORIES,EVALUATION_ROLES,CHECK_TYPES as LLM_CHECK_TYPES,METRIC_IDS as LLM_METRIC_IDS} from './contracts/llmRagGovernanceContract.mjs';
@@ -172,6 +174,13 @@ const incService=createIncidentManagementService({resolveSystem:id=>registration
  onIncidentRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' Incident-management alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
 const INC_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/incidents(?:\/([^/]+)(?:\/(triage|transitions|closure|links|actions|reporting-reviews|post-incident-review|timeline|link-candidates|export)(?:\/([^/]+))?)?)?$/;
 const INC_WRITE_ROUTE=/^\/api\/registry\/systems\/[^/]+\/incidents(?:\/|$)/;
+// QUICKWIN-25 governance operating model: declared roles, RACI, forums, schedules, sessions, outcomes, escalations and follow-up actions (enterprise-wide; nothing is authorized or sent).
+const gomService=createOperatingModelService({store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),now:()=>new Date(),
+ onRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' Operating-model alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
+const GOM_PREFIX='/api/governance/operating-model';
+const GOM_ROUTE=/^\/api\/governance\/operating-model(?:\/(overview|roles|assignments|forums|schedules|sessions|escalations|actions|reference-candidates|history|export)(?:\/([^/]+)(?:\/(references|outcomes))?)?)?$/;
+const isOperatingModelPath=p=>p===GOM_PREFIX||p.startsWith(GOM_PREFIX+'/');
+const operatingModelGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return GOM_ERROR_CATALOG.LOCAL_ONLY;if((req.method==='POST'||req.method==='PATCH')&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return GOM_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const LIN_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/ai-lineage(?:\/(components|relationships|lineage|impact|snapshots|compare|monitoring-status)(?:\/([^/]+)(?:\/(export))?)?)?$/;
 const LIN_WRITE_ROUTE=/^\/api\/registry\/systems\/[^/]+\/ai-lineage\//;
 const LIN_SETTINGS={limits:LINEAGE_LIMITS,textLimits:LIN_TEXT_LIMITS,componentCategories:LIN_COMPONENT_CATEGORIES,relationshipTypes:LIN_RELATIONSHIP_TYPES,discoveryOnlyTypes:LIN_DISCOVERY_ONLY_TYPES,sourceSubsystems:LIN_SOURCE_SUBSYSTEMS,
@@ -203,7 +212,7 @@ class BodyTooLarge extends Error {}
 function boundedBody(req,limit){return new Promise((resolve,reject)=>{const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>limit)return reject(new BodyTooLarge());const chunks=[];let n=0,over=false;req.on('data',chunk=>{if(over)return;n+=chunk.length;if(n>limit){over=true;chunks.length=0;reject(new BodyTooLarge());return}chunks.push(chunk)});req.on('end',()=>{if(over)return;try{const raw=Buffer.concat(chunks,n).toString('utf8');resolve(raw?JSON.parse(raw):{})}catch(e){reject(e)}});req.on('error',reject)})}
 // Refuse an oversize upload: the rest of the body is discarded (never stored) so the client can read the 413;
 // a client that keeps sending beyond twice the bound is disconnected.
-function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES,LLM_MAX_REQUEST_BYTES,AGENT_MAX_REQUEST_BYTES,LINEAGE_MAX_REQUEST_BYTES,TPR_MAX_REQUEST_BYTES,RCW_MAX_REQUEST_BYTES,INC_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
+function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES,LLM_MAX_REQUEST_BYTES,AGENT_MAX_REQUEST_BYTES,LINEAGE_MAX_REQUEST_BYTES,TPR_MAX_REQUEST_BYTES,RCW_MAX_REQUEST_BYTES,INC_MAX_REQUEST_BYTES,GOM_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -318,6 +327,39 @@ function route(req,res,url,b){
    if(!itemId){if(req.method!=='POST')return notAllowed('POST');return out(rcwService.recordCrosswalk(systemId,b),'crosswalk')}
    if(req.method==='GET')return getItem(rcwService.crosswalkDetail(systemId,itemId));if(req.method!=='PATCH')return notAllowed('GET, PATCH');return out(rcwService.reviseCrosswalk(systemId,itemId,b),'crosswalk');
   }
+ }
+ // ---- QUICKWIN-25 governance operating model (enterprise-wide accountability records; no authorization, no notification) ----
+ if(isOperatingModelPath(url.pathname)){
+  const E=GOM_ERROR_CATALOG;
+  const fail=o=>send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.currentRevision!==undefined?{currentRevision:o.currentRevision}:{}),
+   ...(o.unmet?{unmet:o.unmet}:{}),...(o.allowedTransitions?{allowedTransitions:o.allowedTransitions}:{}),...(o.existingId?{existingId:o.existingId}:{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail({error:E.METHOD_NOT_ALLOWED})};
+  const out=o=>{if(!o.ok)return fail(o);const {ok:_ok,status,...rest}=o;return send(res,status??200,rest)};
+  const getItem=o=>{if(!o.ok)return fail(o);const {ok:_ok,...rest}=o;return send(res,200,rest)};
+  const notFound=()=>send(res,404,{error:'API route not found'});
+  const noQuery=()=>[...url.searchParams.keys()].length?fail({error:E.INVALID_INPUT,fieldErrors:{query:'Query parameters are not supported here.'}}):null;
+  const m=GOM_ROUTE.exec(url.pathname);
+  if(!m||!m[1])return notFound();
+  const [,resource,itemId,sub]=m;
+  if(resource==='overview'||resource==='reference-candidates'||resource==='history'||resource==='export'){
+   if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');
+   if(resource==='overview')return getItem(gomService.overview(url.searchParams));
+   if(resource==='reference-candidates')return getItem(gomService.candidates(url.searchParams));
+   if(resource==='history')return getItem(gomService.history(url.searchParams));
+   const o=gomService.exportModel(url.searchParams);if(!o.ok)return fail(o);const bytes=Buffer.from(o.body,'utf8');
+   res.writeHead(200,{'Content-Type':o.contentType,'Content-Length':String(bytes.length),'Content-Disposition':attachmentDisposition(o.fileName),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',
+    'Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','X-Operating-Model-Export-Sha256':o.contentSha256,'Access-Control-Expose-Headers':'Content-Disposition, X-Operating-Model-Export-Sha256'});
+   res.end(bytes);return true;
+  }
+  if(!itemId){if(req.method==='GET')return getItem(gomService.list(resource,url.searchParams));if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;return out(gomService.create(resource,b))}
+  if(sub){
+   if(resource!=='sessions')return notFound();if(req.method!=='POST')return notAllowed('POST');const q=noQuery();if(q)return q;
+   return out(sub==='references'?gomService.addSessionReference(itemId,b):gomService.recordOutcome(itemId,b));
+  }
+  if(req.method==='GET')return getItem(gomService.detail(resource,itemId,url.searchParams));
+  if(req.method!=='PATCH')return notAllowed('GET, PATCH');
+  {const q=noQuery();if(q)return q}
+  return out(gomService.revise(resource,itemId,b));
  }
  // ---- QUICKWIN-24 AI incident management (recorded incidents and responses; checked before any /systems/{id} route) ----
  {
@@ -865,6 +907,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
   if(isRegistryPath(url.pathname)){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
   // A refused request's body is discarded and the connection closed, so unread bytes never reach a reused connection.
+  if(isOperatingModelPath(url.pathname)){const denied=operatingModelGuard(req);if(denied){res.setHeader('Connection','close');req.resume();return send(res,denied.status,{error:denied.message,code:denied.code})}}
   if(isMonitoringPath(url.pathname)){const denied=monitoringGuard(req);if(denied){res.setHeader('Connection','close');req.resume();return send(res,denied.status,{error:denied.message,code:denied.code})}}
   if(req.method==='POST'&&DRIFT_UPLOAD_ROUTE.test(url.pathname)){
    const E=DRIFT_ERROR_CATALOG;let parsed;
@@ -884,6 +927,11 @@ const server=http.createServer(async(req,res)=>{
   if((req.method==='POST'||req.method==='PATCH')&&AGT_WRITE_ROUTE.test(url.pathname)){
    const E=AGT_ERROR_CATALOG;let parsed;
    try{parsed=await boundedBody(req,AGENT_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+   try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+  }
+  if((req.method==='POST'||req.method==='PATCH')&&isOperatingModelPath(url.pathname)){
+   const E=GOM_ERROR_CATALOG;let parsed;
+   try{parsed=await boundedBody(req,GOM_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
    try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
   }
   if((req.method==='POST'||req.method==='PATCH')&&INC_WRITE_ROUTE.test(url.pathname)){

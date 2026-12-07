@@ -2,7 +2,7 @@ import type { ApiOutcome } from './apiClient.d.mts';
 
 export type AlertSeverity = 'CRITICAL' | 'HIGH' | 'WARNING' | 'INFO';
 export type AlertStatus = 'OPEN' | 'ACKNOWLEDGED' | 'CLEARED';
-export type AlertSection = 'assessment' | 'controls' | 'evidence' | 'reviews' | 'system' | 'drift' | 'performance' | 'llmRag' | 'agentRuntime' | 'aiLineage' | 'thirdPartyRisk' | 'regulatoryCrosswalk' | 'incidents';
+export type AlertSection = 'assessment' | 'controls' | 'evidence' | 'reviews' | 'system' | 'drift' | 'performance' | 'llmRag' | 'agentRuntime' | 'aiLineage' | 'thirdPartyRisk' | 'regulatoryCrosswalk' | 'incidents' | 'operatingModel';
 export type EvaluationHealth = 'COMPLETE' | 'PARTIAL' | 'FAILED' | 'NOT_EVALUATED';
 export interface GovernanceAlert {
   alertId: string; systemId: string; ruleId: string; ruleVersion: number; ruleName: string; severity: AlertSeverity; category: string; sourceType: string;

@@ -34,6 +34,7 @@ import { AI_LINEAGE_SCHEMA, createAiLineageOps } from './sqliteAiLineageOps.mjs'
 import { THIRD_PARTY_RISK_SCHEMA, createThirdPartyRiskOps, seedThirdPartyQuestionnaire } from './sqliteThirdPartyRiskOps.mjs';
 import { REGULATORY_CROSSWALK_SCHEMA, createRegulatoryCrosswalkOps, seedRegulatoryCatalog } from './sqliteRegulatoryCrosswalkOps.mjs';
 import { INCIDENT_MANAGEMENT_SCHEMA, createIncidentManagementOps } from './sqliteIncidentManagementOps.mjs';
+import { OPERATING_MODEL_SCHEMA, createOperatingModelOps } from './sqliteOperatingModelOps.mjs';
 import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
@@ -293,8 +294,9 @@ function toChange(row) {
 /**
  * Additive migration for QUICKWIN-10 databases: add `revision` when absent.
  * @param {DatabaseSync} db @param {{ failMigration?: boolean }} [thirdPartyOptions] @param {{ failMigration?: boolean }} [regulatoryOptions] @param {{ failMigration?: boolean }} [incidentOptions]
+ * @param {{ failMigration?: boolean }} [operatingModelOptions]
  */
-function migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions) {
+function migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions) {
   const cols = /** @type {Array<{ name: string }>} */ (/** @type {unknown} */ (db.prepare('PRAGMA table_info(registered_ai_systems)').all()));
   if (!cols.some((c) => c.name === 'revision')) db.exec('ALTER TABLE registered_ai_systems ADD COLUMN revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1)');
   db.exec(CHANGE_SCHEMA);
@@ -348,6 +350,13 @@ function migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions) {
   db.exec(INCIDENT_MANAGEMENT_SCHEMA);
   // Test-only fault injection: proves a failure after the QW24 DDL rolls the whole migration back.
   if (incidentOptions?.failMigration) throw new Error('injected QUICKWIN-24 migration failure');
+  // QUICKWIN-25: additive — gom_ tables (roles, responsibility assignments, forums, oversight schedules, sessions and
+  // their revisions, references, outcomes, escalations, follow-up actions, the event trail and submission keys) and
+  // their retention triggers / partial unique indexes only. No existing table is altered; QW10–QW24 records are only
+  // read. New QUICKWIN-25 rule versions are seeded with the others (existing ones untouched).
+  db.exec(OPERATING_MODEL_SCHEMA);
+  // Test-only fault injection: proves a failure after the QW25 DDL rolls the whole migration back.
+  if (operatingModelOptions?.failMigration) throw new Error('injected QUICKWIN-25 migration failure');
 }
 
 /** @param {Record<string, unknown>} row */
@@ -374,9 +383,10 @@ const uniqueViolation = (e, column) => e instanceof Error && /UNIQUE constraint 
 
 /**
  * @param {{ filePath: string, capacity: number, lineageFaults?: { failSubsystems?: Set<string> }, thirdPartyOptions?: { failMigration?: boolean, today?: () => string },
- *   regulatoryOptions?: { failMigration?: boolean, today?: () => string }, incidentOptions?: { failMigration?: boolean, today?: () => string } }} options
+ *   regulatoryOptions?: { failMigration?: boolean, today?: () => string }, incidentOptions?: { failMigration?: boolean, today?: () => string },
+ *   operatingModelOptions?: { failMigration?: boolean, today?: () => string, idSource?: () => string } }} options
  */
-export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFaults, thirdPartyOptions, regulatoryOptions, incidentOptions }) {
+export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFaults, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions }) {
   /** @type {DatabaseSync | null} */
   let db = null;
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
@@ -388,7 +398,7 @@ export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFau
     db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 2000; PRAGMA foreign_keys = ON;');
     db.exec(SCHEMA);
     db.exec('BEGIN IMMEDIATE');
-    try { migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions); db.exec('COMMIT'); } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
+    try { migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions); db.exec('COMMIT'); } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
     // QUICKWIN-17 / QUICKWIN-18: an older alerts table is rebuilt (rows preserved) so drift, performance and
     // fairness alerts satisfy its CHECK lists. A failed rebuild rolls back and leaves the store unavailable.
     rebuildAlertTableIfNeeded(db);
@@ -552,11 +562,13 @@ export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFau
   const regulatoryOps = createRegulatoryCrosswalkOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError, options: regulatoryOptions });
   // QUICKWIN-24: `incidentOptions` exists only for tests (injected clock / migration failure); the server never sets it.
   const incidentOps = createIncidentManagementOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError, options: incidentOptions });
+  // QUICKWIN-25: `operatingModelOptions` exists only for tests (injected clock / ids / migration failure); the server never sets it.
+  const operatingModelOps = createOperatingModelOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError, options: operatingModelOptions });
   const alertOps = createGovernanceAlertOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, reviewStateForMonitoring: reviewOps.reviewStateForMonitoring,
     readDriftState: driftOps.driftStateForMonitoring, readPerformanceState: performanceOps.performanceStateForMonitoring,
     readLlmRagState: llmRagOps.llmRagStateForMonitoring, readAgentRuntimeState: agentRuntimeOps.agentRuntimeStateForMonitoring, readLineageState: aiLineageOps.lineageStateForMonitoring,
     readThirdPartyState: thirdPartyRiskOps.thirdPartyStateForMonitoring, readRegulatoryState: regulatoryOps.regulatoryStateForMonitoring,
-    readIncidentState: incidentOps.incidentStateForMonitoring, StoreError: RegistryStoreError });
+    readIncidentState: incidentOps.incidentStateForMonitoring, readOperatingModelState: operatingModelOps.operatingModelStateForMonitoring, StoreError: RegistryStoreError });
 
   return {
     ...reviewOps,
@@ -569,6 +581,7 @@ export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFau
     ...thirdPartyRiskOps,
     ...regulatoryOps,
     ...incidentOps,
+    ...operatingModelOps,
 
     status() {
       if (!available) return { available: false, recordCount: 0 };

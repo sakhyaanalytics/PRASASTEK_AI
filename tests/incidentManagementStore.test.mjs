@@ -4,6 +4,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { createSqliteSystemRegistryStore } from '../server/adapters/sqliteSystemRegistryStore.mjs';
 import { INCIDENT_MANAGEMENT_TABLES } from '../server/adapters/sqliteIncidentManagementOps.mjs';
+import { OPERATING_MODEL_TABLES } from '../server/adapters/sqliteOperatingModelOps.mjs';
 import { REGULATORY_CROSSWALK_TABLES } from '../server/adapters/sqliteRegulatoryCrosswalkOps.mjs';
 import { THIRD_PARTY_RISK_TABLES } from '../server/adapters/sqliteThirdPartyRiskOps.mjs';
 import { createSystemRegistrationService } from '../server/application/systemRegistrationService.mjs';
@@ -53,7 +54,7 @@ const step = (/** @type {string} */ toStatus, /** @type {number} */ rev) => ({ t
 /** A genuine QUICKWIN-23 database: no incident CHECK values, inc_ tables or GMR-INC rule versions. @param {string} path */
 function downgradeToQw23(path) {
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
-  const qw23 = ddl.replaceAll(",'INCIDENT_RECORD'", '').replaceAll(",'INCIDENT_MANAGEMENT'", '').replace('CREATE TABLE governance_alerts', 'CREATE TABLE governance_alerts_v23');
+  const qw23 = ddl.replaceAll(",'OPERATING_MODEL_RECORD'", '').replaceAll(",'GOVERNANCE_OPERATING_MODEL'", '').replaceAll(",'INCIDENT_RECORD'", '').replaceAll(",'INCIDENT_MANAGEMENT'", '').replace('CREATE TABLE governance_alerts', 'CREATE TABLE governance_alerts_v23');
   assert.notEqual(qw23, ddl);
   const inc = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'inc_%'").map((r) => String(r.name));
   assert.deepEqual([...inc].sort(), [...INCIDENT_MANAGEMENT_TABLES].sort());
@@ -61,7 +62,8 @@ function downgradeToQw23(path) {
     CREATE INDEX governance_alerts_by_system ON governance_alerts (system_id, seq);
     CREATE TRIGGER governance_alerts_no_delete BEFORE DELETE ON governance_alerts BEGIN SELECT RAISE(ABORT, 'governance alerts are retained'); END;
     ${inc.map((t) => `DROP TABLE ${t};`).join(' ')}
-    DROP TRIGGER governance_monitoring_rules_no_delete; DELETE FROM governance_monitoring_rules WHERE rule_id LIKE 'GMR-INC-%';
+    ${OPERATING_MODEL_TABLES.map((t) => `DROP TABLE ${t};`).join(' ')} /* QUICKWIN-25 gom_ tables are not part of the older database */
+    DROP TRIGGER governance_monitoring_rules_no_delete; DELETE FROM governance_monitoring_rules WHERE rule_id LIKE 'GMR-OPS-%' OR rule_id LIKE 'GMR-INC-%';
     CREATE TRIGGER governance_monitoring_rules_no_delete BEFORE DELETE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END; COMMIT;`);
   const after = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   assert.match(after, /'REGULATORY_TRACEABILITY'/); assert.doesNotMatch(after, /INCIDENT/);
@@ -88,8 +90,8 @@ test('[39, 40] QUICKWIN-23 database migrates additively: QW14 evidence, QW22 / Q
   assert.equal(rulesBefore.length, 41);
   // rcw_ AUTOINCREMENT counters advance whenever the pre-existing QW23 catalog seed (INSERT OR IGNORE) re-runs on open; the rcw_
   // rows themselves are compared row-for-row above (T), so only those counters are excluded — as in the QW23 migration test.
-  const seqBefore = raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'inc_%' AND name NOT LIKE 'rcw_%' ORDER BY name");
-  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'inc_%' ORDER BY name");
+  const seqBefore = raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'inc_%' AND name NOT LIKE 'gom_%' AND name NOT LIKE 'rcw_%' ORDER BY name");
+  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'inc_%' AND tbl_name NOT LIKE 'gom_%' ORDER BY name");
   const objectsBefore = objects();
 
   const b = setup(path); // QUICKWIN-24 opens the QUICKWIN-23 database
@@ -97,8 +99,8 @@ test('[39, 40] QUICKWIN-23 database migrates additively: QW14 evidence, QW22 / Q
   for (const t of T) assert.deepEqual(raw(path, `SELECT * FROM ${t} ORDER BY rowid`), before[t], t);
   const rulesAfter = raw(path, 'SELECT * FROM governance_monitoring_rules ORDER BY rowid');
   assert.deepEqual(rulesAfter.slice(0, 41), rulesBefore, 'the 41 earlier rule versions are untouched');
-  assert.deepEqual(rulesAfter.slice(41).map((r) => r.rule_id), ['GMR-INC-001', 'GMR-INC-002', 'GMR-INC-003']);
-  assert.deepEqual(raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'inc_%' AND name NOT LIKE 'rcw_%' ORDER BY name"), seqBefore, 'sequences preserved');
+  assert.deepEqual(rulesAfter.slice(41).map((r) => r.rule_id), ['GMR-INC-001', 'GMR-INC-002', 'GMR-INC-003', 'GMR-OPS-001', 'GMR-OPS-002', 'GMR-OPS-003', 'GMR-OPS-004']); // QUICKWIN-25 appends GMR-OPS
+  assert.deepEqual(raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'inc_%' AND name NOT LIKE 'gom_%' AND name NOT LIKE 'rcw_%' ORDER BY name"), seqBefore, 'sequences preserved');
   assert.deepEqual(objects(), objectsBefore, 'indexes and triggers preserved');
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   assert.match(ddl, /'INCIDENT_MANAGEMENT'/); assert.match(ddl, /'INCIDENT_RECORD'/);
@@ -111,7 +113,7 @@ test('[39, 40] QUICKWIN-23 database migrates additively: QW14 evidence, QW22 / Q
   assert.deepEqual(activeIds(b.store), ['GMR-INC-001']);
   b.store.close();
   const c = setup(path); // idempotent re-open: no duplicate rules, nothing rewritten
-  assert.equal(raw(path, 'SELECT count(*) AS n FROM governance_monitoring_rules')[0].n, 44);
+  assert.equal(raw(path, 'SELECT count(*) AS n FROM governance_monitoring_rules')[0].n, 48); // QUICKWIN-25: +4 GMR-OPS
   assert.equal(raw(path, 'SELECT count(*) AS n FROM inc_incidents')[0].n, 1);
   c.store.close();
 });

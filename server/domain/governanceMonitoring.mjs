@@ -13,7 +13,7 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS, THIRD_PARTY_RULE_IDS, REGULATORY_RULE_IDS, INCIDENT_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS, THIRD_PARTY_RULE_IDS, REGULATORY_RULE_IDS, INCIDENT_RULE_IDS, OPERATING_MODEL_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
@@ -117,6 +117,7 @@ const LLM_INTERPRETATION = Object.freeze({
  *   thirdPartyRisk?: { available: boolean, results: Array<Record<string, any>> },
  *   regulatoryCrosswalk?: { available: boolean, results: Array<Record<string, any>> },
  *   incidentManagement?: { available: boolean, results: Array<Record<string, any>> },
+ *   operatingModel?: { available: boolean, results: Array<Record<string, any>> },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -454,6 +455,21 @@ export function evaluateConditions(snapshots) {
         if (!INCIDENT_RULE_IDS.includes(String(r.ruleId))) continue;
         add(String(r.ruleId), s, String(r.sourceKey), String(r.sourceRecordId), String(r.sourceRevision), String(r.title), String(r.description),
           { aiSystemId: sys.id, ...(r.context ?? {}), incidentConfirmation: 'NOT_PERFORMED', legalDetermination: 'NOT_PERFORMED', deadlineCalculation: 'NOT_PERFORMED' });
+      }
+    }
+
+    // QUICKWIN-25 GMR-OPS-001..004 — recorded responsibility assignments, oversight schedules / sessions, follow-up
+    // action due dates and escalation target dates of operating-model records SCOPED to this AI system. The provider
+    // pre-computes each condition (pure domain/operatingModel.mjs) and fails closed: unreadable / truncated ⇒ rules
+    // skipped, alerts kept. Nothing here determines organisational authority, approves anything or scores effectiveness.
+    const om = s.operatingModel;
+    if (!om || !om.available) skip(s, [...OPERATING_MODEL_RULE_IDS]);
+    else {
+      for (const r of om.results) {
+        records++;
+        if (!OPERATING_MODEL_RULE_IDS.includes(String(r.ruleId))) continue;
+        add(String(r.ruleId), s, String(r.sourceKey), String(r.sourceRecordId), String(r.sourceRevision), String(r.title), String(r.description),
+          { aiSystemId: sys.id, ...(r.context ?? {}), authorizationEffect: 'NONE', organisationalAuthorityDetermination: 'NOT_PERFORMED', effectivenessScore: 'NOT_COMPUTED' });
       }
     }
   }

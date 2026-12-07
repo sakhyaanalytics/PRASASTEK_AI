@@ -38,14 +38,16 @@ export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
 // QUICKWIN-16..22 rules keep their ids, versions and definitions byte-for-byte.
 // QUICKWIN-24: ruleset extended with three incident-management rules (GMR-INC-001..003). The forty-one
 // QUICKWIN-16..23 rules keep their ids, versions and definitions byte-for-byte.
-export const RULESET_VERSION = '2026.12-qw24.1';
+// QUICKWIN-25: ruleset extended with four governance operating-model rules (GMR-OPS-001..004). The forty-four
+// QUICKWIN-16..24 rules keep their ids, versions and definitions byte-for-byte.
+export const RULESET_VERSION = '2026.12-qw25.1';
 
 export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
 export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
-export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION', 'AGENT_RUNTIME', 'AI_LINEAGE', 'THIRD_PARTY_RISK', 'REGULATORY_TRACEABILITY', 'INCIDENT_MANAGEMENT']);
-export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION', 'AGENT_RUNTIME_EVALUATION', 'AI_LINEAGE_RECORD', 'THIRD_PARTY_RECORD', 'REGULATORY_CROSSWALK_RECORD', 'INCIDENT_RECORD']);
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION', 'AGENT_RUNTIME', 'AI_LINEAGE', 'THIRD_PARTY_RISK', 'REGULATORY_TRACEABILITY', 'INCIDENT_MANAGEMENT', 'GOVERNANCE_OPERATING_MODEL']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION', 'AGENT_RUNTIME_EVALUATION', 'AI_LINEAGE_RECORD', 'THIRD_PARTY_RECORD', 'REGULATORY_CROSSWALK_RECORD', 'INCIDENT_RECORD', 'OPERATING_MODEL_RECORD']);
 export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
-export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK', 'RUNTIME_FINDING', 'AGENT_LIMIT', 'LINEAGE_RELATIONSHIP', 'LINEAGE_SNAPSHOT', 'SUPPLIER_DEPENDENCY', 'SUPPLIER_ASSESSMENT', 'SUPPLIER_CONTROL', 'SUPPLIER_CONCENTRATION', 'REGULATORY_APPLICABILITY', 'REGULATORY_CROSSWALK', 'INCIDENT', 'INCIDENT_ACTION']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK', 'RUNTIME_FINDING', 'AGENT_LIMIT', 'LINEAGE_RELATIONSHIP', 'LINEAGE_SNAPSHOT', 'SUPPLIER_DEPENDENCY', 'SUPPLIER_ASSESSMENT', 'SUPPLIER_CONTROL', 'SUPPLIER_CONCENTRATION', 'REGULATORY_APPLICABILITY', 'REGULATORY_CROSSWALK', 'INCIDENT', 'INCIDENT_ACTION', 'GOVERNANCE_ACTIVITY', 'OVERSIGHT_SCHEDULE', 'GOVERNANCE_ACTION', 'GOVERNANCE_ESCALATION']);
 export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
 export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
 /** Derived display status (from condition + acknowledgment). */
@@ -340,6 +342,30 @@ export const MONITORING_RULES = Object.freeze([
     triggerCondition: 'Current incident revision records regulatoryReviewRequired and no regulatory reference has a concluded latest recorded human review (NOT_RELEVANT_RECORDED or REVIEW_COMPLETED_RECORDED).',
     clearCondition: 'Clears when a concluded human review is recorded or the review requirement is revised to false.',
   }),
+  Object.freeze({
+    ruleId: 'GMR-OPS-001', version: 1, name: 'Governance activity without a recorded accountable role', category: 'GOVERNANCE_OPERATING_MODEL', sourceType: 'OPERATING_MODEL_RECORD', severity: 'WARNING', correlation: 'GOVERNANCE_ACTIVITY', coverage: 'RECORDED_CONDITION',
+    description: 'A governance activity scoped to this AI system has active responsibility (RACI) assignments but no ACTIVE Accountable role (an Accountable assignment to an inactive role does not count). A recorded accountability gap — the matrix is an accountability record, not an authorization engine, and nothing here determines organisational authority.',
+    triggerCondition: 'For this AI-system scope and activity, at least one active assignment to an active role exists and none of them is Accountable.',
+    clearCondition: 'Clears when at least one active Accountable role is recorded for the activity (two or more are shown as a conflict in the operating model, not by this rule). Withdrawing every assignment while the condition is active keeps it (reported as suspended). An unreadable or truncated read never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-OPS-002', version: 1, name: 'Oversight review past its recorded review date', category: 'GOVERNANCE_OPERATING_MODEL', sourceType: 'OPERATING_MODEL_RECORD', severity: 'WARNING', correlation: 'OVERSIGHT_SCHEDULE', coverage: 'RECORDED_CONDITION',
+    description: 'An active oversight schedule scoped to this AI system records a next review date before the evaluation date, and no session for that cycle is recorded with an outcome or as cancelled. A schedule is a recorded plan; a missing date is NOT_SCHEDULED, never overdue.',
+    triggerCondition: 'Current schedule revision is ACTIVE with a next review date earlier than the evaluation date (UTC) and no session pinned to that cycle is OUTCOME_RECORDED or CANCELLED_WITH_REASON.',
+    clearCondition: 'Clears when a session for the cycle records an outcome or is cancelled with a reason, the next review date is revised to today or later, or the schedule is deactivated with a recorded reason. Removing the date while active keeps it (suspended). An unreadable read never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-OPS-003', version: 1, name: 'Governance follow-up action past its recorded due date', category: 'GOVERNANCE_OPERATING_MODEL', sourceType: 'OPERATING_MODEL_RECORD', severity: 'WARNING', correlation: 'GOVERNANCE_ACTION', coverage: 'RECORDED_CONDITION',
+    description: 'A governance follow-up action scoped to this AI system is NOT_STARTED, IN_PROGRESS or BLOCKED after its recorded due date. Governance coordination only: linked QW24 corrective actions are separate records and are never updated here.',
+    triggerCondition: 'Current action revision has an open status and a recorded due date earlier than the evaluation date (UTC).',
+    clearCondition: 'Clears when the action is recorded as COMPLETED_RECORDED or CANCELLED_WITH_REASON, or its due date is revised to today or later. Removing the due date while active keeps it (suspended). An unreadable read never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-OPS-004', version: 1, name: 'Unresolved escalation past its target review date', category: 'GOVERNANCE_OPERATING_MODEL', sourceType: 'OPERATING_MODEL_RECORD', severity: 'WARNING', correlation: 'GOVERNANCE_ESCALATION', coverage: 'RECORDED_CONDITION',
+    description: 'A governance escalation scoped to this AI system is not CLOSED_RECORDED and its recorded target review date is before the evaluation date. Escalations are never created automatically from alerts, and closing one never resolves its source alert or record.',
+    triggerCondition: 'Current escalation revision is OPEN, UNDER_REVIEW, REFERRED or RESPONSE_RECORDED with a target review date earlier than the evaluation date (UTC).',
+    clearCondition: 'Clears when the escalation is recorded as CLOSED_RECORDED or its target review date is revised to today or later. Removing the target date while active keeps it (suspended). An unreadable read never clears it.',
+  }),
 ]);
 export const DRIFT_RULE_IDS = Object.freeze(['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
 export const PERFORMANCE_RULE_IDS = Object.freeze(['GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003']);
@@ -349,6 +375,7 @@ export const LINEAGE_RULE_IDS = Object.freeze(['GMR-LIN-001', 'GMR-LIN-002', 'GM
 export const THIRD_PARTY_RULE_IDS = Object.freeze(['GMR-TPR-001', 'GMR-TPR-002', 'GMR-TPR-003', 'GMR-TPR-004', 'GMR-TPR-005']);
 export const REGULATORY_RULE_IDS = Object.freeze(['GMR-REG-001', 'GMR-REG-002', 'GMR-REG-003', 'GMR-REG-004']);
 export const INCIDENT_RULE_IDS = Object.freeze(['GMR-INC-001', 'GMR-INC-002', 'GMR-INC-003']);
+export const OPERATING_MODEL_RULE_IDS = Object.freeze(['GMR-OPS-001', 'GMR-OPS-002', 'GMR-OPS-003', 'GMR-OPS-004']);
 export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
 /** @param {string} id */
 export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
@@ -370,7 +397,7 @@ export const ALERT_PROVENANCE = Object.freeze({
   label: 'Governance Alerts',
   storage: 'local-sqlite-database',
   durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
-  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Agentic runtime rules read stored findings of CURRENT retrospective evaluations of recorded agent traces only (no agent, tool or model is executed; WOULD_BLOCK is a retrospective policy outcome, not an enforcement action; approval claims are never verified). AI lineage rules read declared lineage relationships, registered components and stored AI-BOM snapshots only (references are checked for existence in this database; dependency evidence is recorded, never verified). Third-party AI risk rules read declared supplier dependencies, assessment revisions, QW14 evidence states and recorded concentration counts only (supplier facts, contracts and certifications are never verified). Regulatory traceability rules read recorded applicability dispositions, control crosswalks and their evidence / record references only (they never determine legal applicability or compliance). Incident-management rules read recorded incident statuses, triage due dates, response-action target dates and reporting-review dispositions only (they never confirm an incident, infer severity or causality, or determine reporting obligations or deadlines). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Agentic runtime rules read stored findings of CURRENT retrospective evaluations of recorded agent traces only (no agent, tool or model is executed; WOULD_BLOCK is a retrospective policy outcome, not an enforcement action; approval claims are never verified). AI lineage rules read declared lineage relationships, registered components and stored AI-BOM snapshots only (references are checked for existence in this database; dependency evidence is recorded, never verified). Third-party AI risk rules read declared supplier dependencies, assessment revisions, QW14 evidence states and recorded concentration counts only (supplier facts, contracts and certifications are never verified). Regulatory traceability rules read recorded applicability dispositions, control crosswalks and their evidence / record references only (they never determine legal applicability or compliance). Incident-management rules read recorded incident statuses, triage due dates, response-action target dates and reporting-review dispositions only (they never confirm an incident, infer severity or causality, or determine reporting obligations or deadlines). Governance operating-model rules read recorded responsibility assignments, oversight schedules and their sessions, follow-up action due dates and escalation target dates of records scoped to a registered AI system only (they never determine organisational authority, approve anything or measure governance effectiveness; enterprise-scope records are not alert sources). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
 });
 
 // ---- bounds -------------------------------------------------------------------------------------

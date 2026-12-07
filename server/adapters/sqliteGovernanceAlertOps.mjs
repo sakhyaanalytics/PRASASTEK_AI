@@ -267,10 +267,11 @@ export function lineageProviderState(provider, systemId) {
  *   readThirdPartyState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readRegulatoryState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readIncidentState?: (systemId: string) => { results: Array<Record<string, any>> },
+ *   readOperatingModelState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, readLineageState, readThirdPartyState, readRegulatoryState, readIncidentState, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, readLineageState, readThirdPartyState, readRegulatoryState, readIncidentState, readOperatingModelState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -362,7 +363,9 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           const regulatoryCrosswalk = providerState(readRegulatoryState, systemId);
           // QUICKWIN-24: recorded incident / action / reporting-review state of incidents whose primary system this is.
           const incidentManagement = providerState(readIncidentState, systemId);
-          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime, aiLineage, thirdPartyRisk, regulatoryCrosswalk, incidentManagement };
+          // QUICKWIN-25: operating-model records scoped to this system (assignments, schedules, actions, escalations); fail-closed.
+          const operatingModel = providerState(readOperatingModelState, systemId);
+          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime, aiLineage, thirdPartyRisk, regulatoryCrosswalk, incidentManagement, operatingModel };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

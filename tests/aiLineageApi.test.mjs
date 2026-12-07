@@ -72,7 +72,7 @@ test('AI lineage end to end: discovery, explorer, lineage, impact, snapshots, co
   const id = s.sys.id;
   const before = await governanceState(base, s);
   const rulesBefore = must(await call(base, '/governance/monitoring/rules'), 200).rules;
-  assert.equal(rulesBefore.length, 44); // QUICKWIN-22 appends five GMR-TPR rules after the lineage rules; QUICKWIN-23 four GMR-REG rules; QUICKWIN-24 three GMR-INC rules
+  assert.equal(rulesBefore.length, 48); // QUICKWIN-22 appends five GMR-TPR rules after the lineage rules; QUICKWIN-23 four GMR-REG rules; QUICKWIN-24 three GMR-INC rules; QUICKWIN-25 four GMR-OPS rules
   assert.deepEqual(rulesBefore.slice(29, 32).map((/** @type {any} */ r) => r.ruleId), ['GMR-LIN-001', 'GMR-LIN-002', 'GMR-LIN-003']);
 
   // ---- overview & discovery -----------------------------------------------------------------------------------

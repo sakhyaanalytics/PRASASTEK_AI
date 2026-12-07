@@ -80,7 +80,7 @@ test('third-party AI risk end to end: directory, dependencies, assessments, revi
     provenanceType: 'USER_DECLARED', provenanceDescription: 'Declared by the synthetic test team', submissionKey: randomUUID() })).component;
   const before = await governanceState(base, s);
   const rules = must(await call(base, '/governance/monitoring/rules'), 200);
-  assert.equal(rules.rules.length, 44); // QUICKWIN-23 appends four GMR-REG rules; QUICKWIN-24 three GMR-INC rules
+  assert.equal(rules.rules.length, 48); // QUICKWIN-23 appends four GMR-REG rules; QUICKWIN-24 three GMR-INC rules; QUICKWIN-25 four GMR-OPS rules
   assert.deepEqual(rules.rules.slice(32, 37).map((/** @type {any} */ r) => r.ruleId), ['GMR-TPR-001', 'GMR-TPR-002', 'GMR-TPR-003', 'GMR-TPR-004', 'GMR-TPR-005']);
 
   // ---- questionnaire & empty directory -------------------------------------------------------------------------

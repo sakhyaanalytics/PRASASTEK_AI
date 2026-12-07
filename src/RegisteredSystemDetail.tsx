@@ -57,10 +57,12 @@ import RegisteredSystemIncidents from './RegisteredSystemIncidents';
 // QUICKWIN-19 — adds the LLM & RAG Governance section (configuration, prompt revisions, knowledge sources and snapshots,
 // evaluation suites, recorded-execution evaluation, dashboard, drilldown, history). An LLM / RAG alert opened from
 // Monitoring focuses its evaluation.
+// QUICKWIN-25: operating-model alerts are enterprise records opened in the Operating Model workspace (App routes them there);
+// the system detail only falls back to its own heading for that section.
 // QUICKWIN-21 — adds the AI Lineage & AI-BOM section (read-only discovery of QW10–QW20 records, declared components and
 // relationships, lineage viewer, impact analysis, immutable AI-BOM snapshots, comparison and JSON / CSV export). A GMR-LIN
 // alert opened from Monitoring focuses its declared relationship or snapshot.
-const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title', performance: 'pf-section-title', llmRag: 'llm-section-title', agentRuntime: 'agt-section-title', aiLineage: 'lin-section-title', thirdPartyRisk: 'tpr-section-title', regulatoryCrosswalk: 'rcw-section-title', incidents: 'inc-section-title'};
+const SECTION_HEADINGS: Record<AlertSection, string> = {assessment: 'ra-title', controls: 'gc-section-title', evidence: 'ev-section-title', reviews: 'gr-section-title', system: 'reg-detail-title', drift: 'dm-section-title', performance: 'pf-section-title', llmRag: 'llm-section-title', agentRuntime: 'agt-section-title', aiLineage: 'lin-section-title', thirdPartyRisk: 'tpr-section-title', regulatoryCrosswalk: 'rcw-section-title', incidents: 'inc-section-title', operatingModel: 'reg-detail-title'};
 
 const stamp = (iso: string) => {
   const d = new Date(iso);
