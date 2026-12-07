@@ -45,6 +45,8 @@ import {createDriftMonitoringService} from './application/driftMonitoringService
 import {createPerformanceMonitoringService} from './application/performanceMonitoringService.mjs';
 import {createLlmRagGovernanceService} from './application/llmRagGovernanceService.mjs';
 import {createAgentRuntimeGovernanceService} from './application/agentRuntimeGovernanceService.mjs';
+import {createAiLineageService} from './application/aiLineageService.mjs';
+import {LINEAGE_ERROR_CATALOG as LIN_ERROR_CATALOG,LINEAGE_PROVENANCE,LINEAGE_LIMITS,LINEAGE_MAX_REQUEST_BYTES,COMPONENT_CATEGORIES as LIN_COMPONENT_CATEGORIES,RELATIONSHIP_TYPES as LIN_RELATIONSHIP_TYPES,DISCOVERY_ONLY_TYPES as LIN_DISCOVERY_ONLY_TYPES,SOURCE_SUBSYSTEMS as LIN_SOURCE_SUBSYSTEMS,REFERENCE_STATES as LIN_REFERENCE_STATES,PROVENANCE_TYPES as LIN_PROVENANCE_TYPES,DECLARABLE_PROVENANCE as LIN_DECLARABLE_PROVENANCE,COMPONENT_ORIGINS as LIN_COMPONENT_ORIGINS,REFERENCE_KINDS as LIN_REFERENCE_KINDS,TYPE_RULES as LIN_TYPE_RULES,INTERNAL_REFERENCE_PREFIXES as LIN_PREFIXES,TEXT_LIMITS as LIN_TEXT_LIMITS} from './contracts/aiLineageContract.mjs';
 import {AGENT_ERROR_CATALOG as AGT_ERROR_CATALOG,AGENT_PROVENANCE,AGENT_LIMITS,AGENT_MAX_REQUEST_BYTES,AGENT_TYPES,AGENT_STATUSES,TOOL_STATUSES,SENSITIVITY_LEVELS,RUN_ROLES,RETROSPECTIVE_LABEL,EVENT_TYPES as AGT_EVENT_TYPES,TOOL_CATEGORIES as AGT_TOOL_CATEGORIES,ACCESS_CLASSES as AGT_ACCESS_CLASSES,CONFLICT_RESOLUTIONS,TRACE_STATES as AGT_TRACE_STATES,FINDING_CATEGORIES as AGT_FINDING_CATEGORIES,OUTCOMES as AGT_OUTCOMES,APPROVAL_STATUSES as AGT_APPROVAL_STATUSES,LIMIT_KEYS as AGT_LIMIT_KEYS,CALCULATION_VERSION as AGT_CALCULATION_VERSION} from './contracts/agentRuntimeContract.mjs';
 import {LLM_ERROR_CATALOG,LLM_PROVENANCE,LLM_LIMITS,LLM_MAX_REQUEST_BYTES,DEFAULT_TEST_THRESHOLDS,DEFAULT_MINIMUM_CASE_COVERAGE,THRESHOLD_RANGE,COVERAGE_RANGE,APPLICATION_TYPES,TEST_CATEGORIES,EVALUATION_ROLES,CHECK_TYPES as LLM_CHECK_TYPES,METRIC_IDS as LLM_METRIC_IDS} from './contracts/llmRagGovernanceContract.mjs';
 import {PERF_ERROR_CATALOG,PERF_PROVENANCE,PERF_LIMITS,PERF_MAX_REQUEST_BYTES,DEFAULT_CLASSIFICATION_THRESHOLDS,DEFAULT_REGRESSION_THRESHOLDS,DEFAULT_FAIRNESS_THRESHOLDS,DEFAULT_MINIMUM_SUPPORT,DEFAULT_MINIMUM_SAMPLES as PERF_DEFAULT_MINIMUM_SAMPLES,RANGES as PERF_RANGES,TASK_TYPES,LABEL_STATEMENT} from './contracts/performanceMonitoringContract.mjs';
@@ -143,6 +145,15 @@ const llmService=createLlmRagGovernanceService({resolveSystem:id=>registrationSe
  onEvaluationRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' LLM and RAG alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
 const agentService=createAgentRuntimeGovernanceService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date(),
  onEvaluationRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' Agentic runtime alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
+// QUICKWIN-21: AI lineage & AI-BOM (traceability of stored records and declarations; nothing is fetched or executed).
+const linService=createAiLineageService({resolveSystem:id=>registrationService.resolve(id),store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),generateUuid:randomUUID,now:()=>new Date(),
+ latestAssessment:latestRegisteredAssessment,findAssessment:eventId=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,record:historyStore.findRegistered(eventId)}}catch{return {ok:false}}},
+ onLineageRecorded:()=>{const o=monitoringService.evaluate('MANUAL');if(!o.ok)return {triggered:false,reason:o.error.message+' AI lineage alerts will update at the next successful evaluation.'};const r=o.run;return {triggered:true,runId:r.runId,outcome:r.outcome,newAlerts:r.newAlerts,recurredAlerts:r.recurredAlerts,sourceChanges:r.sourceChanges,existingActive:r.existingActive,clearedAlerts:r.clearedAlerts,coalesced:o.coalesced}}});
+const LIN_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/ai-lineage(?:\/(components|relationships|lineage|impact|snapshots|compare|monitoring-status)(?:\/([^/]+)(?:\/(export))?)?)?$/;
+const LIN_WRITE_ROUTE=/^\/api\/registry\/systems\/[^/]+\/ai-lineage\//;
+const LIN_SETTINGS={limits:LINEAGE_LIMITS,textLimits:LIN_TEXT_LIMITS,componentCategories:LIN_COMPONENT_CATEGORIES,relationshipTypes:LIN_RELATIONSHIP_TYPES,discoveryOnlyTypes:LIN_DISCOVERY_ONLY_TYPES,sourceSubsystems:LIN_SOURCE_SUBSYSTEMS,
+ referenceStates:LIN_REFERENCE_STATES,provenanceTypes:LIN_PROVENANCE_TYPES,declarableProvenance:LIN_DECLARABLE_PROVENANCE,origins:LIN_COMPONENT_ORIGINS,referenceKinds:LIN_REFERENCE_KINDS,typeRules:LIN_TYPE_RULES,
+ internalReferencePrefixes:Object.fromEntries(Object.entries(LIN_PREFIXES).map(([k,v])=>[k,{subsystem:v.subsystem,category:v.category}]))};
 const AGT_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/agent-runtime(?:\/(agents|tools|policies|runs|evaluations|events|monitoring-status)(?:\/([^/]+)(?:\/(events|evaluate))?)?)?$/;
 const AGT_WRITE_ROUTE=/^\/api\/registry\/systems\/[^/]+\/agent-runtime\//;
 const AGT_SETTINGS={limits:AGENT_LIMITS,agentTypes:AGENT_TYPES,agentStatuses:AGENT_STATUSES,toolStatuses:TOOL_STATUSES,sensitivityLevels:SENSITIVITY_LEVELS,roles:RUN_ROLES,eventTypes:AGT_EVENT_TYPES,toolCategories:AGT_TOOL_CATEGORIES,accessClasses:AGT_ACCESS_CLASSES,
@@ -169,7 +180,7 @@ class BodyTooLarge extends Error {}
 function boundedBody(req,limit){return new Promise((resolve,reject)=>{const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>limit)return reject(new BodyTooLarge());const chunks=[];let n=0,over=false;req.on('data',chunk=>{if(over)return;n+=chunk.length;if(n>limit){over=true;chunks.length=0;reject(new BodyTooLarge());return}chunks.push(chunk)});req.on('end',()=>{if(over)return;try{const raw=Buffer.concat(chunks,n).toString('utf8');resolve(raw?JSON.parse(raw):{})}catch(e){reject(e)}});req.on('error',reject)})}
 // Refuse an oversize upload: the rest of the body is discarded (never stored) so the client can read the 413;
 // a client that keeps sending beyond twice the bound is disconnected.
-function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES,LLM_MAX_REQUEST_BYTES,AGENT_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
+function refuseTooLarge(req,res,error){const cap=2*Math.max(EVIDENCE_MAX_REQUEST_BYTES,DRIFT_MAX_REQUEST_BYTES,PERF_MAX_REQUEST_BYTES,LLM_MAX_REQUEST_BYTES,AGENT_MAX_REQUEST_BYTES,LINEAGE_MAX_REQUEST_BYTES);const declared=Number(req.headers['content-length']);if(Number.isFinite(declared)&&declared>cap)res.setHeader('Connection','close');else{let drained=0;req.on('data',c=>{drained+=c.length;if(drained>cap)req.socket?.destroy()})}req.resume();return send(res,error.status,{error:error.message,code:error.code})}
 async function body(req){let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>8192)throw new Error('Payload too large')};return raw?JSON.parse(raw):{}}
 function route(req,res,url,b){
  if(req.method==='GET'&&url.pathname==='/api/health')return send(res,200,{status:'ok',mode:'synthetic-demo',version:'0.3.0',realAuthorization:false});
@@ -577,6 +588,45 @@ function route(req,res,url,b){
   if(req.method!=='PATCH')return notAllowed('GET, PATCH');const q=noQuery();if(q)return q;
   return out(agentService[H.patch](systemId,itemId,b),H.key);
  }
+ // ---- QUICKWIN-21 AI lineage & AI-BOM (stored records and declarations only; nothing is fetched, crawled or executed) ----
+ const linRoute=LIN_ROUTE.exec(url.pathname);
+ if(linRoute){
+  const [,systemId,kind,itemId,sub]=linRoute;const E=LIN_ERROR_CATALOG;
+  const fail=o=>send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.currentRevision?{currentRevision:o.currentRevision}:{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail({error:E.METHOD_NOT_ALLOWED})};
+  const noQuery=()=>[...url.searchParams.keys()].length?fail({error:E.INVALID_INPUT,fieldErrors:{query:'Query parameters are not supported here.'}}):null;
+  const meta={boundary:linService.boundary,provenance:LINEAGE_PROVENANCE};
+  const out=(o,key)=>o.ok?send(res,o.status??200,{[key]:o[key],replayed:o.replayed,...(o.warnings?{warnings:o.warnings}:{}),...(o.duplicateOfLatest!==undefined?{duplicateOfLatest:o.duplicateOfLatest}:{}),monitoring:o.monitoring,...meta}):fail(o);
+  const getItem=o=>{if(!o.ok)return fail(o);const {ok:_ok,...rest}=o;return send(res,200,{...rest,...meta})};
+  const notFound=()=>send(res,404,{error:'API route not found'});
+  if(!kind){if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;const o=linService.overview(systemId);if(!o.ok)return fail(o);const {ok:_ok,...rest}=o;return send(res,200,{...rest,settings:LIN_SETTINGS})}
+  if(kind==='monitoring-status'){if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;return getItem(linService.monitoringStatus(systemId))}
+  if(kind==='lineage'||kind==='impact'||kind==='compare'){if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');return getItem(kind==='lineage'?linService.lineage(systemId,url.searchParams):kind==='impact'?linService.impact(systemId,url.searchParams):linService.compare(systemId,url.searchParams))}
+  if(kind==='components'){
+   if(sub)return notFound();
+   if(!itemId){if(req.method==='GET')return getItem(linService.listComponents(systemId,url.searchParams));if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;return out(linService.registerComponent(systemId,b),'component')}
+   let key;try{key=decodeURIComponent(itemId)}catch{return fail({error:E.COMPONENT_NOT_FOUND})}
+   if(req.method==='GET'){const q=noQuery();if(q)return q;return getItem(linService.componentDetail(systemId,key))}
+   if(req.method!=='PATCH')return notAllowed('GET, PATCH');const q=noQuery();if(q)return q;return out(linService.reviseComponent(systemId,key,b),'component');
+  }
+  if(kind==='relationships'){
+   if(sub)return notFound();
+   if(!itemId){if(req.method==='GET'){const q=noQuery();if(q)return q;return getItem(linService.listRelationships(systemId))}if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;return out(linService.declareRelationship(systemId,b),'relationship')}
+   if(req.method==='GET'){const q=noQuery();if(q)return q;return getItem(linService.relationshipDetail(systemId,itemId))}
+   if(req.method!=='PATCH')return notAllowed('GET, PATCH');const q=noQuery();if(q)return q;return out(linService.reviseRelationship(systemId,itemId,b),'relationship');
+  }
+  if(kind==='snapshots'){
+   if(!itemId){if(req.method==='GET'){const q=noQuery();if(q)return q;return getItem(linService.listSnapshots(systemId))}if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;return out(linService.generateSnapshot(systemId,b),'snapshot')}
+   if(req.method!=='GET')return notAllowed('GET');
+   if(!sub){const q=noQuery();if(q)return q;return getItem(linService.snapshotDetail(systemId,itemId))}
+   const o=linService.exportSnapshot(systemId,itemId,url.searchParams);if(!o.ok)return fail(o);
+   const bytes=Buffer.from(o.body,'utf8');
+   res.writeHead(200,{'Content-Type':o.contentType,'Content-Length':String(bytes.length),'Content-Disposition':attachmentDisposition(o.fileName),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',
+    'Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','X-AI-BOM-Content-Sha256':o.contentSha256,'Access-Control-Expose-Headers':'Content-Disposition, X-AI-BOM-Content-Sha256'});
+   res.end(bytes);return true;
+  }
+  return notFound();
+ }
  // ---- QUICKWIN-16 governance monitoring & alerting ----
  {
   const E=ALERT_ERROR_CATALOG;const fail=(e,extra)=>send(res,e.status,{error:e.message,code:e.code,...(extra||{})});
@@ -689,6 +739,11 @@ const server=http.createServer(async(req,res)=>{
   if((req.method==='POST'||req.method==='PATCH')&&AGT_WRITE_ROUTE.test(url.pathname)){
    const E=AGT_ERROR_CATALOG;let parsed;
    try{parsed=await boundedBody(req,AGENT_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+   try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+  }
+  if((req.method==='POST'||req.method==='PATCH')&&LIN_WRITE_ROUTE.test(url.pathname)){
+   const E=LIN_ERROR_CATALOG;let parsed;
+   try{parsed=await boundedBody(req,LINEAGE_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
    try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
   }
   if(req.method==='POST'&&EVIDENCE_UPLOAD_ROUTE.test(url.pathname)){

@@ -1331,3 +1331,40 @@ Branch `feature/quickwin-20-agentic-runtime-governance`, base `4aa8345` (QUICKWI
 - **Chrome:** 45/45 at 1440/820, including the hard restart.
 - **Flake note:** one pre-existing `controlMappingApi` test hit a random-port collision once (409); it passed 3/3 alone and in the full re-run.
 - **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW20_verification_evidence\`.
+
+## QUICKWIN-21 — AI lineage & AI-BOM of recorded components (2026-12-06) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-21-ai-lineage-bom`, base `c095005` (QUICKWIN-20). Not committed, pushed or deployed. A traceability view of identifiers stored by PRASASTEK AI plus user declarations. It does no infrastructure discovery, runtime attestation or supplier verification, and it does not validate against an external SBOM / AI-BOM standard.
+
+- **Pure domain** (`server/domain/aiLineage.mjs`):
+  - Read-only inventory built from the QW10–QW20 records. Missing records become explicit UNRESOLVED_REFERENCE placeholders.
+  - Typed relationships and declaration checks: duplicates, invalid types or endpoints, self-references and cycles are refused.
+  - Upstream / downstream traversal that is deterministic, reports cycles without following them, and applies depth / node / edge limits. Hitting a limit or an unavailable source gives INCOMPLETE.
+  - Impact analysis that states only recorded potential dependencies.
+  - AI-BOM content in sections A–F, with canonical JSON, a SHA-256 digest, CSV export and compare. Incompatible versions are refused, and an unavailable source is never reported as removed.
+- **Contract** (`aiLineageContract.mjs`): refuses forged provenance, reference states, digests, verification and actor fields. User declarations are never upgraded to internal-record provenance.
+- **SQLite** (additive, 9 `ai_lineage_*` tables):
+  - Registered components and declared relationships, each with revisions.
+  - Immutable snapshots with component / relationship / source rows, plus submission keys.
+  - Immutability triggers. Cross-system attachment is refused.
+  - The `governance_alerts` CHECK lists are extended with AI_LINEAGE / AI_LINEAGE_RECORD.
+  - Migration verified on a byte-copy of a real QW20 database (10/10, re-run on the final code). An injected failure rolls back completely.
+- **Alerts on the existing QW16 engine:** GMR-LIN-001..003 (category AI_LINEAGE, ruleset `2026.12-qw21.1`). The first 29 rules are pinned by SHA-256 to c095005.
+  - GMR-LIN-001: mandatory reference unresolved.
+  - GMR-LIN-002: mandatory relationship without evidence. Acknowledging or making it optional does not clear it; only same-system SUBMITTED evidence does.
+  - GMR-LIN-003 (INFO): latest COMPLETE snapshot not aligned with the inventory. A tampered or incompatible snapshot never clears it.
+- **Routes:** `/api/registry/systems/{id}/ai-lineage[/components|relationships|lineage|impact|snapshots|compare|monitoring-status[/{id}[/export]]]`. They use the registry loopback / JSON / origin guards.
+- **UI:** the "AI Lineage & AI-BOM" section on the registered-system detail page. It covers:
+  - discovery sources, traceability metrics and a component explorer
+  - registration and declaration forms
+  - lineage viewer (diagram + table) and impact analysis
+  - snapshots: generate, compare and export JSON / CSV
+  - GMR-LIN alerts in the existing register, with focus navigation
+- **Changes to existing tests (extended, not weakened):** rule catalog 29→32; QW20 rule loop bounded to `slice(23, 29)` plus a SHA-256 pin; ruleset id; table inventory +9; lineage tables excluded from QW20 migration sequence / object comparisons.
+- **Tests (run 5):** API 639, Web 229, UI 256 = 1124 (baseline 1074; +50). Typecheck (app/server/test), lint, build, secret scan and `git diff --check` pass. AiLineageBom + AgentRuntimeGovernance UI files passed 3/3 repeated runs.
+- **Chrome:** 62/62 at 1440/820, including the hard restart, exports, traversal and the alert lifecycle.
+- **Flake note:** pre-existing random-port test harness.
+  - Run 4: `controlMappingApi` 409 collision.
+  - Run 5: `governanceAlertApi` hung on port 49666, which is owned by Windows `svchost`. It was killed after diagnosis; the standalone rerun passed 639/639.
+  - Recommended follow-up: move test ports out of the Windows dynamic range and add a fetch timeout.
+- **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW21_verification_evidence\` (`RESULTS_SUMMARY.md`).

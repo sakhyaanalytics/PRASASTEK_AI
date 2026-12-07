@@ -30,6 +30,7 @@ import { DRIFT_MONITORING_SCHEMA, createDriftMonitoringOps } from './sqliteDrift
 import { PERFORMANCE_MONITORING_SCHEMA, createPerformanceMonitoringOps } from './sqlitePerformanceMonitoringOps.mjs';
 import { LLM_RAG_GOVERNANCE_SCHEMA, createLlmRagGovernanceOps } from './sqliteLlmRagGovernanceOps.mjs';
 import { AGENT_RUNTIME_SCHEMA, createAgentRuntimeOps } from './sqliteAgentRuntimeOps.mjs';
+import { AI_LINEAGE_SCHEMA, createAiLineageOps } from './sqliteAiLineageOps.mjs';
 import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
@@ -315,6 +316,10 @@ function migrate(db) {
   // event batches, events, retrospective evaluations, findings and submission keys only. New QUICKWIN-20 rule
   // versions are seeded above (existing ones untouched).
   db.exec(AGENT_RUNTIME_SCHEMA);
+  // QUICKWIN-21: additive — registered lineage components, declared relationships (and their revisions), immutable
+  // AI-BOM snapshots with their component / relationship / source rows and submission keys only. No existing table is
+  // altered; QW10–QW20 records are only read. New QUICKWIN-21 rule versions are seeded above (existing ones untouched).
+  db.exec(AI_LINEAGE_SCHEMA);
 }
 
 /** @param {Record<string, unknown>} row */
@@ -340,9 +345,9 @@ function toRecord(row) {
 const uniqueViolation = (e, column) => e instanceof Error && /UNIQUE constraint failed/i.test(e.message) && e.message.includes(`registered_ai_systems.${column}`);
 
 /**
- * @param {{ filePath: string, capacity: number }} options
+ * @param {{ filePath: string, capacity: number, lineageFaults?: { failSubsystems?: Set<string> } }} options
  */
-export function createSqliteSystemRegistryStore({ filePath, capacity }) {
+export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFaults }) {
   /** @type {DatabaseSync | null} */
   let db = null;
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
@@ -510,9 +515,11 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
   const performanceOps = createPerformanceMonitoringOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const llmRagOps = createLlmRagGovernanceOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
   const agentRuntimeOps = createAgentRuntimeOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError });
+  // QUICKWIN-21: `lineageFaults` exists only for store tests (simulated unreadable discovery sources); the server never sets it.
+  const aiLineageOps = createAiLineageOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError, faults: lineageFaults });
   const alertOps = createGovernanceAlertOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, reviewStateForMonitoring: reviewOps.reviewStateForMonitoring,
     readDriftState: driftOps.driftStateForMonitoring, readPerformanceState: performanceOps.performanceStateForMonitoring,
-    readLlmRagState: llmRagOps.llmRagStateForMonitoring, readAgentRuntimeState: agentRuntimeOps.agentRuntimeStateForMonitoring, StoreError: RegistryStoreError });
+    readLlmRagState: llmRagOps.llmRagStateForMonitoring, readAgentRuntimeState: agentRuntimeOps.agentRuntimeStateForMonitoring, readLineageState: aiLineageOps.lineageStateForMonitoring, StoreError: RegistryStoreError });
 
   return {
     ...reviewOps,
@@ -521,6 +528,7 @@ export function createSqliteSystemRegistryStore({ filePath, capacity }) {
     ...performanceOps,
     ...llmRagOps,
     ...agentRuntimeOps,
+    ...aiLineageOps,
 
     status() {
       if (!available) return { available: false, recordCount: 0 };

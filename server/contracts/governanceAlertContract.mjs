@@ -31,14 +31,14 @@ export const RULESET_ID = 'PRASASTEK-GOV-MON-DEMO';
 // (GMR-RAG-001..003). The seventeen QUICKWIN-16/17/18 rules keep their ids, versions and definitions byte-for-byte.
 // QUICKWIN-20: ruleset extended with six agentic runtime rules (GMR-AGT-001..006). The twenty-three QUICKWIN-16..19
 // rules keep their ids, versions and definitions byte-for-byte.
-export const RULESET_VERSION = '2026.12-qw20.1';
+export const RULESET_VERSION = '2026.12-qw21.1';
 
 export const ALERT_SEVERITIES = Object.freeze(['CRITICAL', 'HIGH', 'WARNING', 'INFO']);
 export const SEVERITY_RANK = Object.freeze({ CRITICAL: 0, HIGH: 1, WARNING: 2, INFO: 3 });
-export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION', 'AGENT_RUNTIME']);
-export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION', 'AGENT_RUNTIME_EVALUATION']);
+export const RULE_CATEGORIES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'COVERAGE', 'MODEL_DRIFT', 'MODEL_PERFORMANCE', 'MODEL_FAIRNESS', 'LLM_EVALUATION', 'RAG_EVALUATION', 'AGENT_RUNTIME', 'AI_LINEAGE']);
+export const SOURCE_TYPES = Object.freeze(['RISK_ASSESSMENT', 'CONTROL_MAPPING', 'EVIDENCE', 'GOVERNANCE_REVIEW', 'REGISTERED_SYSTEM', 'DRIFT_EVALUATION', 'PERFORMANCE_EVALUATION', 'LLM_RAG_EVALUATION', 'AGENT_RUNTIME_EVALUATION', 'AI_LINEAGE_RECORD']);
 export const COVERAGE_CLASSES = Object.freeze(['RECORDED_CONDITION', 'INFORMATIONAL_GAP']);
-export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK', 'RUNTIME_FINDING', 'AGENT_LIMIT']);
+export const CORRELATION_SCOPES = Object.freeze(['SYSTEM', 'SOURCE_RECORD', 'MONITORED_FEATURE', 'MONITORED_METRIC', 'GROUP_COMPARISON', 'EVALUATION_CHECK', 'RUNTIME_FINDING', 'AGENT_LIMIT', 'LINEAGE_RELATIONSHIP', 'LINEAGE_SNAPSHOT']);
 export const CONDITION_STATES = Object.freeze(['ACTIVE', 'CLEARED']);
 export const ACK_STATES = Object.freeze(['UNACKNOWLEDGED', 'ACKNOWLEDGED']);
 /** Derived display status (from condition + acknowledgment). */
@@ -241,11 +241,31 @@ export const MONITORING_RULES = Object.freeze([
     triggerCondition: 'A TRACE_COMPLETENESS finding of a CURRENT evaluation has outcome INSUFFICIENT_EVIDENCE and the evaluated policy revision had alertOnIncompleteTrace enabled.',
     clearCondition: 'Recorded incident: evaluated runs are sealed and findings are immutable. A later complete run never clears it; it stays until acknowledged.',
   }),
+  // ---- QUICKWIN-21: AI lineage & AI-BOM traceability (stored records only — dependency evidence is never verified) ----
+  Object.freeze({
+    ruleId: 'GMR-LIN-001', version: 1, name: 'Mandatory lineage reference unresolved', category: 'AI_LINEAGE', sourceType: 'AI_LINEAGE_RECORD', severity: 'WARNING', correlation: 'LINEAGE_RELATIONSHIP', coverage: 'RECORDED_CONDITION',
+    description: 'A declared lineage relationship marked mandatory points at a component whose internal reference is unresolved or invalid (the identifier does not exist in the expected application table of this AI system). Traceability of the stored records only — not a statement about the deployed system.',
+    triggerCondition: 'An ACTIVE mandatory declared relationship has a target whose reference state is UNRESOLVED_REFERENCE or INVALID_REFERENCE, all registry discovery sources being readable.',
+    clearCondition: 'Clears only when the target resolves to a stored record of this AI system (for example after a component revision corrects the identifier). Retiring the relationship or removing the mandatory flag does not clear an active alert (reported as suspended); an unreadable source never clears it.',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-LIN-002', version: 1, name: 'Mandatory lineage relationship without evidence reference', category: 'AI_LINEAGE', sourceType: 'AI_LINEAGE_RECORD', severity: 'WARNING', correlation: 'LINEAGE_RELATIONSHIP', coverage: 'RECORDED_CONDITION',
+    description: 'A declared lineage relationship marked mandatory has no reference to a SUBMITTED evidence record of the same AI system. An evidence reference is recorded, not verified: it does not prove the dependency exists.',
+    triggerCondition: 'An ACTIVE mandatory declared relationship has no evidence reference, or its referenced evidence record is not SUBMITTED.',
+    clearCondition: 'Clears only when a relationship revision references a SUBMITTED evidence record of this AI system. Retiring the relationship or removing the mandatory flag does not clear an active alert (reported as suspended).',
+  }),
+  Object.freeze({
+    ruleId: 'GMR-LIN-003', version: 1, name: 'Latest AI-BOM snapshot not aligned with current records', category: 'AI_LINEAGE', sourceType: 'AI_LINEAGE_RECORD', severity: 'INFO', correlation: 'LINEAGE_SNAPSHOT', coverage: 'INFORMATIONAL_GAP',
+    description: 'Technical AI components (AI-BOM section B) recorded now differ from the latest COMPLETE AI-BOM snapshot of the current generation method (added, no longer recorded, or a changed revision / digest / declared version). Informational: a new snapshot may be generated; nothing is regenerated automatically.',
+    triggerCondition: 'The latest COMPLETE snapshot differs from the current inventory for technical components of sources readable at both times.',
+    clearCondition: 'Clears when the latest COMPLETE snapshot matches the current technical components (for example after a new snapshot is generated). An unreadable source or a snapshot failing digest verification never clears it.',
+  }),
 ]);
 export const DRIFT_RULE_IDS = Object.freeze(['GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004']);
 export const PERFORMANCE_RULE_IDS = Object.freeze(['GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003']);
 export const LLM_RAG_RULE_IDS = Object.freeze(['GMR-LLM-001', 'GMR-LLM-002', 'GMR-LLM-003', 'GMR-RAG-001', 'GMR-RAG-002', 'GMR-RAG-003']);
 export const AGENT_RULE_IDS = Object.freeze(['GMR-AGT-001', 'GMR-AGT-002', 'GMR-AGT-003', 'GMR-AGT-004', 'GMR-AGT-005', 'GMR-AGT-006']);
+export const LINEAGE_RULE_IDS = Object.freeze(['GMR-LIN-001', 'GMR-LIN-002', 'GMR-LIN-003']);
 export const RULE_IDS = Object.freeze(MONITORING_RULES.map((r) => r.ruleId));
 /** @param {string} id */
 export const ruleById = (id) => MONITORING_RULES.find((r) => r.ruleId === id) ?? null;
@@ -267,7 +287,7 @@ export const ALERT_PROVENANCE = Object.freeze({
   label: 'Governance Alerts',
   storage: 'local-sqlite-database',
   durability: 'Alert state changes and their history events are written in one transaction to the local SQLite registry database and retained across API restarts.',
-  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Agentic runtime rules read stored findings of CURRENT retrospective evaluations of recorded agent traces only (no agent, tool or model is executed; WOULD_BLOCK is a retrospective policy outcome, not an enforcement action; approval claims are never verified). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
+  limitations: 'Alerts are derived from stored application records by a small internal demonstration rule set. Risk assessments are read from the separate assessment-history database immediately before, and re-checked inside, the registry transaction — not one atomic snapshot across both files. Drift rules read stored drift results only (datasets are evaluated once, when a monitoring window is submitted). Performance and fairness rules read stored evaluation findings only (labelled datasets are evaluated once, when an evaluation window is submitted). LLM & RAG rules read stored test-case findings of CURRENT evaluations only (recorded executions are evaluated once, when submitted; no model is invoked). Agentic runtime rules read stored findings of CURRENT retrospective evaluations of recorded agent traces only (no agent, tool or model is executed; WOULD_BLOCK is a retrospective policy outcome, not an enforcement action; approval claims are never verified). AI lineage rules read declared lineage relationships, registered components and stored AI-BOM snapshots only (references are checked for existence in this database; dependency evidence is recorded, never verified). Acknowledgments are local notes by an unverified actor and are not remediation. Ordinary SQLite history: not tamper-proof or audit-certified.',
 });
 
 // ---- bounds -------------------------------------------------------------------------------------

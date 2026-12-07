@@ -236,6 +236,21 @@ export function providerState(provider, systemId) {
   if (!Array.isArray(results) || !results.every((r) => r !== null && typeof r === 'object' && !Array.isArray(r))) return { available: false, results: [] };
   return { available: true, results };
 }
+/**
+ * QUICKWIN-21: the lineage provider additionally reports the latest COMPLETE AI-BOM snapshot alignment (null when no
+ * snapshot exists). Same fail-closed rules: anything malformed is unavailable.
+ * @param {((systemId: string) => unknown) | undefined} provider @param {string} systemId
+ * @returns {{ available: boolean, results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean }}
+ */
+export function lineageProviderState(provider, systemId) {
+  if (typeof provider !== 'function') return { available: false, results: [], snapshot: null };
+  let state;
+  try { state = provider(systemId); } catch { return { available: false, results: [], snapshot: null }; }
+  const base = providerState(() => state, systemId);
+  const snapshot = state !== null && typeof state === 'object' ? /** @type {any} */ (state).snapshot : undefined;
+  if (!base.available || !(snapshot === null || (typeof snapshot === 'object' && !Array.isArray(snapshot) && Array.isArray(snapshot.diffs)))) return { available: false, results: [], snapshot: null };
+  return { available: true, results: base.results, snapshot, snapshotUnevaluable: /** @type {any} */ (state).snapshotUnevaluable === true };
+}
 
 /**
  * @param {{
@@ -248,10 +263,11 @@ export function providerState(provider, systemId) {
  *   readPerformanceState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readLlmRagState?: (systemId: string) => { results: Array<Record<string, any>> },
  *   readAgentRuntimeState?: (systemId: string) => { results: Array<Record<string, any>> },
+ *   readLineageState?: (systemId: string) => { results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean },
  *   StoreError: new (code: 'UNAVAILABLE' | 'INVALID_RECORD' | 'WRITE_FAILED') => Error,
  * }} deps
  */
-export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, StoreError }) {
+export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readRegistryContext, reviewStateForMonitoring, readDriftState, readPerformanceState, readLlmRagState, readAgentRuntimeState, readLineageState, StoreError }) {
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
   let s = {};
   const st = () => {
@@ -335,7 +351,9 @@ export function createGovernanceAlertOps({ getDb, isAvailable, rollback, readReg
           const llmRag = providerState(readLlmRagState, systemId);
           // QUICKWIN-20: stored agentic runtime findings of CURRENT retrospective evaluations only (same rules).
           const agentRuntime = providerState(readAgentRuntimeState, systemId);
-          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime };
+          // QUICKWIN-21: declared lineage relationship conditions and AI-BOM snapshot alignment (same rules).
+          const aiLineage = lineageProviderState(readLineageState, systemId);
+          return { systemId, registry, reviews, drift, performance, llmRag, agentRuntime, aiLineage };
         });
         const { alerts, unreadable } = allAlerts();
         if (unreadable) throw new StoreError('UNAVAILABLE');

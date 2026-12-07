@@ -21,16 +21,25 @@ test('rule catalog: stable ids, versions, required fields; no compliance claim',
   // (third pin: SHA-256 of the seventeen definitions at QUICKWIN-18 commit b48a76e).
   // QUICKWIN-20 adds six agentic runtime rules; the twenty-three QUICKWIN-16..19 rules stay byte-for-byte identical
   // (fourth pin: SHA-256 of the twenty-three definitions at QUICKWIN-19 commit 4aa8345).
+  // QUICKWIN-21 adds three AI lineage rules; the twenty-nine QUICKWIN-16..20 rules stay byte-for-byte identical
+  // (fifth pin: SHA-256 of the twenty-nine definitions at QUICKWIN-20 commit c095005).
   assert.deepEqual(RULE_IDS, ['GMR-RISK-001', 'GMR-RISK-002', 'GMR-CTRL-001', 'GMR-EVID-001', 'GMR-REVW-001', 'GMR-REVW-002', 'GMR-COV-001', 'GMR-COV-002',
     'GMR-DRFT-001', 'GMR-DRFT-002', 'GMR-DRFT-003', 'GMR-DRFT-004', 'GMR-PERF-001', 'GMR-PERF-002', 'GMR-FAIR-001', 'GMR-FAIR-002', 'GMR-FAIR-003',
     'GMR-LLM-001', 'GMR-LLM-002', 'GMR-LLM-003', 'GMR-RAG-001', 'GMR-RAG-002', 'GMR-RAG-003',
-    'GMR-AGT-001', 'GMR-AGT-002', 'GMR-AGT-003', 'GMR-AGT-004', 'GMR-AGT-005', 'GMR-AGT-006']);
+    'GMR-AGT-001', 'GMR-AGT-002', 'GMR-AGT-003', 'GMR-AGT-004', 'GMR-AGT-005', 'GMR-AGT-006',
+    'GMR-LIN-001', 'GMR-LIN-002', 'GMR-LIN-003']);
   assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 8))).digest('hex'), '9fdd3b861d485599035f8b89fa4f6fa0d23286ab381d942e04f0fedb436c4655');
   assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 12))).digest('hex'), '4492eb06fa32eb29578c4c82e9c69c7375ab4330515988112ed6f515c7b1c9ee');
   assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 17))).digest('hex'), '2dc75be1585e531a0feb772814404808b0015ebcb82a61fe6159cc520c6c4a85');
   assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 23))).digest('hex'), '1939e5071e252b195c8af6f7fb3765d3650d88a4d6fbdcd2ab908383a4301cbc');
-  assert.match(RULESET_VERSION, /qw20/);
-  for (const r of MONITORING_RULES.slice(23)) {
+  assert.equal(createHash('sha256').update(JSON.stringify(MONITORING_RULES.slice(0, 29))).digest('hex'), '0d323d4b41f299472c7556b47fff7d8e5d0279f37c83d96138267e2d8b06c993');
+  assert.equal(RULESET_VERSION, '2026.12-qw21.1');
+  for (const r of MONITORING_RULES.slice(29)) {
+    assert.equal(r.category, 'AI_LINEAGE', r.ruleId); assert.equal(r.sourceType, 'AI_LINEAGE_RECORD'); assert.match(r.ruleId, /^GMR-LIN-00[1-3]$/); assert.equal(r.version, 1);
+    assert.match(r.clearCondition, /does not clear|never clears?/); assert.doesNotMatch(`${r.name} ${r.description}`, /Certified|\bCompliant\b|Verified Supply Chain|Approved|tamper-proof/i);
+  }
+  assert.deepEqual(MONITORING_RULES.slice(29).map((r) => [r.severity, r.correlation, r.coverage]), [['WARNING', 'LINEAGE_RELATIONSHIP', 'RECORDED_CONDITION'], ['WARNING', 'LINEAGE_RELATIONSHIP', 'RECORDED_CONDITION'], ['INFO', 'LINEAGE_SNAPSHOT', 'INFORMATIONAL_GAP']]);
+  for (const r of MONITORING_RULES.slice(23, 29)) {
     assert.equal(r.category, 'AGENT_RUNTIME', r.ruleId); assert.equal(r.sourceType, 'AGENT_RUNTIME_EVALUATION'); assert.match(r.ruleId, /^GMR-AGT-00[1-6]$/);
     assert.match(r.clearCondition, /never clear/); assert.doesNotMatch(r.description + r.name, /Agent Approved|Certified|Authorized|Safe for Production|tamper-proof/i);
   }

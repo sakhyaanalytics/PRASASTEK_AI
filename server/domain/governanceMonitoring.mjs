@@ -13,11 +13,12 @@
  *   - a recurring condition re-activates the same record (occurrence + 1, acknowledgment reset);
  *   - change detection uses source identifiers and revisions, never timestamps alone.
  */
-import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
+import { MONITORING_RULES, ruleById, correlationKey, alertStatus, CONTEXT_FINDINGS_MAX, CONTEXT_CHANGES_MAX, DRIFT_RULE_IDS, PERFORMANCE_RULE_IDS, LLM_RAG_RULE_IDS, AGENT_RULE_IDS, LINEAGE_RULE_IDS } from '../contracts/governanceAlertContract.mjs';
 import { deriveContextStatus, REVIEW_REQUIRED_STATUSES } from '../contracts/controlMappingContract.mjs';
 import { buildReviewContext, compareReviewContexts } from '../contracts/governanceReviewContract.mjs';
 
 const FAILED_INTEGRITY = ['MISMATCH', 'ARTIFACT_MISSING'];
+const LIN_NOTE = 'Traceability of stored records only: references are checked for existence in this database, dependency evidence is recorded but not verified, and nothing here is a compliance or certification statement.';
 const BASELINED_OPEN_REVIEW = ['SUBMITTED', 'IN_REVIEW', 'CHANGES_REQUESTED'];
 
 /** Small deterministic digest (FNV-1a, 32-bit) used only to keep source revisions bounded. @param {string} s */
@@ -111,6 +112,7 @@ const LLM_INTERPRETATION = Object.freeze({
  *   performance?: { available: boolean, results: Array<Record<string, any>> },
  *   llmRag?: { available: boolean, results: Array<Record<string, any>> },
  *   agentRuntime?: { available: boolean, results: Array<Record<string, any>> },
+ *   aiLineage?: { available: boolean, results: Array<Record<string, any>>, snapshot: Record<string, any> | null, snapshotUnevaluable?: boolean },
  * }} SystemSnapshot
  * @typedef {{ correlationKey: string, systemId: string, ruleId: string, ruleVersion: number, severity: string, category: string, sourceType: string,
  *   sourceRecordId: string, sourceRevision: string, title: string, description: string, context: Record<string, any> }} Condition
@@ -344,6 +346,39 @@ export function evaluateConditions(snapshots) {
             actorAgentKey: f.agentKey ?? null, ruleRef: String(f.ruleRef), measured: f.measured ?? null, threshold: f.threshold ?? null, thresholdUnit: f.thresholdUnit ?? null, traceState: String(f.traceState),
             eventsSha256: String(f.eventsSha256), calculationVersion: String(f.calculationVersion), evaluatedAt: String(f.evaluatedAt), interpretation: AGT_NOTE,
             ...(isLimit ? { checkCurrentlyConfigured: f.checkCurrentlyConfigured ?? null } : {}) });
+      }
+    }
+
+    // QUICKWIN-21 GMR-LIN-001..003 — declared lineage relationships and the latest COMPLETE AI-BOM snapshot. The
+    // provider fails closed (unreadable / truncated registry source ⇒ rules skipped, alerts kept). Once an alert is
+    // active, retiring the relationship or clearing its mandatory flag keeps the condition reported ("suspended"):
+    // only a resolved target / a SUBMITTED evidence reference / an aligned snapshot clears it.
+    const ln = s.aiLineage;
+    if (!ln || !ln.available) skip(s, [...LINEAGE_RULE_IDS]);
+    else {
+      for (const r of ln.results) {
+        records++;
+        const ctx = { aiSystemId: sys.id, relationshipId: String(r.relationshipId), relationshipRevision: Number(r.revision), relationshipType: String(r.relationshipType), sourceKey: String(r.sourceKey),
+          targetKey: String(r.targetKey), relationshipStatus: String(r.status), mandatory: r.mandatory === true, suspended: r.suspended === true, provenanceType: String(r.provenanceType),
+          targetReferenceState: String(r.targetState), targetCategory: r.targetCategory ?? null, evidenceId: r.evidenceId ?? null, evidenceStatus: r.evidenceStatus ?? null, dependencyEvidence: 'NOT_VERIFIED', interpretation: LIN_NOTE };
+        const sus = r.suspended ? '|suspended' : '';
+        const label = `${clip(r.relationshipType, 40)} ${clip(r.sourceKey, 80)} → ${clip(r.targetKey, 80)}`;
+        if (r.lin001) add('GMR-LIN-001', s, String(r.relationshipId), String(r.relationshipId), `r${r.revision}:${r.targetState}${sus}`, `Mandatory lineage reference unresolved: ${label}`,
+          `Declared relationship ${r.relationshipId} (revision ${r.revision}${r.suspended ? `, now ${r.status === 'ACTIVE' ? 'not mandatory' : 'retired'} — alert kept until the reference resolves` : ''}) targets a component whose reference state is ${r.targetState}. ${LIN_NOTE}`, ctx);
+        if (r.lin002) add('GMR-LIN-002', s, String(r.relationshipId), String(r.relationshipId), `r${r.revision}:${r.evidenceId ?? 'none'}:${r.evidenceStatus ?? 'none'}${sus}`, `Mandatory lineage relationship without evidence reference: ${label}`,
+          `Declared relationship ${r.relationshipId} (revision ${r.revision}) ${r.evidenceId ? `references evidence ${r.evidenceId} with status ${r.evidenceStatus ?? 'not found for this AI system'}` : 'references no evidence record'}; a SUBMITTED evidence reference of this AI system is expected for a mandatory relationship. ${LIN_NOTE}`, ctx);
+      }
+      const snap = ln.snapshot;
+      if (ln.snapshotUnevaluable) skip(s, ['GMR-LIN-003']);
+      if (snap) {
+        records++;
+        if (Number(snap.diffCount) > 0) {
+          const diffs = /** @type {Array<Record<string, any>>} */ (snap.diffs);
+          add('GMR-LIN-003', s, sys.id, String(snap.snapshotId), `${snap.snapshotId}:${snap.diffCount}:${shortDigest(JSON.stringify(diffs))}`, `AI-BOM snapshot v${snap.snapshotVersion} of ${sys.name} is not aligned with current records`,
+            `Snapshot ${snap.snapshotId} (version ${snap.snapshotVersion}, generated ${snap.generatedAt}) differs from the current inventory in ${snap.diffCount} technical component(s). A new snapshot may be generated; nothing is regenerated automatically. ${LIN_NOTE}`,
+            { aiSystemId: sys.id, snapshotId: String(snap.snapshotId), snapshotVersion: Number(snap.snapshotVersion), contentSha256: String(snap.contentSha256), differenceCount: Number(snap.diffCount),
+              differences: diffs.slice(0, CONTEXT_CHANGES_MAX), interpretation: LIN_NOTE });
+        }
       }
     }
   }

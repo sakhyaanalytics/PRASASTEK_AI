@@ -160,7 +160,7 @@ test('end-to-end performance & fairness monitoring: real metrics, QW16 alerts, a
   assert.deepEqual(Buffer.from(await dl.arrayBuffer()), TXT, 'evidence bytes unchanged');
   const stateAfter = (await call(base, '/state')).body;
   assert.deepEqual(stateAfter.systems, stateBefore.systems, 'Governance Pulse fixtures unchanged'); assert.deepEqual(stateAfter.evidence, stateBefore.evidence);
-  assert.equal((await call(base, '/governance/monitoring/rules')).body.rulesetVersion, '2026.12-qw20.1'); // QUICKWIN-19 / QUICKWIN-20 extend the ruleset (the earlier rule definitions are pinned unchanged)
+  assert.equal((await call(base, '/governance/monitoring/rules')).body.rulesetVersion, '2026.12-qw21.1'); // QUICKWIN-19 / QUICKWIN-20 / QUICKWIN-21 extend the ruleset (the earlier rule definitions are pinned unchanged)
 
   // 7. Hard kill, connection refused, restart on the same files: everything recovered.
   const ovBefore = (await call(base, pm(sys.id))).body;
