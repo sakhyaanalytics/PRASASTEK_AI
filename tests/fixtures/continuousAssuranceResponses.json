@@ -1,0 +1,4294 @@
+{
+ "overview": {
+  "registeredSystemsNow": 1,
+  "recentEvaluations": [
+   {
+    "evaluationId": "CAE-C2687786A41C2956",
+    "scope": {
+     "kind": "ENTERPRISE",
+     "systemId": null,
+     "key": "ENTERPRISE"
+    },
+    "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+    "evaluatedAt": "2026-12-07T23:31:13.212Z",
+    "health": "COMPLETE",
+    "declaredEvaluator": "Synthetic Analyst",
+    "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "observationCount": 15,
+    "counts": {
+     "total": 15,
+     "attention": 3,
+     "byCategory": {
+      "DOCUMENTED": 1,
+      "GAP_RECORDED": 2,
+      "OPEN_CONCERN": 1,
+      "REVIEW_REQUIRED": 0,
+      "NOT_APPLICABLE_RECORDED": 1,
+      "NOT_DETERMINED": 10,
+      "SOURCE_UNAVAILABLE": 0
+     },
+     "byDomain": {
+      "A": 1,
+      "B": 2,
+      "C": 1,
+      "D": 1,
+      "E": 3,
+      "F": 2,
+      "G": 1,
+      "H": 1,
+      "I": 1,
+      "J": 1,
+      "K": 1
+     }
+    },
+    "previousEvaluationId": "CAE-B27B9766BB4C5241",
+    "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+    "immutable": true
+   },
+   {
+    "evaluationId": "CAE-B27B9766BB4C5241",
+    "scope": {
+     "kind": "ENTERPRISE",
+     "systemId": null,
+     "key": "ENTERPRISE"
+    },
+    "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+    "evaluatedAt": "2026-12-07T23:31:13.185Z",
+    "health": "COMPLETE",
+    "declaredEvaluator": "Synthetic Analyst",
+    "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "observationCount": 15,
+    "counts": {
+     "total": 15,
+     "attention": 3,
+     "byCategory": {
+      "DOCUMENTED": 1,
+      "GAP_RECORDED": 2,
+      "OPEN_CONCERN": 1,
+      "REVIEW_REQUIRED": 0,
+      "NOT_APPLICABLE_RECORDED": 1,
+      "NOT_DETERMINED": 10,
+      "SOURCE_UNAVAILABLE": 0
+     },
+     "byDomain": {
+      "A": 1,
+      "B": 2,
+      "C": 1,
+      "D": 1,
+      "E": 3,
+      "F": 2,
+      "G": 1,
+      "H": 1,
+      "I": 1,
+      "J": 1,
+      "K": 1
+     }
+    },
+    "previousEvaluationId": null,
+    "contentSha256": "5450f1b5dc63b70c48bbc9924a805378024cd87acf8927b443795aca4740970b",
+    "immutable": true
+   }
+  ],
+  "totalEvaluations": 2,
+  "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+  "checkCount": 19,
+  "limitations": [
+   "An evaluation reads the records available at the moment it runs. Historical point-in-time reconstruction is not supported; earlier states are only those preserved in earlier snapshots.",
+   "QW12 risk assessments are stored in a separate local database and are read immediately before the registry snapshot, not inside the same transaction.",
+   "Source freshness compares the pinned revision / digest of each referenced record with its current value. Records created after an evaluation are only detected by re-evaluating (the snapshot boundary shows where new records exist).",
+   "Freshness is not evidence adequacy. No freshness window is invented: where a source has no freshness policy, its recorded date is shown and adequacy is not determined.",
+   "Recorded digests are those stored by the source module (e.g. QW14 evidence SHA-256 at submission, QW21 AI-BOM content SHA-256). QW26 does not re-hash source bytes and does not claim cryptographic verification of them.",
+   "Owners, evaluators, reviewers and assignees are declared text; no identity, tenant or decision authority is verified.",
+   "Bounded reads: at most 100 AI systems per evaluation and 50 subjects per check and system. Truncation is recorded as a limitation of the evaluation.",
+   "The local SQLite history is append-only by triggers but is not tamper-proof against direct file access."
+  ],
+  "methods": {
+   "health": "COMPLETE: every planned source area was read and every check ran. PARTIAL: at least one source area could not be read; affected checks report SOURCE_UNAVAILABLE. FAILED: the registry (the population) could not be read; no observation was produced. COMPLETE is not a statement that the enterprise is compliant, safe or risk-free.",
+   "identity": "An observation identity is the check, the AI system (or enterprise) and the subject record. Snapshots are compared by identity; a fingerprint over the category, condition, applicability and pinned source tokens detects change.",
+   "metrics": "Metrics are counts with their population (\"n of d\"). A metric with an empty population is NOT_DETERMINED. No composite score is computed.",
+   "comparison": "Two evaluations are directly comparable only when their scopes and check-set versions are equal. A condition that disappears is reported as \"Condition no longer observed in this evaluation\", never as remediated."
+  },
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated.",
+  "state": "EVALUATED",
+  "latestEnterpriseEvaluation": {
+   "evaluationId": "CAE-C2687786A41C2956",
+   "scope": {
+    "kind": "ENTERPRISE",
+    "systemId": null,
+    "key": "ENTERPRISE"
+   },
+   "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+   "evaluatedAt": "2026-12-07T23:31:13.212Z",
+   "health": "COMPLETE",
+   "declaredEvaluator": "Synthetic Analyst",
+   "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "observationCount": 15,
+   "counts": {
+    "total": 15,
+    "attention": 3,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 2,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 10,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "byDomain": {
+     "A": 1,
+     "B": 2,
+     "C": 1,
+     "D": 1,
+     "E": 3,
+     "F": 2,
+     "G": 1,
+     "H": 1,
+     "I": 1,
+     "J": 1,
+     "K": 1
+    }
+   },
+   "previousEvaluationId": "CAE-B27B9766BB4C5241",
+   "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "immutable": true,
+   "integrity": {
+    "storedSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+    "recomputedSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+    "matches": true,
+    "algorithm": "SHA-256 over the canonical JSON of the stored snapshot rows"
+   },
+   "boundarySinceEvaluation": {
+    "tablesWithNewRecords": [],
+    "note": "No source table received new records since the evaluation (updates to existing records are shown by source freshness)."
+   },
+   "sourceHealth": [
+    {
+     "sourceArea": "AGENT_RUNTIME",
+     "module": "QW20",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Agent runtime evaluations"
+    },
+    {
+     "sourceArea": "CONTROL_MAPPINGS",
+     "module": "QW13",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Control catalog and risk-to-control mappings"
+    },
+    {
+     "sourceArea": "DRIFT",
+     "module": "QW17",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Drift monitoring evaluations"
+    },
+    {
+     "sourceArea": "EVIDENCE",
+     "module": "QW14",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Evidence records and metadata"
+    },
+    {
+     "sourceArea": "GOVERNANCE_REVIEWS",
+     "module": "QW15",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Governance reviews and recorded outcomes"
+    },
+    {
+     "sourceArea": "INCIDENTS",
+     "module": "QW24",
+     "state": "AVAILABLE",
+     "recordsRead": 1,
+     "detail": null,
+     "label": "AI incidents and response actions"
+    },
+    {
+     "sourceArea": "LINEAGE",
+     "module": "QW21",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "AI lineage and AI-BOM snapshots"
+    },
+    {
+     "sourceArea": "LLM_RAG",
+     "module": "QW19",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "LLM and RAG evaluations"
+    },
+    {
+     "sourceArea": "MONITORING",
+     "module": "QW16",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Governance monitoring runs and alerts"
+    },
+    {
+     "sourceArea": "OPERATING_MODEL",
+     "module": "QW25",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Operating model accountability, escalations and follow-up actions"
+    },
+    {
+     "sourceArea": "PERFORMANCE",
+     "module": "QW18",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Performance and fairness evaluations"
+    },
+    {
+     "sourceArea": "REGISTRY",
+     "module": "QW10–QW11",
+     "state": "AVAILABLE",
+     "recordsRead": 1,
+     "detail": null,
+     "label": "AI system registry and ownership"
+    },
+    {
+     "sourceArea": "REGULATORY",
+     "module": "QW23",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Regulatory applicability records"
+    },
+    {
+     "sourceArea": "RISK_HISTORY",
+     "module": "QW12",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Risk assessment history (separate local database)"
+    },
+    {
+     "sourceArea": "THIRD_PARTY",
+     "module": "QW22",
+     "state": "AVAILABLE",
+     "recordsRead": 0,
+     "detail": null,
+     "label": "Supplier dependencies and assessments"
+    }
+   ]
+  },
+  "metrics": {
+   "systemsEvaluated": {
+    "count": 1,
+    "denominator": 1,
+    "population": "Registered AI systems in the evaluation scope (evaluated of registered).",
+    "value": "1 of 1"
+   },
+   "systemsWithOwner": {
+    "count": 1,
+    "denominator": 1,
+    "population": "Evaluated systems with a recorded QW11 owner.",
+    "value": "1 of 1"
+   },
+   "systemsWithRiskAssessment": {
+    "count": 0,
+    "denominator": 1,
+    "population": "Evaluated systems with a stored QW12 risk assessment.",
+    "value": "0 of 1"
+   },
+   "applicableMappingsWithEvidence": {
+    "count": 0,
+    "denominator": 0,
+    "population": "Control mappings recorded APPLICABLE that have available linked evidence.",
+    "value": "NOT_DETERMINED",
+    "notDeterminedReason": "The population is empty."
+   },
+   "openConcerns": {
+    "count": 1,
+    "denominator": 15,
+    "population": "Observations in this evaluation recorded as an open concern.",
+    "value": "1 of 15"
+   },
+   "openIncidents": {
+    "count": 1,
+    "denominator": 1,
+    "population": "Recorded AI incidents in scope that are not closed.",
+    "value": "1 of 1"
+   },
+   "openEscalations": {
+    "count": 0,
+    "denominator": 0,
+    "population": "Recorded governance escalations in scope that are not closed.",
+    "value": "NOT_DETERMINED",
+    "notDeterminedReason": "The population is empty."
+   },
+   "sourcesUnavailable": {
+    "count": 0,
+    "denominator": 15,
+    "population": "Planned source areas that could not be read in this evaluation.",
+    "value": "0 of 15"
+   },
+   "attentionRequired": {
+    "count": 3,
+    "denominator": 15,
+    "population": "Observations needing human review (gap recorded, open concern or review required).",
+    "value": "3 of 15"
+   },
+   "notDetermined": {
+    "count": 10,
+    "denominator": 15,
+    "population": "Observations whose applicability or condition could not be determined from recorded facts.",
+    "value": "10 of 15"
+   }
+  },
+  "coverage": [
+   {
+    "domain": "A",
+    "title": "AI inventory and ownership",
+    "checks": [
+     "CA-A-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 0,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 1,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "1 of 1"
+    }
+   },
+   {
+    "domain": "B",
+    "title": "Risk governance",
+    "checks": [
+     "CA-B-01",
+     "CA-B-02"
+    ],
+    "observations": 2,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 1,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 1,
+    "documented": {
+     "count": 0,
+     "denominator": 2,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 2"
+    }
+   },
+   {
+    "domain": "C",
+    "title": "Controls and supporting evidence",
+    "checks": [
+     "CA-C-01",
+     "CA-C-02"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "D",
+    "title": "Governance review and oversight",
+    "checks": [
+     "CA-D-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "E",
+    "title": "Monitoring and performance observations",
+    "checks": [
+     "CA-E-01",
+     "CA-E-02",
+     "CA-E-03"
+    ],
+    "observations": 3,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 3,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 3,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 3"
+    }
+   },
+   {
+    "domain": "F",
+    "title": "LLM / RAG and agentic governance",
+    "checks": [
+     "CA-F-01",
+     "CA-F-02"
+    ],
+    "observations": 2,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 1,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 0,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 1,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "G",
+    "title": "Lineage, dependencies and AI-BOM",
+    "checks": [
+     "CA-G-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "H",
+    "title": "Third-party AI oversight",
+    "checks": [
+     "CA-H-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "I",
+    "title": "Regulatory traceability",
+    "checks": [
+     "CA-I-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "J",
+    "title": "Incident management and follow-up",
+    "checks": [
+     "CA-J-01",
+     "CA-J-02"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 0,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 1,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "K",
+    "title": "Operating-model accountability",
+    "checks": [
+     "CA-K-01",
+     "CA-K-02",
+     "CA-K-03"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   }
+  ],
+  "changesSincePrevious": {
+   "previousEvaluationId": "CAE-B27B9766BB4C5241",
+   "comparability": "DIRECTLY_COMPARABLE",
+   "byPrimary": {
+    "NEWLY_OBSERVED_ISSUE": 0,
+    "ISSUE_STILL_PRESENT": 3,
+    "CONDITION_NO_LONGER_OBSERVED": 0,
+    "OBSERVATION_STATE_CHANGED": 0,
+    "SOURCE_REFERENCE_CHANGED": 0,
+    "EVIDENCE_REVISION_CHANGED": 0,
+    "APPLICABILITY_CHANGED": 0,
+    "SOURCE_BECAME_UNAVAILABLE": 0,
+    "SOURCE_AVAILABILITY_RESTORED": 0,
+    "NEW_OBSERVATION": 0,
+    "OBSERVATION_NOT_PRESENT": 0,
+    "UNCHANGED": 12
+   },
+   "comparabilityLimitations": []
+  },
+  "attention": [
+   {
+    "observationId": "CAO-07CE7551A8C80B84",
+    "checkId": "CA-J-01",
+    "domain": "J",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "INCIDENT",
+    "subjectId": "INC-6AD0A1B3CAD74DE5",
+    "category": "OPEN_CONCERN",
+    "condition": "OPEN_REPORTED",
+    "rationale": "Incident \"Synthetic incident\" is REPORTED (severity UNDETERMINED, no owner declared)."
+   },
+   {
+    "observationId": "CAO-B0EB7D2F75B01D61",
+    "checkId": "CA-B-01",
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "GAP_RECORDED",
+    "condition": "NO_ASSESSMENT",
+    "rationale": "No QW12 risk assessment is stored for this registered system."
+   },
+   {
+    "observationId": "CAO-09169030F16139BC",
+    "checkId": "CA-F-01",
+    "domain": "F",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "GAP_RECORDED",
+    "condition": "APPLICABLE_NOT_EVALUATED",
+    "rationale": "The recorded system type is GENERATIVE_AI_LLM, but no current LLM / RAG evaluation is recorded."
+   }
+  ],
+  "attentionTotal": 3
+ },
+ "evaluate": {
+  "replayed": false,
+  "evaluationId": "CAE-C2687786A41C2956",
+  "evaluation": {
+   "evaluationId": "CAE-C2687786A41C2956",
+   "scope": {
+    "kind": "ENTERPRISE",
+    "systemId": null,
+    "key": "ENTERPRISE"
+   },
+   "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+   "methodVersion": "continuous-assurance-v1",
+   "requestedAt": "2026-12-07T23:31:13.212Z",
+   "evaluatedAt": "2026-12-07T23:31:13.212Z",
+   "asOfDate": "2026-12-07",
+   "declaredEvaluator": "Synthetic Analyst",
+   "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "note": null,
+   "health": "COMPLETE",
+   "systemsInScope": 1,
+   "systemsEvaluated": 1,
+   "observationCount": 15,
+   "counts": {
+    "total": 15,
+    "attention": 3,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 2,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 10,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "byDomain": {
+     "A": 1,
+     "B": 2,
+     "C": 1,
+     "D": 1,
+     "E": 3,
+     "F": 2,
+     "G": 1,
+     "H": 1,
+     "I": 1,
+     "J": 1,
+     "K": 1
+    }
+   },
+   "limitations": [],
+   "snapshotBoundary": {
+    "registered_ai_systems": 1,
+    "registered_ai_system_changes": 0,
+    "governance_control_mappings": 0,
+    "evidence_records": 0,
+    "evidence_events": 0,
+    "governance_reviews": 0,
+    "governance_monitoring_runs": 0,
+    "governance_alerts": 0,
+    "drift_monitoring_windows": 0,
+    "performance_evaluation_windows": 0,
+    "llm_rag_evaluations": 0,
+    "agent_rt_evaluations": 0,
+    "ai_lineage_components": 0,
+    "ai_lineage_bom_snapshots": 0,
+    "tpr_dependencies": 0,
+    "tpr_assessment_revisions": 0,
+    "rcw_applicability": 0,
+    "inc_incidents": 1,
+    "inc_actions": 0,
+    "gom_assignments": 0,
+    "gom_escalations": 0,
+    "gom_actions": 0,
+    "gom_events": 0
+   },
+   "previousEvaluationId": "CAE-B27B9766BB4C5241",
+   "observationsSha256": "27abb71426a242cecb1cda2a6cb2d95010a8b0daabb8c7d9f93cad5aef628b48",
+   "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "complianceDetermination": "NOT_PERFORMED",
+   "immutable": true
+  },
+  "sourceHealth": [
+   {
+    "sourceArea": "AGENT_RUNTIME",
+    "module": "QW20",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Agent runtime evaluations"
+   },
+   {
+    "sourceArea": "CONTROL_MAPPINGS",
+    "module": "QW13",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Control catalog and risk-to-control mappings"
+   },
+   {
+    "sourceArea": "DRIFT",
+    "module": "QW17",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Drift monitoring evaluations"
+   },
+   {
+    "sourceArea": "EVIDENCE",
+    "module": "QW14",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Evidence records and metadata"
+   },
+   {
+    "sourceArea": "GOVERNANCE_REVIEWS",
+    "module": "QW15",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Governance reviews and recorded outcomes"
+   },
+   {
+    "sourceArea": "INCIDENTS",
+    "module": "QW24",
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "label": "AI incidents and response actions"
+   },
+   {
+    "sourceArea": "LINEAGE",
+    "module": "QW21",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "AI lineage and AI-BOM snapshots"
+   },
+   {
+    "sourceArea": "LLM_RAG",
+    "module": "QW19",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "LLM and RAG evaluations"
+   },
+   {
+    "sourceArea": "MONITORING",
+    "module": "QW16",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Governance monitoring runs and alerts"
+   },
+   {
+    "sourceArea": "OPERATING_MODEL",
+    "module": "QW25",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Operating model accountability, escalations and follow-up actions"
+   },
+   {
+    "sourceArea": "PERFORMANCE",
+    "module": "QW18",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Performance and fairness evaluations"
+   },
+   {
+    "sourceArea": "REGISTRY",
+    "module": "QW10–QW11",
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "label": "AI system registry and ownership"
+   },
+   {
+    "sourceArea": "REGULATORY",
+    "module": "QW23",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Regulatory applicability records"
+   },
+   {
+    "sourceArea": "RISK_HISTORY",
+    "module": "QW12",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Risk assessment history (separate local database)"
+   },
+   {
+    "sourceArea": "THIRD_PARTY",
+    "module": "QW22",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Supplier dependencies and assessments"
+   }
+  ],
+  "integrity": {
+   "storedSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "recomputedSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "matches": true,
+   "algorithm": "SHA-256 over the canonical JSON of the stored snapshot rows"
+  },
+  "boundarySinceEvaluation": {
+   "tablesWithNewRecords": [],
+   "note": "No source table received new records since the evaluation (updates to existing records are shown by source freshness)."
+  },
+  "areas": {
+   "AGENT_RUNTIME": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW20"
+   },
+   "CONTROL_MAPPINGS": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW13"
+   },
+   "DRIFT": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW17"
+   },
+   "EVIDENCE": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW14"
+   },
+   "GOVERNANCE_REVIEWS": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW15"
+   },
+   "INCIDENTS": {
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "module": "QW24"
+   },
+   "LINEAGE": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW21"
+   },
+   "LLM_RAG": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW19"
+   },
+   "MONITORING": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW16"
+   },
+   "OPERATING_MODEL": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW25"
+   },
+   "PERFORMANCE": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW18"
+   },
+   "REGISTRY": {
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "module": "QW10–QW11"
+   },
+   "REGULATORY": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW23"
+   },
+   "RISK_HISTORY": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW12"
+   },
+   "THIRD_PARTY": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW22"
+   }
+  },
+  "sourceRecordsChanged": 0,
+  "note": "The evaluation read source records only. No alert, incident, action, review, applicability or escalation was changed.",
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ },
+ "list": {
+  "items": [
+   {
+    "evaluationId": "CAE-C2687786A41C2956",
+    "scope": {
+     "kind": "ENTERPRISE",
+     "systemId": null,
+     "key": "ENTERPRISE"
+    },
+    "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+    "evaluatedAt": "2026-12-07T23:31:13.212Z",
+    "health": "COMPLETE",
+    "declaredEvaluator": "Synthetic Analyst",
+    "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "observationCount": 15,
+    "counts": {
+     "total": 15,
+     "attention": 3,
+     "byCategory": {
+      "DOCUMENTED": 1,
+      "GAP_RECORDED": 2,
+      "OPEN_CONCERN": 1,
+      "REVIEW_REQUIRED": 0,
+      "NOT_APPLICABLE_RECORDED": 1,
+      "NOT_DETERMINED": 10,
+      "SOURCE_UNAVAILABLE": 0
+     },
+     "byDomain": {
+      "A": 1,
+      "B": 2,
+      "C": 1,
+      "D": 1,
+      "E": 3,
+      "F": 2,
+      "G": 1,
+      "H": 1,
+      "I": 1,
+      "J": 1,
+      "K": 1
+     }
+    },
+    "previousEvaluationId": "CAE-B27B9766BB4C5241",
+    "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+    "immutable": true
+   },
+   {
+    "evaluationId": "CAE-B27B9766BB4C5241",
+    "scope": {
+     "kind": "ENTERPRISE",
+     "systemId": null,
+     "key": "ENTERPRISE"
+    },
+    "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+    "evaluatedAt": "2026-12-07T23:31:13.185Z",
+    "health": "COMPLETE",
+    "declaredEvaluator": "Synthetic Analyst",
+    "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "observationCount": 15,
+    "counts": {
+     "total": 15,
+     "attention": 3,
+     "byCategory": {
+      "DOCUMENTED": 1,
+      "GAP_RECORDED": 2,
+      "OPEN_CONCERN": 1,
+      "REVIEW_REQUIRED": 0,
+      "NOT_APPLICABLE_RECORDED": 1,
+      "NOT_DETERMINED": 10,
+      "SOURCE_UNAVAILABLE": 0
+     },
+     "byDomain": {
+      "A": 1,
+      "B": 2,
+      "C": 1,
+      "D": 1,
+      "E": 3,
+      "F": 2,
+      "G": 1,
+      "H": 1,
+      "I": 1,
+      "J": 1,
+      "K": 1
+     }
+    },
+    "previousEvaluationId": null,
+    "contentSha256": "5450f1b5dc63b70c48bbc9924a805378024cd87acf8927b443795aca4740970b",
+    "immutable": true
+   }
+  ],
+  "total": 2,
+  "ordering": "Newest first. Stored evaluations are immutable.",
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ },
+ "detail": {
+  "evaluation": {
+   "evaluationId": "CAE-C2687786A41C2956",
+   "scope": {
+    "kind": "ENTERPRISE",
+    "systemId": null,
+    "key": "ENTERPRISE"
+   },
+   "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+   "methodVersion": "continuous-assurance-v1",
+   "requestedAt": "2026-12-07T23:31:13.212Z",
+   "evaluatedAt": "2026-12-07T23:31:13.212Z",
+   "asOfDate": "2026-12-07",
+   "declaredEvaluator": "Synthetic Analyst",
+   "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "note": null,
+   "health": "COMPLETE",
+   "systemsInScope": 1,
+   "systemsEvaluated": 1,
+   "observationCount": 15,
+   "counts": {
+    "total": 15,
+    "attention": 3,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 2,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 10,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "byDomain": {
+     "A": 1,
+     "B": 2,
+     "C": 1,
+     "D": 1,
+     "E": 3,
+     "F": 2,
+     "G": 1,
+     "H": 1,
+     "I": 1,
+     "J": 1,
+     "K": 1
+    }
+   },
+   "limitations": [],
+   "snapshotBoundary": {
+    "registered_ai_systems": 1,
+    "registered_ai_system_changes": 0,
+    "governance_control_mappings": 0,
+    "evidence_records": 0,
+    "evidence_events": 0,
+    "governance_reviews": 0,
+    "governance_monitoring_runs": 0,
+    "governance_alerts": 0,
+    "drift_monitoring_windows": 0,
+    "performance_evaluation_windows": 0,
+    "llm_rag_evaluations": 0,
+    "agent_rt_evaluations": 0,
+    "ai_lineage_components": 0,
+    "ai_lineage_bom_snapshots": 0,
+    "tpr_dependencies": 0,
+    "tpr_assessment_revisions": 0,
+    "rcw_applicability": 0,
+    "inc_incidents": 1,
+    "inc_actions": 0,
+    "gom_assignments": 0,
+    "gom_escalations": 0,
+    "gom_actions": 0,
+    "gom_events": 0
+   },
+   "previousEvaluationId": "CAE-B27B9766BB4C5241",
+   "observationsSha256": "27abb71426a242cecb1cda2a6cb2d95010a8b0daabb8c7d9f93cad5aef628b48",
+   "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "complianceDetermination": "NOT_PERFORMED",
+   "immutable": true
+  },
+  "sourceHealth": [
+   {
+    "sourceArea": "AGENT_RUNTIME",
+    "module": "QW20",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Agent runtime evaluations"
+   },
+   {
+    "sourceArea": "CONTROL_MAPPINGS",
+    "module": "QW13",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Control catalog and risk-to-control mappings"
+   },
+   {
+    "sourceArea": "DRIFT",
+    "module": "QW17",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Drift monitoring evaluations"
+   },
+   {
+    "sourceArea": "EVIDENCE",
+    "module": "QW14",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Evidence records and metadata"
+   },
+   {
+    "sourceArea": "GOVERNANCE_REVIEWS",
+    "module": "QW15",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Governance reviews and recorded outcomes"
+   },
+   {
+    "sourceArea": "INCIDENTS",
+    "module": "QW24",
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "label": "AI incidents and response actions"
+   },
+   {
+    "sourceArea": "LINEAGE",
+    "module": "QW21",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "AI lineage and AI-BOM snapshots"
+   },
+   {
+    "sourceArea": "LLM_RAG",
+    "module": "QW19",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "LLM and RAG evaluations"
+   },
+   {
+    "sourceArea": "MONITORING",
+    "module": "QW16",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Governance monitoring runs and alerts"
+   },
+   {
+    "sourceArea": "OPERATING_MODEL",
+    "module": "QW25",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Operating model accountability, escalations and follow-up actions"
+   },
+   {
+    "sourceArea": "PERFORMANCE",
+    "module": "QW18",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Performance and fairness evaluations"
+   },
+   {
+    "sourceArea": "REGISTRY",
+    "module": "QW10–QW11",
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "label": "AI system registry and ownership"
+   },
+   {
+    "sourceArea": "REGULATORY",
+    "module": "QW23",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Regulatory applicability records"
+   },
+   {
+    "sourceArea": "RISK_HISTORY",
+    "module": "QW12",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Risk assessment history (separate local database)"
+   },
+   {
+    "sourceArea": "THIRD_PARTY",
+    "module": "QW22",
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "label": "Supplier dependencies and assessments"
+   }
+  ],
+  "integrity": {
+   "storedSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "recomputedSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "matches": true,
+   "algorithm": "SHA-256 over the canonical JSON of the stored snapshot rows"
+  },
+  "boundarySinceEvaluation": {
+   "tablesWithNewRecords": [],
+   "note": "No source table received new records since the evaluation (updates to existing records are shown by source freshness)."
+  },
+  "areas": {
+   "AGENT_RUNTIME": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW20"
+   },
+   "CONTROL_MAPPINGS": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW13"
+   },
+   "DRIFT": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW17"
+   },
+   "EVIDENCE": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW14"
+   },
+   "GOVERNANCE_REVIEWS": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW15"
+   },
+   "INCIDENTS": {
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "module": "QW24"
+   },
+   "LINEAGE": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW21"
+   },
+   "LLM_RAG": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW19"
+   },
+   "MONITORING": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW16"
+   },
+   "OPERATING_MODEL": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW25"
+   },
+   "PERFORMANCE": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW18"
+   },
+   "REGISTRY": {
+    "state": "AVAILABLE",
+    "recordsRead": 1,
+    "detail": null,
+    "module": "QW10–QW11"
+   },
+   "REGULATORY": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW23"
+   },
+   "RISK_HISTORY": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW12"
+   },
+   "THIRD_PARTY": {
+    "state": "AVAILABLE",
+    "recordsRead": 0,
+    "detail": null,
+    "module": "QW22"
+   }
+  },
+  "metrics": {
+   "systemsEvaluated": {
+    "count": 1,
+    "denominator": 1,
+    "population": "Registered AI systems in the evaluation scope (evaluated of registered).",
+    "value": "1 of 1"
+   },
+   "systemsWithOwner": {
+    "count": 1,
+    "denominator": 1,
+    "population": "Evaluated systems with a recorded QW11 owner.",
+    "value": "1 of 1"
+   },
+   "systemsWithRiskAssessment": {
+    "count": 0,
+    "denominator": 1,
+    "population": "Evaluated systems with a stored QW12 risk assessment.",
+    "value": "0 of 1"
+   },
+   "applicableMappingsWithEvidence": {
+    "count": 0,
+    "denominator": 0,
+    "population": "Control mappings recorded APPLICABLE that have available linked evidence.",
+    "value": "NOT_DETERMINED",
+    "notDeterminedReason": "The population is empty."
+   },
+   "openConcerns": {
+    "count": 1,
+    "denominator": 15,
+    "population": "Observations in this evaluation recorded as an open concern.",
+    "value": "1 of 15"
+   },
+   "openIncidents": {
+    "count": 1,
+    "denominator": 1,
+    "population": "Recorded AI incidents in scope that are not closed.",
+    "value": "1 of 1"
+   },
+   "openEscalations": {
+    "count": 0,
+    "denominator": 0,
+    "population": "Recorded governance escalations in scope that are not closed.",
+    "value": "NOT_DETERMINED",
+    "notDeterminedReason": "The population is empty."
+   },
+   "sourcesUnavailable": {
+    "count": 0,
+    "denominator": 15,
+    "population": "Planned source areas that could not be read in this evaluation.",
+    "value": "0 of 15"
+   },
+   "attentionRequired": {
+    "count": 3,
+    "denominator": 15,
+    "population": "Observations needing human review (gap recorded, open concern or review required).",
+    "value": "3 of 15"
+   },
+   "notDetermined": {
+    "count": 10,
+    "denominator": 15,
+    "population": "Observations whose applicability or condition could not be determined from recorded facts.",
+    "value": "10 of 15"
+   }
+  },
+  "coverage": [
+   {
+    "domain": "A",
+    "title": "AI inventory and ownership",
+    "checks": [
+     "CA-A-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 0,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 1,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "1 of 1"
+    }
+   },
+   {
+    "domain": "B",
+    "title": "Risk governance",
+    "checks": [
+     "CA-B-01",
+     "CA-B-02"
+    ],
+    "observations": 2,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 1,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 1,
+    "documented": {
+     "count": 0,
+     "denominator": 2,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 2"
+    }
+   },
+   {
+    "domain": "C",
+    "title": "Controls and supporting evidence",
+    "checks": [
+     "CA-C-01",
+     "CA-C-02"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "D",
+    "title": "Governance review and oversight",
+    "checks": [
+     "CA-D-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "E",
+    "title": "Monitoring and performance observations",
+    "checks": [
+     "CA-E-01",
+     "CA-E-02",
+     "CA-E-03"
+    ],
+    "observations": 3,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 3,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 3,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 3"
+    }
+   },
+   {
+    "domain": "F",
+    "title": "LLM / RAG and agentic governance",
+    "checks": [
+     "CA-F-01",
+     "CA-F-02"
+    ],
+    "observations": 2,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 1,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 0,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 1,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "G",
+    "title": "Lineage, dependencies and AI-BOM",
+    "checks": [
+     "CA-G-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "H",
+    "title": "Third-party AI oversight",
+    "checks": [
+     "CA-H-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "I",
+    "title": "Regulatory traceability",
+    "checks": [
+     "CA-I-01"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "J",
+    "title": "Incident management and follow-up",
+    "checks": [
+     "CA-J-01",
+     "CA-J-02"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 0,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 1,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   },
+   {
+    "domain": "K",
+    "title": "Operating-model accountability",
+    "checks": [
+     "CA-K-01",
+     "CA-K-02",
+     "CA-K-03"
+    ],
+    "observations": 1,
+    "systems": 1,
+    "byCategory": {
+     "DOCUMENTED": 0,
+     "GAP_RECORDED": 0,
+     "OPEN_CONCERN": 0,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 0,
+     "NOT_DETERMINED": 1,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "attention": 0,
+    "documented": {
+     "count": 0,
+     "denominator": 1,
+     "population": "Observations in this domain recorded as documented, of those not recorded as not applicable.",
+     "value": "0 of 1"
+    }
+   }
+  ],
+  "limitations": [
+   "An evaluation reads the records available at the moment it runs. Historical point-in-time reconstruction is not supported; earlier states are only those preserved in earlier snapshots.",
+   "QW12 risk assessments are stored in a separate local database and are read immediately before the registry snapshot, not inside the same transaction.",
+   "Source freshness compares the pinned revision / digest of each referenced record with its current value. Records created after an evaluation are only detected by re-evaluating (the snapshot boundary shows where new records exist).",
+   "Freshness is not evidence adequacy. No freshness window is invented: where a source has no freshness policy, its recorded date is shown and adequacy is not determined.",
+   "Recorded digests are those stored by the source module (e.g. QW14 evidence SHA-256 at submission, QW21 AI-BOM content SHA-256). QW26 does not re-hash source bytes and does not claim cryptographic verification of them.",
+   "Owners, evaluators, reviewers and assignees are declared text; no identity, tenant or decision authority is verified.",
+   "Bounded reads: at most 100 AI systems per evaluation and 50 subjects per check and system. Truncation is recorded as a limitation of the evaluation.",
+   "The local SQLite history is append-only by triggers but is not tamper-proof against direct file access."
+  ],
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ },
+ "observations": {
+  "evaluationId": "CAE-C2687786A41C2956",
+  "items": [
+   {
+    "observationId": "CAO-D7C1D5E2CF6060DC",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 1,
+    "checkId": "CA-A-01",
+    "checkVersion": 1,
+    "domain": "A",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "DOCUMENTED",
+    "applicability": "APPLICABLE_RECORDED",
+    "condition": "OWNER_RECORDED",
+    "rationale": "QW11 records the owner \"Synthetic Owner\" (declared, unverified).",
+    "limitations": [
+     "The owner is declared text; the identity and the decision authority of the owner are not verified."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "3b895c316749d6c7af82dd0ff1bde7d7266410e382b08a9f399a560552e2deb4",
+    "fingerprint": "4a123239e6b4a60c96fad7019fc3499a16f7210cead2ab863a18e47b5aef9dc3",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-B0EB7D2F75B01D61",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 2,
+    "checkId": "CA-B-01",
+    "checkVersion": 1,
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "GAP_RECORDED",
+    "applicability": "APPLICABLE_NOT_DOCUMENTED",
+    "condition": "NO_ASSESSMENT",
+    "rationale": "No QW12 risk assessment is stored for this registered system.",
+    "limitations": [
+     "A recorded assessment is not evidence that the risk is mitigated.",
+     "Assessment facts are assessor-declared and unverified (QW12)."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "81f9d72703141ea5f6ddd50dfec2c76722ba5dc5af9b88b65d99a7ee1597e4eb",
+    "fingerprint": "49c35d7336f4024cababe3bb9b2540026bb05fdb3fdaf9ba543ff79756c678cc",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-BAB1810FEC758531",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 3,
+    "checkId": "CA-B-02",
+    "checkVersion": 1,
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NO_ASSESSMENT",
+    "rationale": "Currency cannot be determined because no risk assessment is stored.",
+    "limitations": [
+     "Whether a change is material is not determined here; a human decides whether reassessment is needed."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "9ef610a679dcbaeea7ebf60a9d85bfcfea5393b899a20a57e36c129e95a8615f",
+    "fingerprint": "3d3cd2176bdfbb3c076f78258a77b96ea9f3d604c64c9d0b2de0dd36d7d40f05",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   }
+  ],
+  "total": 15,
+  "limit": 3,
+  "offset": 0,
+  "freshnessNote": "Freshness compares each pinned revision / recorded digest with the source record now. It is not a statement about evidence adequacy.",
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ },
+ "sources": {
+  "evaluationId": "CAE-C2687786A41C2956",
+  "items": [
+   {
+    "observationId": "CAO-D7C1D5E2CF6060DC",
+    "checkId": "CA-A-01",
+    "domain": "A",
+    "systemId": "AIS-FDEB869936BC",
+    "category": "DOCUMENTED",
+    "ordinal": 1,
+    "sourceType": "AI_SYSTEM",
+    "sourceArea": "REGISTRY",
+    "sourceModule": "QW10–QW11",
+    "sourceId": "AIS-FDEB869936BC",
+    "sourceSystemId": "AIS-FDEB869936BC",
+    "revisionToken": "r1",
+    "recordedState": "PRODUCTION",
+    "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+    "recordedAt": "2026-12-07T23:31:13.157Z",
+    "digest": null,
+    "digestKind": "NONE",
+    "availability": "AVAILABLE",
+    "freshness": "CURRENT_AT_EVALUATION",
+    "currentRevisionToken": "r1",
+    "currentState": "PRODUCTION"
+   },
+   {
+    "observationId": "CAO-B0EB7D2F75B01D61",
+    "checkId": "CA-B-01",
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "category": "GAP_RECORDED",
+    "ordinal": 1,
+    "sourceType": "AI_SYSTEM",
+    "sourceArea": "REGISTRY",
+    "sourceModule": "QW10–QW11",
+    "sourceId": "AIS-FDEB869936BC",
+    "sourceSystemId": "AIS-FDEB869936BC",
+    "revisionToken": "r1",
+    "recordedState": "PRODUCTION",
+    "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+    "recordedAt": "2026-12-07T23:31:13.157Z",
+    "digest": null,
+    "digestKind": "NONE",
+    "availability": "AVAILABLE",
+    "freshness": "CURRENT_AT_EVALUATION",
+    "currentRevisionToken": "r1",
+    "currentState": "PRODUCTION"
+   }
+  ],
+  "total": 15,
+  "limit": 2,
+  "offset": 0,
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ },
+ "compare": {
+  "base": {
+   "evaluationId": "CAE-B27B9766BB4C5241",
+   "scope": {
+    "kind": "ENTERPRISE",
+    "systemId": null,
+    "key": "ENTERPRISE"
+   },
+   "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+   "evaluatedAt": "2026-12-07T23:31:13.185Z",
+   "health": "COMPLETE",
+   "declaredEvaluator": "Synthetic Analyst",
+   "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "observationCount": 15,
+   "counts": {
+    "total": 15,
+    "attention": 3,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 2,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 10,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "byDomain": {
+     "A": 1,
+     "B": 2,
+     "C": 1,
+     "D": 1,
+     "E": 3,
+     "F": 2,
+     "G": 1,
+     "H": 1,
+     "I": 1,
+     "J": 1,
+     "K": 1
+    }
+   },
+   "previousEvaluationId": null,
+   "contentSha256": "5450f1b5dc63b70c48bbc9924a805378024cd87acf8927b443795aca4740970b",
+   "immutable": true
+  },
+  "target": {
+   "evaluationId": "CAE-C2687786A41C2956",
+   "scope": {
+    "kind": "ENTERPRISE",
+    "systemId": null,
+    "key": "ENTERPRISE"
+   },
+   "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+   "evaluatedAt": "2026-12-07T23:31:13.212Z",
+   "health": "COMPLETE",
+   "declaredEvaluator": "Synthetic Analyst",
+   "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "observationCount": 15,
+   "counts": {
+    "total": 15,
+    "attention": 3,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 2,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 10,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "byDomain": {
+     "A": 1,
+     "B": 2,
+     "C": 1,
+     "D": 1,
+     "E": 3,
+     "F": 2,
+     "G": 1,
+     "H": 1,
+     "I": 1,
+     "J": 1,
+     "K": 1
+    }
+   },
+   "previousEvaluationId": "CAE-B27B9766BB4C5241",
+   "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "immutable": true
+  },
+  "comparability": "DIRECTLY_COMPARABLE",
+  "comparabilityLimitations": [],
+  "summary": {
+   "NEWLY_OBSERVED_ISSUE": 0,
+   "ISSUE_STILL_PRESENT": 3,
+   "CONDITION_NO_LONGER_OBSERVED": 0,
+   "OBSERVATION_STATE_CHANGED": 0,
+   "SOURCE_REFERENCE_CHANGED": 0,
+   "EVIDENCE_REVISION_CHANGED": 0,
+   "APPLICABILITY_CHANGED": 0,
+   "SOURCE_BECAME_UNAVAILABLE": 0,
+   "SOURCE_AVAILABILITY_RESTORED": 0,
+   "NEW_OBSERVATION": 0,
+   "OBSERVATION_NOT_PRESENT": 0,
+   "UNCHANGED": 12
+  },
+  "byPrimary": {
+   "NEWLY_OBSERVED_ISSUE": 0,
+   "ISSUE_STILL_PRESENT": 3,
+   "CONDITION_NO_LONGER_OBSERVED": 0,
+   "OBSERVATION_STATE_CHANGED": 0,
+   "SOURCE_REFERENCE_CHANGED": 0,
+   "EVIDENCE_REVISION_CHANGED": 0,
+   "APPLICABILITY_CHANGED": 0,
+   "SOURCE_BECAME_UNAVAILABLE": 0,
+   "SOURCE_AVAILABILITY_RESTORED": 0,
+   "NEW_OBSERVATION": 0,
+   "OBSERVATION_NOT_PRESENT": 0,
+   "UNCHANGED": 12
+  },
+  "changes": [
+   {
+    "identityKey": "81f9d72703141ea5f6ddd50dfec2c76722ba5dc5af9b88b65d99a7ee1597e4eb",
+    "checkId": "CA-B-01",
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "ISSUE_STILL_PRESENT",
+    "changeTypes": [
+     "ISSUE_STILL_PRESENT"
+    ],
+    "explanation": "Previously observed issue still present.",
+    "base": {
+     "observationId": "CAO-FE2319C704DBF6D4",
+     "category": "GAP_RECORDED",
+     "applicability": "APPLICABLE_NOT_DOCUMENTED",
+     "condition": "NO_ASSESSMENT",
+     "health": "EVALUATED",
+     "fingerprint": "49c35d7336f4024cababe3bb9b2540026bb05fdb3fdaf9ba543ff79756c678cc"
+    },
+    "target": {
+     "observationId": "CAO-B0EB7D2F75B01D61",
+     "category": "GAP_RECORDED",
+     "applicability": "APPLICABLE_NOT_DOCUMENTED",
+     "condition": "NO_ASSESSMENT",
+     "health": "EVALUATED",
+     "fingerprint": "49c35d7336f4024cababe3bb9b2540026bb05fdb3fdaf9ba543ff79756c678cc"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "88bf7cd2ae71eb78fd2617b90ef98fed7202d663ebb0da57fdfe5a6674775ebe",
+    "checkId": "CA-F-01",
+    "domain": "F",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "ISSUE_STILL_PRESENT",
+    "changeTypes": [
+     "ISSUE_STILL_PRESENT"
+    ],
+    "explanation": "Previously observed issue still present.",
+    "base": {
+     "observationId": "CAO-846AE91959BB1974",
+     "category": "GAP_RECORDED",
+     "applicability": "APPLICABLE_NOT_DOCUMENTED",
+     "condition": "APPLICABLE_NOT_EVALUATED",
+     "health": "EVALUATED",
+     "fingerprint": "adc415a9cef733b79c3e65ca9450069e177dea95886338df8892bbc62212253b"
+    },
+    "target": {
+     "observationId": "CAO-09169030F16139BC",
+     "category": "GAP_RECORDED",
+     "applicability": "APPLICABLE_NOT_DOCUMENTED",
+     "condition": "APPLICABLE_NOT_EVALUATED",
+     "health": "EVALUATED",
+     "fingerprint": "adc415a9cef733b79c3e65ca9450069e177dea95886338df8892bbc62212253b"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "2ccfbe3d249adc72683029dd5ff74baf260936afc94bcb1a0707c24d446fef3c",
+    "checkId": "CA-J-01",
+    "domain": "J",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "INCIDENT",
+    "subjectId": "INC-6AD0A1B3CAD74DE5",
+    "primary": "ISSUE_STILL_PRESENT",
+    "changeTypes": [
+     "ISSUE_STILL_PRESENT"
+    ],
+    "explanation": "Previously observed issue still present.",
+    "base": {
+     "observationId": "CAO-4EDB64CE6A91F266",
+     "category": "OPEN_CONCERN",
+     "applicability": "APPLICABLE_RECORDED",
+     "condition": "OPEN_REPORTED",
+     "health": "EVALUATED",
+     "fingerprint": "ac10a59ecd804c3defd5f5eba41090ede177340b86ef1ae1ba421f0ff64de428"
+    },
+    "target": {
+     "observationId": "CAO-07CE7551A8C80B84",
+     "category": "OPEN_CONCERN",
+     "applicability": "APPLICABLE_RECORDED",
+     "condition": "OPEN_REPORTED",
+     "health": "EVALUATED",
+     "fingerprint": "ac10a59ecd804c3defd5f5eba41090ede177340b86ef1ae1ba421f0ff64de428"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "3b895c316749d6c7af82dd0ff1bde7d7266410e382b08a9f399a560552e2deb4",
+    "checkId": "CA-A-01",
+    "domain": "A",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-C5C94514437542C2",
+     "category": "DOCUMENTED",
+     "applicability": "APPLICABLE_RECORDED",
+     "condition": "OWNER_RECORDED",
+     "health": "EVALUATED",
+     "fingerprint": "4a123239e6b4a60c96fad7019fc3499a16f7210cead2ab863a18e47b5aef9dc3"
+    },
+    "target": {
+     "observationId": "CAO-D7C1D5E2CF6060DC",
+     "category": "DOCUMENTED",
+     "applicability": "APPLICABLE_RECORDED",
+     "condition": "OWNER_RECORDED",
+     "health": "EVALUATED",
+     "fingerprint": "4a123239e6b4a60c96fad7019fc3499a16f7210cead2ab863a18e47b5aef9dc3"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "9ef610a679dcbaeea7ebf60a9d85bfcfea5393b899a20a57e36c129e95a8615f",
+    "checkId": "CA-B-02",
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-E357B3D6F9469718",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_ASSESSMENT",
+     "health": "EVALUATED",
+     "fingerprint": "3d3cd2176bdfbb3c076f78258a77b96ea9f3d604c64c9d0b2de0dd36d7d40f05"
+    },
+    "target": {
+     "observationId": "CAO-BAB1810FEC758531",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_ASSESSMENT",
+     "health": "EVALUATED",
+     "fingerprint": "3d3cd2176bdfbb3c076f78258a77b96ea9f3d604c64c9d0b2de0dd36d7d40f05"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "c580a35d4b3ee6ad7ab8152bbd2f5b7b0fdcd6e11bb7bd790a72e177b6c772f9",
+    "checkId": "CA-C-01",
+    "domain": "C",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-0FB0972505921CED",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NOT_ASSESSED",
+     "health": "EVALUATED",
+     "fingerprint": "759e2d1e1b03975d6ec69da9483aaee573f5ced710ec803e0306e90723ba204b"
+    },
+    "target": {
+     "observationId": "CAO-F55CC88FD9B3E1ED",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NOT_ASSESSED",
+     "health": "EVALUATED",
+     "fingerprint": "759e2d1e1b03975d6ec69da9483aaee573f5ced710ec803e0306e90723ba204b"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "610186e121b823b8999661d9a1f25f55d4a4a0070b39898d086498c93298c20d",
+    "checkId": "CA-D-01",
+    "domain": "D",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-C4E08B0AC2129813",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_REVIEWS",
+     "health": "EVALUATED",
+     "fingerprint": "e22adc9696084cf77a36183c5f8961935edfae56c6fd7190033b4a4ca885baf0"
+    },
+    "target": {
+     "observationId": "CAO-AA9E6A7E443FBFB1",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_REVIEWS",
+     "health": "EVALUATED",
+     "fingerprint": "e22adc9696084cf77a36183c5f8961935edfae56c6fd7190033b4a4ca885baf0"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "ef7a51b5aef1a6ae567385674146b31284f9e2bd99f7bcf3dfd6fa2abec94346",
+    "checkId": "CA-E-01",
+    "domain": "E",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-1BEE8963AD6409B0",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_MONITORING_RUN",
+     "health": "EVALUATED",
+     "fingerprint": "ae9ee483fbcb1469be0664315edbaf0668fada601605a81e06f6dea2d068ebe6"
+    },
+    "target": {
+     "observationId": "CAO-3D119F4E1BE235CD",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_MONITORING_RUN",
+     "health": "EVALUATED",
+     "fingerprint": "ae9ee483fbcb1469be0664315edbaf0668fada601605a81e06f6dea2d068ebe6"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "76338841def7d48ec498ee58bd002e3a4ac58ac02e38c5adb053a4604769f0a5",
+    "checkId": "CA-E-02",
+    "domain": "E",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-624FBDCE688C45D2",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NOT_CONFIGURED",
+     "health": "EVALUATED",
+     "fingerprint": "206bdf6573373e28b25f5000ee1e2be8aa69087f86f6021bb3a5643007852257"
+    },
+    "target": {
+     "observationId": "CAO-37EED7CEB0087CB8",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NOT_CONFIGURED",
+     "health": "EVALUATED",
+     "fingerprint": "206bdf6573373e28b25f5000ee1e2be8aa69087f86f6021bb3a5643007852257"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "d0655c37615a5690a1fbf05b00ca8b99b216575aa74cc33e17e4839b948baa80",
+    "checkId": "CA-E-03",
+    "domain": "E",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-F11F9C189BCD0761",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NOT_CONFIGURED",
+     "health": "EVALUATED",
+     "fingerprint": "e517a5cd9748814dcb30d621256736bda19983ed73a528a9ee10670866f87a1e"
+    },
+    "target": {
+     "observationId": "CAO-AD0A7A3CD37DC0F1",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NOT_CONFIGURED",
+     "health": "EVALUATED",
+     "fingerprint": "e517a5cd9748814dcb30d621256736bda19983ed73a528a9ee10670866f87a1e"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "e013250c86174fc8901c0a2edb60facb6e87356822ac409bacf6eea2eee183ab",
+    "checkId": "CA-F-02",
+    "domain": "F",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-8C27FC8A958727D9",
+     "category": "NOT_APPLICABLE_RECORDED",
+     "applicability": "NOT_APPLICABLE_RECORDED",
+     "condition": "NOT_APPLICABLE_BY_RECORDED_TYPE",
+     "health": "EVALUATED",
+     "fingerprint": "d299417dcac1c4418a90755a9c98dde6d9cf0f0229654e2e87b3cbaf6f1229b1"
+    },
+    "target": {
+     "observationId": "CAO-D7AC97EA771F4FFB",
+     "category": "NOT_APPLICABLE_RECORDED",
+     "applicability": "NOT_APPLICABLE_RECORDED",
+     "condition": "NOT_APPLICABLE_BY_RECORDED_TYPE",
+     "health": "EVALUATED",
+     "fingerprint": "d299417dcac1c4418a90755a9c98dde6d9cf0f0229654e2e87b3cbaf6f1229b1"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "719906e486ee7828aae45d9408494ac085ddfd37dd55d4b7af552aecdf1ad17b",
+    "checkId": "CA-G-01",
+    "domain": "G",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-01EB14065E50EA1A",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_LINEAGE_RECORDS",
+     "health": "EVALUATED",
+     "fingerprint": "497e45391547c19f59ba5e420b03d16912bbf06d422a6e042bb3f21b83f3a412"
+    },
+    "target": {
+     "observationId": "CAO-8FE4159F20B4B67A",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_LINEAGE_RECORDS",
+     "health": "EVALUATED",
+     "fingerprint": "497e45391547c19f59ba5e420b03d16912bbf06d422a6e042bb3f21b83f3a412"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "eae8f6bd8cf43db0224f0c14ddf066c8c6cd8cb8a9c14590c45bcd05024ff64d",
+    "checkId": "CA-H-01",
+    "domain": "H",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-B1E6B038CB1D6C8D",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_DEPENDENCIES_DECLARED",
+     "health": "EVALUATED",
+     "fingerprint": "a3d24fb6f530bc95e0d7ccdbe545210e92ff39754497499b0e343019610d671d"
+    },
+    "target": {
+     "observationId": "CAO-7A7B81B5E8FD8FCC",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_DEPENDENCIES_DECLARED",
+     "health": "EVALUATED",
+     "fingerprint": "a3d24fb6f530bc95e0d7ccdbe545210e92ff39754497499b0e343019610d671d"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "2237793df199f9c5151b43098f4ea2fac558a0415a3882773e328b1b60094ffe",
+    "checkId": "CA-I-01",
+    "domain": "I",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-D4A7FEDBFD641015",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_APPLICABILITY_RECORDED",
+     "health": "EVALUATED",
+     "fingerprint": "db3e1c6ed7a8b290360d0f354f34706a27a1e014a740e5415b0bc99821be748a"
+    },
+    "target": {
+     "observationId": "CAO-5FC900EAE82B12BA",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "NO_APPLICABILITY_RECORDED",
+     "health": "EVALUATED",
+     "fingerprint": "db3e1c6ed7a8b290360d0f354f34706a27a1e014a740e5415b0bc99821be748a"
+    },
+    "sourceChanges": []
+   },
+   {
+    "identityKey": "31441c630509caae71925410c01f51f07184a2d655d7a1088998dc616714de88",
+    "checkId": "CA-K-01",
+    "domain": "K",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "primary": "UNCHANGED",
+    "changeTypes": [
+     "UNCHANGED"
+    ],
+    "explanation": "Unchanged.",
+    "base": {
+     "observationId": "CAO-7159553EF8F2241D",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "OPERATING_MODEL_NOT_CONFIGURED",
+     "health": "EVALUATED",
+     "fingerprint": "09c53b0e5b1fc89646e81b9e4fd52ffcd670b6281d55c4b506523c2e4e86ac2d"
+    },
+    "target": {
+     "observationId": "CAO-9C0C79B0E1024E9C",
+     "category": "NOT_DETERMINED",
+     "applicability": "APPLICABILITY_NOT_DETERMINED",
+     "condition": "OPERATING_MODEL_NOT_CONFIGURED",
+     "health": "EVALUATED",
+     "fingerprint": "09c53b0e5b1fc89646e81b9e4fd52ffcd670b6281d55c4b506523c2e4e86ac2d"
+    },
+    "sourceChanges": []
+   }
+  ],
+  "note": "Conditions that are no longer observed are not described as remediated. Source revision changes alone are not remediation.",
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ },
+ "system": {
+  "system": {
+   "systemId": "AIS-FDEB869936BC",
+   "name": "Synthetic Shape System",
+   "owner": "Synthetic Owner",
+   "lifecycleStage": "PRODUCTION",
+   "systemType": "GENERATIVE_AI_LLM",
+   "revision": 1,
+   "registeredAt": "2026-12-07T23:31:13.157Z",
+   "ownerAuthority": "QW11 AUTHORITATIVE RECORD (declared, unverified)"
+  },
+  "history": [
+   {
+    "evaluationId": "CAE-C2687786A41C2956",
+    "scope": {
+     "kind": "ENTERPRISE",
+     "systemId": null,
+     "key": "ENTERPRISE"
+    },
+    "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+    "evaluatedAt": "2026-12-07T23:31:13.212Z",
+    "health": "COMPLETE",
+    "declaredEvaluator": "Synthetic Analyst",
+    "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "observationCount": 15,
+    "counts": {
+     "total": 15,
+     "attention": 3,
+     "byCategory": {
+      "DOCUMENTED": 1,
+      "GAP_RECORDED": 2,
+      "OPEN_CONCERN": 1,
+      "REVIEW_REQUIRED": 0,
+      "NOT_APPLICABLE_RECORDED": 1,
+      "NOT_DETERMINED": 10,
+      "SOURCE_UNAVAILABLE": 0
+     },
+     "byDomain": {
+      "A": 1,
+      "B": 2,
+      "C": 1,
+      "D": 1,
+      "E": 3,
+      "F": 2,
+      "G": 1,
+      "H": 1,
+      "I": 1,
+      "J": 1,
+      "K": 1
+     }
+    },
+    "previousEvaluationId": "CAE-B27B9766BB4C5241",
+    "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+    "immutable": true
+   },
+   {
+    "evaluationId": "CAE-B27B9766BB4C5241",
+    "scope": {
+     "kind": "ENTERPRISE",
+     "systemId": null,
+     "key": "ENTERPRISE"
+    },
+    "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+    "evaluatedAt": "2026-12-07T23:31:13.185Z",
+    "health": "COMPLETE",
+    "declaredEvaluator": "Synthetic Analyst",
+    "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+    "observationCount": 15,
+    "counts": {
+     "total": 15,
+     "attention": 3,
+     "byCategory": {
+      "DOCUMENTED": 1,
+      "GAP_RECORDED": 2,
+      "OPEN_CONCERN": 1,
+      "REVIEW_REQUIRED": 0,
+      "NOT_APPLICABLE_RECORDED": 1,
+      "NOT_DETERMINED": 10,
+      "SOURCE_UNAVAILABLE": 0
+     },
+     "byDomain": {
+      "A": 1,
+      "B": 2,
+      "C": 1,
+      "D": 1,
+      "E": 3,
+      "F": 2,
+      "G": 1,
+      "H": 1,
+      "I": 1,
+      "J": 1,
+      "K": 1
+     }
+    },
+    "previousEvaluationId": null,
+    "contentSha256": "5450f1b5dc63b70c48bbc9924a805378024cd87acf8927b443795aca4740970b",
+    "immutable": true
+   }
+  ],
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated.",
+  "state": "EVALUATED",
+  "latestEvaluationId": "CAE-C2687786A41C2956",
+  "latestEvaluation": {
+   "evaluationId": "CAE-C2687786A41C2956",
+   "scope": {
+    "kind": "ENTERPRISE",
+    "systemId": null,
+    "key": "ENTERPRISE"
+   },
+   "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+   "evaluatedAt": "2026-12-07T23:31:13.212Z",
+   "health": "COMPLETE",
+   "declaredEvaluator": "Synthetic Analyst",
+   "evaluatorIdentity": "DECLARED_IDENTITY_UNVERIFIED",
+   "observationCount": 15,
+   "counts": {
+    "total": 15,
+    "attention": 3,
+    "byCategory": {
+     "DOCUMENTED": 1,
+     "GAP_RECORDED": 2,
+     "OPEN_CONCERN": 1,
+     "REVIEW_REQUIRED": 0,
+     "NOT_APPLICABLE_RECORDED": 1,
+     "NOT_DETERMINED": 10,
+     "SOURCE_UNAVAILABLE": 0
+    },
+    "byDomain": {
+     "A": 1,
+     "B": 2,
+     "C": 1,
+     "D": 1,
+     "E": 3,
+     "F": 2,
+     "G": 1,
+     "H": 1,
+     "I": 1,
+     "J": 1,
+     "K": 1
+    }
+   },
+   "previousEvaluationId": "CAE-B27B9766BB4C5241",
+   "contentSha256": "73fe5ee059ee86a08392c02bfb83aafa64f4f2db51e68021028017ea3aa0e82f",
+   "immutable": true
+  },
+  "observations": [
+   {
+    "observationId": "CAO-D7C1D5E2CF6060DC",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 1,
+    "checkId": "CA-A-01",
+    "checkVersion": 1,
+    "domain": "A",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "DOCUMENTED",
+    "applicability": "APPLICABLE_RECORDED",
+    "condition": "OWNER_RECORDED",
+    "rationale": "QW11 records the owner \"Synthetic Owner\" (declared, unverified).",
+    "limitations": [
+     "The owner is declared text; the identity and the decision authority of the owner are not verified."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "3b895c316749d6c7af82dd0ff1bde7d7266410e382b08a9f399a560552e2deb4",
+    "fingerprint": "4a123239e6b4a60c96fad7019fc3499a16f7210cead2ab863a18e47b5aef9dc3",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-B0EB7D2F75B01D61",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 2,
+    "checkId": "CA-B-01",
+    "checkVersion": 1,
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "GAP_RECORDED",
+    "applicability": "APPLICABLE_NOT_DOCUMENTED",
+    "condition": "NO_ASSESSMENT",
+    "rationale": "No QW12 risk assessment is stored for this registered system.",
+    "limitations": [
+     "A recorded assessment is not evidence that the risk is mitigated.",
+     "Assessment facts are assessor-declared and unverified (QW12)."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "81f9d72703141ea5f6ddd50dfec2c76722ba5dc5af9b88b65d99a7ee1597e4eb",
+    "fingerprint": "49c35d7336f4024cababe3bb9b2540026bb05fdb3fdaf9ba543ff79756c678cc",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-BAB1810FEC758531",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 3,
+    "checkId": "CA-B-02",
+    "checkVersion": 1,
+    "domain": "B",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NO_ASSESSMENT",
+    "rationale": "Currency cannot be determined because no risk assessment is stored.",
+    "limitations": [
+     "Whether a change is material is not determined here; a human decides whether reassessment is needed."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "9ef610a679dcbaeea7ebf60a9d85bfcfea5393b899a20a57e36c129e95a8615f",
+    "fingerprint": "3d3cd2176bdfbb3c076f78258a77b96ea9f3d604c64c9d0b2de0dd36d7d40f05",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-F55CC88FD9B3E1ED",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 4,
+    "checkId": "CA-C-01",
+    "checkVersion": 1,
+    "domain": "C",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NOT_ASSESSED",
+    "rationale": "No risk assessment is stored, so whether control mappings are expected is not determined.",
+    "limitations": [
+     "A mapping records an assessor declaration; implementation is declared, never verified."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "c580a35d4b3ee6ad7ab8152bbd2f5b7b0fdcd6e11bb7bd790a72e177b6c772f9",
+    "fingerprint": "759e2d1e1b03975d6ec69da9483aaee573f5ced710ec803e0306e90723ba204b",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-AA9E6A7E443FBFB1",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 5,
+    "checkId": "CA-D-01",
+    "checkVersion": 1,
+    "domain": "D",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NO_REVIEWS",
+    "rationale": "No QW15 governance review is recorded. Whether a review is required is not determined here.",
+    "limitations": [
+     "A recorded review outcome is not an authorization or approval of the AI system."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "610186e121b823b8999661d9a1f25f55d4a4a0070b39898d086498c93298c20d",
+    "fingerprint": "e22adc9696084cf77a36183c5f8961935edfae56c6fd7190033b4a4ca885baf0",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-3D119F4E1BE235CD",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 6,
+    "checkId": "CA-E-01",
+    "checkVersion": 1,
+    "domain": "E",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NO_MONITORING_RUN",
+    "rationale": "No QW16 monitoring run is recorded, so alert conditions have not been evaluated.",
+    "limitations": [
+     "The absence of alerts is not evidence of the absence of risk; it only reflects the 48 recorded QW16 rule conditions.",
+     "Running an assurance evaluation never acknowledges or clears an alert."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "ef7a51b5aef1a6ae567385674146b31284f9e2bd99f7bcf3dfd6fa2abec94346",
+    "fingerprint": "ae9ee483fbcb1469be0664315edbaf0668fada601605a81e06f6dea2d068ebe6",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-37EED7CEB0087CB8",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 7,
+    "checkId": "CA-E-02",
+    "checkVersion": 1,
+    "domain": "E",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NOT_CONFIGURED",
+    "rationale": "No drift monitoring configuration is recorded, so applicability is not recorded.",
+    "limitations": [
+     "Thresholds are those recorded in QW17; their adequacy is not assessed."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "76338841def7d48ec498ee58bd002e3a4ac58ac02e38c5adb053a4604769f0a5",
+    "fingerprint": "206bdf6573373e28b25f5000ee1e2be8aa69087f86f6021bb3a5643007852257",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-AD0A7A3CD37DC0F1",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 8,
+    "checkId": "CA-E-03",
+    "checkVersion": 1,
+    "domain": "E",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NOT_CONFIGURED",
+    "rationale": "No performance / fairness monitoring configuration is recorded, so applicability is not recorded.",
+    "limitations": [
+     "Fairness subgroups and thresholds are recorded declarations; their sufficiency is not assessed."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "d0655c37615a5690a1fbf05b00ca8b99b216575aa74cc33e17e4839b948baa80",
+    "fingerprint": "e517a5cd9748814dcb30d621256736bda19983ed73a528a9ee10670866f87a1e",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-09169030F16139BC",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 9,
+    "checkId": "CA-F-01",
+    "checkVersion": 1,
+    "domain": "F",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "GAP_RECORDED",
+    "applicability": "APPLICABLE_NOT_DOCUMENTED",
+    "condition": "APPLICABLE_NOT_EVALUATED",
+    "rationale": "The recorded system type is GENERATIVE_AI_LLM, but no current LLM / RAG evaluation is recorded.",
+    "limitations": [
+     "Evaluations cover recorded interactions only; no model is invoked."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "88bf7cd2ae71eb78fd2617b90ef98fed7202d663ebb0da57fdfe5a6674775ebe",
+    "fingerprint": "adc415a9cef733b79c3e65ca9450069e177dea95886338df8892bbc62212253b",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-D7AC97EA771F4FFB",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 10,
+    "checkId": "CA-F-02",
+    "checkVersion": 1,
+    "domain": "F",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_APPLICABLE_RECORDED",
+    "applicability": "NOT_APPLICABLE_RECORDED",
+    "condition": "NOT_APPLICABLE_BY_RECORDED_TYPE",
+    "rationale": "The recorded system type is GENERATIVE_AI_LLM and no agent runtime record exists (basis: the QW10 registry record).",
+    "limitations": [
+     "Retrospective evaluation of recorded traces only; nothing is executed."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "e013250c86174fc8901c0a2edb60facb6e87356822ac409bacf6eea2eee183ab",
+    "fingerprint": "d299417dcac1c4418a90755a9c98dde6d9cf0f0229654e2e87b3cbaf6f1229b1",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-8FE4159F20B4B67A",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 11,
+    "checkId": "CA-G-01",
+    "checkVersion": 1,
+    "domain": "G",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NO_LINEAGE_RECORDS",
+    "rationale": "No lineage component is registered; whether an AI-BOM is required is not determined here.",
+    "limitations": [
+     "Snapshot completeness is the QW21 recorded classification; the declared components are not verified."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "719906e486ee7828aae45d9408494ac085ddfd37dd55d4b7af552aecdf1ad17b",
+    "fingerprint": "497e45391547c19f59ba5e420b03d16912bbf06d422a6e042bb3f21b83f3a412",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-7A7B81B5E8FD8FCC",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 12,
+    "checkId": "CA-H-01",
+    "checkVersion": 1,
+    "domain": "H",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NO_DEPENDENCIES_DECLARED",
+    "rationale": "No active supplier dependency is declared. The absence of a declaration is not confirmation that no third party is used.",
+    "limitations": [
+     "Supplier facts are declared and unverified; no supplier is contacted."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "eae8f6bd8cf43db0224f0c14ddf066c8c6cd8cb8a9c14590c45bcd05024ff64d",
+    "fingerprint": "a3d24fb6f530bc95e0d7ccdbe545210e92ff39754497499b0e343019610d671d",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-5FC900EAE82B12BA",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 13,
+    "checkId": "CA-I-01",
+    "checkVersion": 1,
+    "domain": "I",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "NO_APPLICABILITY_RECORDED",
+    "rationale": "No regulatory applicability is recorded for this system. PRASASTEK AI does not determine legal applicability.",
+    "limitations": [
+     "No legal applicability is determined by PRASASTEK AI; dispositions are human-recorded interpretations."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "2237793df199f9c5151b43098f4ea2fac558a0415a3882773e328b1b60094ffe",
+    "fingerprint": "db3e1c6ed7a8b290360d0f354f34706a27a1e014a740e5415b0bc99821be748a",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-07CE7551A8C80B84",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 14,
+    "checkId": "CA-J-01",
+    "checkVersion": 1,
+    "domain": "J",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "INCIDENT",
+    "subjectId": "INC-6AD0A1B3CAD74DE5",
+    "category": "OPEN_CONCERN",
+    "applicability": "APPLICABLE_RECORDED",
+    "condition": "OPEN_REPORTED",
+    "rationale": "Incident \"Synthetic incident\" is REPORTED (severity UNDETERMINED, no owner declared).",
+    "limitations": [
+     "Incident severity and classification are recorded declarations."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "2ccfbe3d249adc72683029dd5ff74baf260936afc94bcb1a0707c24d446fef3c",
+    "fingerprint": "ac10a59ecd804c3defd5f5eba41090ede177340b86ef1ae1ba421f0ff64de428",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "INCIDENT",
+      "sourceArea": "INCIDENTS",
+      "sourceModule": "QW24",
+      "sourceId": "INC-6AD0A1B3CAD74DE5",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "REPORTED / severity UNDETERMINED",
+      "recordedLabel": "Synthetic incident",
+      "recordedAt": "2026-12-07T23:31:13.165Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "REPORTED"
+     }
+    ]
+   },
+   {
+    "observationId": "CAO-9C0C79B0E1024E9C",
+    "evaluationId": "CAE-C2687786A41C2956",
+    "ordinal": 15,
+    "checkId": "CA-K-01",
+    "checkVersion": 1,
+    "domain": "K",
+    "systemId": "AIS-FDEB869936BC",
+    "subjectType": "AI_SYSTEM",
+    "subjectId": "AIS-FDEB869936BC",
+    "category": "NOT_DETERMINED",
+    "applicability": "APPLICABILITY_NOT_DETERMINED",
+    "condition": "OPERATING_MODEL_NOT_CONFIGURED",
+    "rationale": "No QW25 responsibility assignment is recorded anywhere, so an accountability expectation is not established.",
+    "limitations": [
+     "Declared names are compared as text; no identity or organisational authority is determined. The QW11 owner is never changed."
+    ],
+    "health": "EVALUATED",
+    "identityKey": "31441c630509caae71925410c01f51f07184a2d655d7a1088998dc616714de88",
+    "fingerprint": "09c53b0e5b1fc89646e81b9e4fd52ffcd670b6281d55c4b506523c2e4e86ac2d",
+    "sources": [
+     {
+      "ordinal": 1,
+      "sourceType": "AI_SYSTEM",
+      "sourceArea": "REGISTRY",
+      "sourceModule": "QW10–QW11",
+      "sourceId": "AIS-FDEB869936BC",
+      "sourceSystemId": "AIS-FDEB869936BC",
+      "revisionToken": "r1",
+      "recordedState": "PRODUCTION",
+      "recordedLabel": "Synthetic Shape System (QW11 owner: Synthetic Owner)",
+      "recordedAt": "2026-12-07T23:31:13.157Z",
+      "digest": null,
+      "digestKind": "NONE",
+      "availability": "AVAILABLE",
+      "freshness": "CURRENT_AT_EVALUATION",
+      "currentRevisionToken": "r1",
+      "currentState": "PRODUCTION"
+     }
+    ]
+   }
+  ],
+  "counts": {
+   "DOCUMENTED": 1,
+   "GAP_RECORDED": 2,
+   "OPEN_CONCERN": 1,
+   "REVIEW_REQUIRED": 0,
+   "NOT_APPLICABLE_RECORDED": 1,
+   "NOT_DETERMINED": 10,
+   "SOURCE_UNAVAILABLE": 0
+  },
+  "changesSincePrevious": {
+   "previousEvaluationId": "CAE-B27B9766BB4C5241",
+   "comparability": "DIRECTLY_COMPARABLE",
+   "byPrimary": {
+    "NEWLY_OBSERVED_ISSUE": 0,
+    "ISSUE_STILL_PRESENT": 3,
+    "CONDITION_NO_LONGER_OBSERVED": 0,
+    "OBSERVATION_STATE_CHANGED": 0,
+    "SOURCE_REFERENCE_CHANGED": 0,
+    "EVIDENCE_REVISION_CHANGED": 0,
+    "APPLICABILITY_CHANGED": 0,
+    "SOURCE_BECAME_UNAVAILABLE": 0,
+    "SOURCE_AVAILABILITY_RESTORED": 0,
+    "NEW_OBSERVATION": 0,
+    "OBSERVATION_NOT_PRESENT": 0,
+    "UNCHANGED": 12
+   },
+   "changes": [
+    {
+     "identityKey": "81f9d72703141ea5f6ddd50dfec2c76722ba5dc5af9b88b65d99a7ee1597e4eb",
+     "checkId": "CA-B-01",
+     "domain": "B",
+     "systemId": "AIS-FDEB869936BC",
+     "subjectType": "AI_SYSTEM",
+     "subjectId": "AIS-FDEB869936BC",
+     "primary": "ISSUE_STILL_PRESENT",
+     "changeTypes": [
+      "ISSUE_STILL_PRESENT"
+     ],
+     "explanation": "Previously observed issue still present.",
+     "base": {
+      "observationId": "CAO-FE2319C704DBF6D4",
+      "category": "GAP_RECORDED",
+      "applicability": "APPLICABLE_NOT_DOCUMENTED",
+      "condition": "NO_ASSESSMENT",
+      "health": "EVALUATED",
+      "fingerprint": "49c35d7336f4024cababe3bb9b2540026bb05fdb3fdaf9ba543ff79756c678cc"
+     },
+     "target": {
+      "observationId": "CAO-B0EB7D2F75B01D61",
+      "category": "GAP_RECORDED",
+      "applicability": "APPLICABLE_NOT_DOCUMENTED",
+      "condition": "NO_ASSESSMENT",
+      "health": "EVALUATED",
+      "fingerprint": "49c35d7336f4024cababe3bb9b2540026bb05fdb3fdaf9ba543ff79756c678cc"
+     },
+     "sourceChanges": []
+    },
+    {
+     "identityKey": "88bf7cd2ae71eb78fd2617b90ef98fed7202d663ebb0da57fdfe5a6674775ebe",
+     "checkId": "CA-F-01",
+     "domain": "F",
+     "systemId": "AIS-FDEB869936BC",
+     "subjectType": "AI_SYSTEM",
+     "subjectId": "AIS-FDEB869936BC",
+     "primary": "ISSUE_STILL_PRESENT",
+     "changeTypes": [
+      "ISSUE_STILL_PRESENT"
+     ],
+     "explanation": "Previously observed issue still present.",
+     "base": {
+      "observationId": "CAO-846AE91959BB1974",
+      "category": "GAP_RECORDED",
+      "applicability": "APPLICABLE_NOT_DOCUMENTED",
+      "condition": "APPLICABLE_NOT_EVALUATED",
+      "health": "EVALUATED",
+      "fingerprint": "adc415a9cef733b79c3e65ca9450069e177dea95886338df8892bbc62212253b"
+     },
+     "target": {
+      "observationId": "CAO-09169030F16139BC",
+      "category": "GAP_RECORDED",
+      "applicability": "APPLICABLE_NOT_DOCUMENTED",
+      "condition": "APPLICABLE_NOT_EVALUATED",
+      "health": "EVALUATED",
+      "fingerprint": "adc415a9cef733b79c3e65ca9450069e177dea95886338df8892bbc62212253b"
+     },
+     "sourceChanges": []
+    },
+    {
+     "identityKey": "2ccfbe3d249adc72683029dd5ff74baf260936afc94bcb1a0707c24d446fef3c",
+     "checkId": "CA-J-01",
+     "domain": "J",
+     "systemId": "AIS-FDEB869936BC",
+     "subjectType": "INCIDENT",
+     "subjectId": "INC-6AD0A1B3CAD74DE5",
+     "primary": "ISSUE_STILL_PRESENT",
+     "changeTypes": [
+      "ISSUE_STILL_PRESENT"
+     ],
+     "explanation": "Previously observed issue still present.",
+     "base": {
+      "observationId": "CAO-4EDB64CE6A91F266",
+      "category": "OPEN_CONCERN",
+      "applicability": "APPLICABLE_RECORDED",
+      "condition": "OPEN_REPORTED",
+      "health": "EVALUATED",
+      "fingerprint": "ac10a59ecd804c3defd5f5eba41090ede177340b86ef1ae1ba421f0ff64de428"
+     },
+     "target": {
+      "observationId": "CAO-07CE7551A8C80B84",
+      "category": "OPEN_CONCERN",
+      "applicability": "APPLICABLE_RECORDED",
+      "condition": "OPEN_REPORTED",
+      "health": "EVALUATED",
+      "fingerprint": "ac10a59ecd804c3defd5f5eba41090ede177340b86ef1ae1ba421f0ff64de428"
+     },
+     "sourceChanges": []
+    }
+   ]
+  }
+ },
+ "openConcerns": {
+  "asOf": "2026-12-07",
+  "items": [
+   {
+    "module": "QW24",
+    "recordType": "INCIDENT",
+    "recordId": "INC-6AD0A1B3CAD74DE5",
+    "systemId": "AIS-FDEB869936BC",
+    "systemName": "Synthetic Shape System",
+    "title": "Synthetic incident",
+    "recordedState": "REPORTED",
+    "severity": "UNDETERMINED",
+    "declaredOwner": null,
+    "ownerBasis": "No owner declared",
+    "openedAt": "2026-12-07T23:31:13.165Z",
+    "ageDays": 0,
+    "dueDate": "2026-01-01",
+    "dueState": "PAST_DUE",
+    "link": {
+     "target": "registered",
+     "systemId": "AIS-FDEB869936BC",
+     "section": "incidents",
+     "recordId": "INC-6AD0A1B3CAD74DE5"
+    }
+   }
+  ],
+  "total": 1,
+  "byModule": {
+   "QW24": 1
+  },
+  "truncated": [],
+  "readOnly": true,
+  "note": "Read-only consolidation of matters recorded in their source modules. Nothing here acknowledges, closes or changes them; open the source record to act.",
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ },
+ "checks": {
+  "checksetVersion": "prasastek-continuous-assurance-2026.12-qw26.1",
+  "methodVersion": "continuous-assurance-v1",
+  "checks": [
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-A-01",
+    "domain": "A",
+    "title": "Registered AI system has a recorded owner",
+    "scope": "AI_SYSTEM",
+    "reference": "QW10–QW11 AI Registry",
+    "description": "Reads the authoritative QW11 owner of each registered AI system in scope.",
+    "applicability": "Applies to every registered AI system in scope (the registry record is the basis).",
+    "requiredSources": [
+     "REGISTRY"
+    ],
+    "evaluationLogic": "DOCUMENTED when an owner is recorded; GAP_RECORDED when the owner is blank. A retired lifecycle stage is reported in the rationale.",
+    "limitations": [
+     "The owner is declared text; the identity and the decision authority of the owner are not verified."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-B-01",
+    "domain": "B",
+    "title": "Risk assessment record available",
+    "scope": "AI_SYSTEM",
+    "reference": "QW12 Risk assessment",
+    "description": "Reads the latest stored QW12 risk assessment of each registered AI system.",
+    "applicability": "Applies to every registered AI system (each registered system can be assessed in QW12).",
+    "requiredSources": [
+     "REGISTRY",
+     "RISK_HISTORY"
+    ],
+    "evaluationLogic": "DOCUMENTED when a stored assessment exists (its recorded decision is shown, never re-decided); GAP_RECORDED when none is stored; SOURCE_UNAVAILABLE when the assessment history cannot be read.",
+    "limitations": [
+     "A recorded assessment is not evidence that the risk is mitigated.",
+     "Assessment facts are assessor-declared and unverified (QW12)."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-B-02",
+    "domain": "B",
+    "title": "Latest risk assessment reflects the current system record",
+    "scope": "AI_SYSTEM",
+    "reference": "QW12 Risk assessment / QW11 change history",
+    "description": "Compares the system revision captured by the latest assessment with the current QW11 system revision.",
+    "applicability": "Applies once a risk assessment is stored; otherwise NOT_DETERMINED.",
+    "requiredSources": [
+     "REGISTRY",
+     "RISK_HISTORY"
+    ],
+    "evaluationLogic": "DOCUMENTED when the revisions match; REVIEW_REQUIRED when the system record changed after the latest assessment; NOT_DETERMINED when no assessment is stored.",
+    "limitations": [
+     "Whether a change is material is not determined here; a human decides whether reassessment is needed."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-C-01",
+    "domain": "C",
+    "title": "Control mappings recorded for an assessed system",
+    "scope": "AI_SYSTEM",
+    "reference": "QW13 Control catalog & mappings",
+    "description": "Reads the QW13 control mappings of each system.",
+    "applicability": "Control mapping is expected once a QW12 risk assessment is stored (QW13 maps controls against the stored assessment). Without one, applicability is NOT_DETERMINED.",
+    "requiredSources": [
+     "REGISTRY",
+     "RISK_HISTORY",
+     "CONTROL_MAPPINGS"
+    ],
+    "evaluationLogic": "DOCUMENTED when at least one mapping is recorded APPLICABLE; NOT_APPLICABLE_RECORDED when every mapping is recorded NOT_APPLICABLE with a rationale; NOT_DETERMINED when only UNDETERMINED mappings exist; GAP_RECORDED when an assessed system has no mapping.",
+    "limitations": [
+     "A mapping records an assessor declaration; implementation is declared, never verified."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-C-02",
+    "domain": "C",
+    "title": "Applicable control mapping has available supporting evidence",
+    "scope": "AI_SYSTEM",
+    "reference": "QW14 Evidence vault",
+    "description": "For each control mapping recorded APPLICABLE, reads the QW14 evidence records linked to it and their recorded SHA-256 digests.",
+    "applicability": "Applies to each control mapping recorded APPLICABLE (the mapping is the basis).",
+    "requiredSources": [
+     "CONTROL_MAPPINGS",
+     "EVIDENCE"
+    ],
+    "evaluationLogic": "DOCUMENTED when at least one linked evidence record is SUBMITTED (not withdrawn or superseded); GAP_RECORDED when no linked evidence is available; OPEN_CONCERN when the latest recorded QW14 integrity check of linked evidence reported MISMATCH or ARTIFACT_MISSING.",
+    "limitations": [
+     "Evidence adequacy is not assessed. Digests are the values recorded by QW14; QW26 does not re-hash evidence bytes."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-D-01",
+    "domain": "D",
+    "title": "Governance review decision recorded",
+    "scope": "AI_SYSTEM",
+    "reference": "QW15 Governance reviews",
+    "description": "Reads each QW15 governance review of the system and its recorded status / outcome.",
+    "applicability": "Applies to each recorded review. Whether a review is required for a system is not determined here.",
+    "requiredSources": [
+     "GOVERNANCE_REVIEWS"
+    ],
+    "evaluationLogic": "REVIEW_REQUIRED while a review awaits a decision (draft, submitted, in review, changes requested); DOCUMENTED once an outcome is recorded (an outcome is never an authorization); NOT_DETERMINED when no review is recorded.",
+    "limitations": [
+     "A recorded review outcome is not an authorization or approval of the AI system."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-E-01",
+    "domain": "E",
+    "title": "Unresolved governance monitoring alerts",
+    "scope": "AI_SYSTEM",
+    "reference": "QW16 Governance alerting",
+    "description": "Reads the latest QW16 monitoring run and every ACTIVE governance alert of the system.",
+    "applicability": "Applies to every registered system once a monitoring run is recorded; otherwise NOT_DETERMINED.",
+    "requiredSources": [
+     "MONITORING"
+    ],
+    "evaluationLogic": "OPEN_CONCERN for each ACTIVE alert (an acknowledgment is not a resolution); DOCUMENTED when the latest completed run recorded no active alert for the system; SOURCE_UNAVAILABLE when the latest run was FAILED; NOT_DETERMINED when no run is recorded.",
+    "limitations": [
+     "The absence of alerts is not evidence of the absence of risk; it only reflects the 48 recorded QW16 rule conditions.",
+     "Running an assurance evaluation never acknowledges or clears an alert."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-E-02",
+    "domain": "E",
+    "title": "Drift monitoring observation recorded",
+    "scope": "AI_SYSTEM",
+    "reference": "QW17 Drift monitoring",
+    "description": "Reads QW17 drift monitoring configurations and the latest drift evaluation of the system.",
+    "applicability": "Applicable and recorded when a drift monitoring configuration exists; otherwise NOT_DETERMINED (applicability not recorded).",
+    "requiredSources": [
+     "DRIFT"
+    ],
+    "evaluationLogic": "OPEN_CONCERN when the latest evaluation exceeded a configured threshold; REVIEW_REQUIRED when it was partial, insufficient, invalid or failed; DOCUMENTED when no configured threshold was exceeded; GAP_RECORDED when configured but never evaluated.",
+    "limitations": [
+     "Thresholds are those recorded in QW17; their adequacy is not assessed."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-E-03",
+    "domain": "E",
+    "title": "Performance and fairness observation recorded",
+    "scope": "AI_SYSTEM",
+    "reference": "QW18 Performance & fairness monitoring",
+    "description": "Reads QW18 performance monitoring configurations and the latest evaluation of the system.",
+    "applicability": "Applicable and recorded when a performance monitoring configuration exists; otherwise NOT_DETERMINED.",
+    "requiredSources": [
+     "PERFORMANCE"
+    ],
+    "evaluationLogic": "OPEN_CONCERN when a performance or fairness threshold was exceeded; REVIEW_REQUIRED when partially evaluated, insufficient or not evaluable; DOCUMENTED when no threshold breach was recorded; GAP_RECORDED when configured but never evaluated.",
+    "limitations": [
+     "Fairness subgroups and thresholds are recorded declarations; their sufficiency is not assessed."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-F-01",
+    "domain": "F",
+    "title": "LLM / RAG evaluation recorded",
+    "scope": "AI_SYSTEM",
+    "reference": "QW19 LLM & RAG governance",
+    "description": "Reads QW19 configurations and the latest CURRENT LLM / RAG evaluation of the system.",
+    "applicability": "Applicable and recorded when an LLM / RAG configuration exists or the recorded system type is GENERATIVE_AI_LLM or RAG; NOT_APPLICABLE_RECORDED when the recorded system type is ML or AGENTIC_AI and no configuration exists; otherwise NOT_DETERMINED.",
+    "requiredSources": [
+     "REGISTRY",
+     "LLM_RAG"
+    ],
+    "evaluationLogic": "OPEN_CONCERN when the latest evaluation detected a breach; REVIEW_REQUIRED when partial or insufficient; DOCUMENTED when no breach was detected; GAP_RECORDED when applicable but never evaluated.",
+    "limitations": [
+     "Evaluations cover recorded interactions only; no model is invoked."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-F-02",
+    "domain": "F",
+    "title": "Agent runtime evaluation recorded",
+    "scope": "AI_SYSTEM",
+    "reference": "QW20 Agentic runtime governance",
+    "description": "Reads QW20 registered agents and the latest CURRENT retrospective runtime evaluation of the system.",
+    "applicability": "Applicable and recorded when an agent is registered or the recorded system type is AGENTIC_AI; NOT_APPLICABLE_RECORDED when the recorded type is ML, GENERATIVE_AI_LLM or RAG and no agent is registered; otherwise NOT_DETERMINED.",
+    "requiredSources": [
+     "REGISTRY",
+     "AGENT_RUNTIME"
+    ],
+    "evaluationLogic": "OPEN_CONCERN for a recorded policy violation; REVIEW_REQUIRED when approval evidence is unverified or evidence is insufficient; DOCUMENTED when the recorded trace was policy-conformant; GAP_RECORDED when applicable but never evaluated.",
+    "limitations": [
+     "Retrospective evaluation of recorded traces only; nothing is executed."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-G-01",
+    "domain": "G",
+    "title": "AI-BOM snapshot recorded",
+    "scope": "AI_SYSTEM",
+    "reference": "QW21 AI lineage & AI-BOM",
+    "description": "Reads QW21 lineage components and the latest AI-BOM snapshot (with its recorded content SHA-256).",
+    "applicability": "Applicable and recorded when lineage components are registered; otherwise NOT_DETERMINED (an AI-BOM requirement is not determined here).",
+    "requiredSources": [
+     "LINEAGE"
+    ],
+    "evaluationLogic": "DOCUMENTED for a COMPLETE snapshot; REVIEW_REQUIRED for an INCOMPLETE snapshot; GAP_RECORDED when components exist but no snapshot was taken.",
+    "limitations": [
+     "Snapshot completeness is the QW21 recorded classification; the declared components are not verified."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-H-01",
+    "domain": "H",
+    "title": "Supplier dependency assessed",
+    "scope": "AI_SYSTEM",
+    "reference": "QW22 Third-party AI risk",
+    "description": "Reads each ACTIVE QW22 supplier dependency of the system and its current assessment disposition.",
+    "applicability": "Applies to each declared ACTIVE dependency. When none is declared, NOT_DETERMINED (absence of a declaration is not confirmation that no third party is used).",
+    "requiredSources": [
+     "THIRD_PARTY"
+    ],
+    "evaluationLogic": "GAP_RECORDED when no assessment is recorded; OPEN_CONCERN for FOLLOW_UP_REQUIRED, ESCALATION_RECORDED or EXIT_PLANNING_RECORDED; REVIEW_REQUIRED for NOT_REVIEWED; DOCUMENTED for REVIEWED_NO_FURTHER_ACTION_RECORDED.",
+    "limitations": [
+     "Supplier facts are declared and unverified; no supplier is contacted."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-I-01",
+    "domain": "I",
+    "title": "Regulatory applicability recorded by a human",
+    "scope": "AI_SYSTEM",
+    "reference": "QW23 Regulatory crosswalks",
+    "description": "Reads each ACTIVE QW23 applicability record of the system and its human-recorded disposition. No new obligation catalog is introduced.",
+    "applicability": "Applies to each recorded applicability record; when none exists, NOT_DETERMINED.",
+    "requiredSources": [
+     "REGULATORY"
+    ],
+    "evaluationLogic": "DOCUMENTED for APPLICABLE_RECORDED; NOT_APPLICABLE_RECORDED for NOT_APPLICABLE_RECORDED; REVIEW_REQUIRED for POTENTIALLY_APPLICABLE or REQUIRES_LEGAL_REVIEW; NOT_DETERMINED for NOT_ASSESSED.",
+    "limitations": [
+     "No legal applicability is determined by PRASASTEK AI; dispositions are human-recorded interpretations."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-J-01",
+    "domain": "J",
+    "title": "AI incident status",
+    "scope": "AI_SYSTEM",
+    "reference": "QW24 Incident management",
+    "description": "Reads each QW24 incident whose primary system is in scope, with its recorded status and severity.",
+    "applicability": "Applies to each recorded incident. When none is recorded, NOT_DETERMINED (unrecorded incidents cannot be observed).",
+    "requiredSources": [
+     "INCIDENTS"
+    ],
+    "evaluationLogic": "OPEN_CONCERN while an incident is not CLOSED; DOCUMENTED once it is recorded CLOSED (closure is declared, not validated).",
+    "limitations": [
+     "Incident severity and classification are recorded declarations."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-J-02",
+    "domain": "J",
+    "title": "Incident response action follow-up",
+    "scope": "AI_SYSTEM",
+    "reference": "QW24 Incident response actions",
+    "description": "Reads each QW24 response action of the incidents in scope with its recorded status and target date.",
+    "applicability": "Applies to each recorded response action.",
+    "requiredSources": [
+     "INCIDENTS"
+    ],
+    "evaluationLogic": "OPEN_CONCERN while an action is open (overdue when its target date has passed); DOCUMENTED once recorded completed or cancelled with a reason (completion is not validated).",
+    "limitations": [
+     "A missing target date is reported as not scheduled, never as overdue."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-K-01",
+    "domain": "K",
+    "title": "Accountability for AI system ownership recorded",
+    "scope": "AI_SYSTEM",
+    "reference": "QW25 Operating model (RACI)",
+    "description": "Reads the QW25 responsibility assignments for \"AI system registration and ownership\" in the system scope and compares the declared Accountable assignee with the QW11 owner (text only).",
+    "applicability": "Applicable and recorded when any QW25 responsibility assignment exists; otherwise NOT_DETERMINED (no operating model is configured).",
+    "requiredSources": [
+     "REGISTRY",
+     "OPERATING_MODEL"
+    ],
+    "evaluationLogic": "DOCUMENTED when one Accountable is recorded and the declared names match; REVIEW_REQUIRED when the declared names differ or the Accountable role has no declared assignee; OPEN_CONCERN when conflicting Accountables are recorded; GAP_RECORDED when no Accountable is recorded.",
+    "limitations": [
+     "Declared names are compared as text; no identity or organisational authority is determined. The QW11 owner is never changed."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-K-02",
+    "domain": "K",
+    "title": "Governance escalation status",
+    "scope": "AI_SYSTEM_OR_ENTERPRISE",
+    "reference": "QW25 Escalations",
+    "description": "Reads each QW25 escalation scoped to a system in scope (and, for an enterprise evaluation, enterprise-scoped escalations).",
+    "applicability": "Applies to each recorded escalation.",
+    "requiredSources": [
+     "OPERATING_MODEL"
+    ],
+    "evaluationLogic": "OPEN_CONCERN while an escalation is not closed (past target when its target review date has passed); DOCUMENTED once recorded closed.",
+    "limitations": [
+     "Closing an escalation never resolves its source record; QW26 never changes either."
+    ]
+   },
+   {
+    "version": 1,
+    "nonCertification": "An observation produced by this check is not a compliance verdict, certification or determination of effective risk mitigation.",
+    "checkId": "CA-K-03",
+    "domain": "K",
+    "title": "Governance follow-up action status",
+    "scope": "AI_SYSTEM_OR_ENTERPRISE",
+    "reference": "QW25 Follow-up actions",
+    "description": "Reads each QW25 follow-up action scoped to a system in scope (and, for an enterprise evaluation, enterprise-scoped actions).",
+    "applicability": "Applies to each recorded follow-up action.",
+    "requiredSources": [
+     "OPERATING_MODEL"
+    ],
+    "evaluationLogic": "OPEN_CONCERN while an action is open (overdue when its due date has passed); DOCUMENTED once recorded completed or cancelled with a reason (completion is not validated).",
+    "limitations": [
+     "A missing due date is reported as not scheduled, never as overdue."
+    ]
+   }
+  ],
+  "domains": {
+   "A": "AI inventory and ownership",
+   "B": "Risk governance",
+   "C": "Controls and supporting evidence",
+   "D": "Governance review and oversight",
+   "E": "Monitoring and performance observations",
+   "F": "LLM / RAG and agentic governance",
+   "G": "Lineage, dependencies and AI-BOM",
+   "H": "Third-party AI oversight",
+   "I": "Regulatory traceability",
+   "J": "Incident management and follow-up",
+   "K": "Operating-model accountability"
+  },
+  "sourceAreas": {
+   "REGISTRY": {
+    "module": "QW10–QW11",
+    "label": "AI system registry and ownership"
+   },
+   "RISK_HISTORY": {
+    "module": "QW12",
+    "label": "Risk assessment history (separate local database)"
+   },
+   "CONTROL_MAPPINGS": {
+    "module": "QW13",
+    "label": "Control catalog and risk-to-control mappings"
+   },
+   "EVIDENCE": {
+    "module": "QW14",
+    "label": "Evidence records and metadata"
+   },
+   "GOVERNANCE_REVIEWS": {
+    "module": "QW15",
+    "label": "Governance reviews and recorded outcomes"
+   },
+   "MONITORING": {
+    "module": "QW16",
+    "label": "Governance monitoring runs and alerts"
+   },
+   "DRIFT": {
+    "module": "QW17",
+    "label": "Drift monitoring evaluations"
+   },
+   "PERFORMANCE": {
+    "module": "QW18",
+    "label": "Performance and fairness evaluations"
+   },
+   "LLM_RAG": {
+    "module": "QW19",
+    "label": "LLM and RAG evaluations"
+   },
+   "AGENT_RUNTIME": {
+    "module": "QW20",
+    "label": "Agent runtime evaluations"
+   },
+   "LINEAGE": {
+    "module": "QW21",
+    "label": "AI lineage and AI-BOM snapshots"
+   },
+   "THIRD_PARTY": {
+    "module": "QW22",
+    "label": "Supplier dependencies and assessments"
+   },
+   "REGULATORY": {
+    "module": "QW23",
+    "label": "Regulatory applicability records"
+   },
+   "INCIDENTS": {
+    "module": "QW24",
+    "label": "AI incidents and response actions"
+   },
+   "OPERATING_MODEL": {
+    "module": "QW25",
+    "label": "Operating model accountability, escalations and follow-up actions"
+   }
+  },
+  "sourceTypes": {
+   "AI_SYSTEM": {
+    "area": "REGISTRY",
+    "label": "Registered AI system"
+   },
+   "RISK_ASSESSMENT": {
+    "area": "RISK_HISTORY",
+    "label": "Risk assessment"
+   },
+   "CONTROL_MAPPING": {
+    "area": "CONTROL_MAPPINGS",
+    "label": "Control mapping"
+   },
+   "EVIDENCE": {
+    "area": "EVIDENCE",
+    "label": "Evidence record"
+   },
+   "GOVERNANCE_REVIEW": {
+    "area": "GOVERNANCE_REVIEWS",
+    "label": "Governance review"
+   },
+   "MONITORING_RUN": {
+    "area": "MONITORING",
+    "label": "Monitoring evaluation run"
+   },
+   "GOVERNANCE_ALERT": {
+    "area": "MONITORING",
+    "label": "Governance alert"
+   },
+   "DRIFT_CONFIGURATION": {
+    "area": "DRIFT",
+    "label": "Drift monitoring configuration"
+   },
+   "DRIFT_EVALUATION": {
+    "area": "DRIFT",
+    "label": "Drift evaluation"
+   },
+   "PERFORMANCE_CONFIGURATION": {
+    "area": "PERFORMANCE",
+    "label": "Performance monitoring configuration"
+   },
+   "PERFORMANCE_EVALUATION": {
+    "area": "PERFORMANCE",
+    "label": "Performance / fairness evaluation"
+   },
+   "LLM_RAG_CONFIGURATION": {
+    "area": "LLM_RAG",
+    "label": "LLM / RAG configuration"
+   },
+   "LLM_RAG_EVALUATION": {
+    "area": "LLM_RAG",
+    "label": "LLM / RAG evaluation"
+   },
+   "AGENT": {
+    "area": "AGENT_RUNTIME",
+    "label": "Registered agent"
+   },
+   "AGENT_RUNTIME_EVALUATION": {
+    "area": "AGENT_RUNTIME",
+    "label": "Agent runtime evaluation"
+   },
+   "AI_BOM_SNAPSHOT": {
+    "area": "LINEAGE",
+    "label": "AI-BOM snapshot"
+   },
+   "THIRD_PARTY_DEPENDENCY": {
+    "area": "THIRD_PARTY",
+    "label": "Supplier dependency"
+   },
+   "THIRD_PARTY_ASSESSMENT": {
+    "area": "THIRD_PARTY",
+    "label": "Supplier assessment"
+   },
+   "REGULATORY_APPLICABILITY": {
+    "area": "REGULATORY",
+    "label": "Regulatory applicability record"
+   },
+   "INCIDENT": {
+    "area": "INCIDENTS",
+    "label": "AI incident"
+   },
+   "INCIDENT_ACTION": {
+    "area": "INCIDENTS",
+    "label": "Incident response action"
+   },
+   "GOM_ASSIGNMENT": {
+    "area": "OPERATING_MODEL",
+    "label": "Responsibility assignment"
+   },
+   "GOM_ESCALATION": {
+    "area": "OPERATING_MODEL",
+    "label": "Governance escalation"
+   },
+   "GOM_ACTION": {
+    "area": "OPERATING_MODEL",
+    "label": "Follow-up action"
+   },
+   "SOURCE_AREA": {
+    "area": null,
+    "label": "Source area (no single record)"
+   }
+  },
+  "categories": [
+   "DOCUMENTED",
+   "GAP_RECORDED",
+   "OPEN_CONCERN",
+   "REVIEW_REQUIRED",
+   "NOT_APPLICABLE_RECORDED",
+   "NOT_DETERMINED",
+   "SOURCE_UNAVAILABLE"
+  ],
+  "applicabilityStates": [
+   "APPLICABLE_RECORDED",
+   "APPLICABLE_NOT_DOCUMENTED",
+   "NOT_APPLICABLE_RECORDED",
+   "APPLICABILITY_NOT_DETERMINED",
+   "SOURCE_UNAVAILABLE",
+   "NOT_EVALUATED"
+  ],
+  "freshnessStates": [
+   "CURRENT_AT_EVALUATION",
+   "CHANGED_SINCE_EVALUATION",
+   "SOURCE_NOT_FOUND",
+   "SOURCE_UNAVAILABLE",
+   "FRESHNESS_NOT_DETERMINED"
+  ],
+  "changeTypes": [
+   "NEWLY_OBSERVED_ISSUE",
+   "ISSUE_STILL_PRESENT",
+   "CONDITION_NO_LONGER_OBSERVED",
+   "OBSERVATION_STATE_CHANGED",
+   "SOURCE_REFERENCE_CHANGED",
+   "EVIDENCE_REVISION_CHANGED",
+   "APPLICABILITY_CHANGED",
+   "SOURCE_BECAME_UNAVAILABLE",
+   "SOURCE_AVAILABILITY_RESTORED",
+   "NEW_OBSERVATION",
+   "OBSERVATION_NOT_PRESENT",
+   "UNCHANGED"
+  ],
+  "changeExplanations": {
+   "NEWLY_OBSERVED_ISSUE": "Newly observed issue: the condition calls for human attention in the target evaluation but did not in the base evaluation.",
+   "ISSUE_STILL_PRESENT": "Previously observed issue still present.",
+   "CONDITION_NO_LONGER_OBSERVED": "Condition no longer observed in this evaluation. This is not a determination that the matter was remediated; open the source record to see what changed.",
+   "OBSERVATION_STATE_CHANGED": "The recorded condition of this observation changed.",
+   "SOURCE_REFERENCE_CHANGED": "The set of source records behind this observation changed.",
+   "EVIDENCE_REVISION_CHANGED": "A referenced source / evidence record has a different revision or recorded digest. A revision change alone is not remediation.",
+   "APPLICABILITY_CHANGED": "How applicability was established changed.",
+   "SOURCE_BECAME_UNAVAILABLE": "A source needed by this check was unavailable in the target evaluation; the condition could not be evaluated (this is not an improvement).",
+   "SOURCE_AVAILABILITY_RESTORED": "A source that was unavailable in the base evaluation could be read in the target evaluation.",
+   "NEW_OBSERVATION": "New observation that does not call for attention.",
+   "OBSERVATION_NOT_PRESENT": "An observation that did not call for attention is not present in the target evaluation.",
+   "UNCHANGED": "Unchanged."
+  },
+  "methods": {
+   "health": "COMPLETE: every planned source area was read and every check ran. PARTIAL: at least one source area could not be read; affected checks report SOURCE_UNAVAILABLE. FAILED: the registry (the population) could not be read; no observation was produced. COMPLETE is not a statement that the enterprise is compliant, safe or risk-free.",
+   "identity": "An observation identity is the check, the AI system (or enterprise) and the subject record. Snapshots are compared by identity; a fingerprint over the category, condition, applicability and pinned source tokens detects change.",
+   "metrics": "Metrics are counts with their population (\"n of d\"). A metric with an empty population is NOT_DETERMINED. No composite score is computed.",
+   "comparison": "Two evaluations are directly comparable only when their scopes and check-set versions are equal. A condition that disappears is reported as \"Condition no longer observed in this evaluation\", never as remediated."
+  },
+  "limitations": [
+   "An evaluation reads the records available at the moment it runs. Historical point-in-time reconstruction is not supported; earlier states are only those preserved in earlier snapshots.",
+   "QW12 risk assessments are stored in a separate local database and are read immediately before the registry snapshot, not inside the same transaction.",
+   "Source freshness compares the pinned revision / digest of each referenced record with its current value. Records created after an evaluation are only detected by re-evaluating (the snapshot boundary shows where new records exist).",
+   "Freshness is not evidence adequacy. No freshness window is invented: where a source has no freshness policy, its recorded date is shown and adequacy is not determined.",
+   "Recorded digests are those stored by the source module (e.g. QW14 evidence SHA-256 at submission, QW21 AI-BOM content SHA-256). QW26 does not re-hash source bytes and does not claim cryptographic verification of them.",
+   "Owners, evaluators, reviewers and assignees are declared text; no identity, tenant or decision authority is verified.",
+   "Bounded reads: at most 100 AI systems per evaluation and 50 subjects per check and system. Truncation is recorded as a limitation of the evaluation.",
+   "The local SQLite history is append-only by triggers but is not tamper-proof against direct file access."
+  ],
+  "limits": {
+   "systemsPerEvaluation": 100,
+   "subjectsPerCheckPerSystem": 50,
+   "observationsPerEvaluation": 5000,
+   "pageDefault": 50,
+   "pageMax": 200,
+   "evaluationsListMax": 100,
+   "exportMaxBytes": 8388608,
+   "openConcernsPerType": 200,
+   "declaredEvaluatorMax": 120,
+   "noteMax": 500
+  },
+  "monitoringIntegration": "Continuous assurance consumes the existing QW16 monitoring results (48 rules) as source data and adds no monitoring rule.",
+  "boundary": {
+   "overallVerdict": "NONE",
+   "complianceDetermination": "NOT_PERFORMED",
+   "certification": "NOT_PERFORMED",
+   "auditOpinion": "NOT_PERFORMED",
+   "legalDetermination": "NOT_PERFORMED",
+   "readinessDetermination": "NOT_PERFORMED",
+   "assuranceScore": "NOT_COMPUTED",
+   "authorizationStatus": "UNKNOWN",
+   "authorizationEffect": "NONE",
+   "sourceRecordEffect": "NONE",
+   "alertEffect": "NONE",
+   "incidentEffect": "NONE",
+   "actionEffect": "NONE",
+   "reviewEffect": "NONE",
+   "applicabilityEffect": "NONE",
+   "escalationEffect": "NONE",
+   "remediation": "NONE",
+   "controlExecution": "NONE",
+   "externalNotification": "NONE",
+   "remoteFetching": "NONE",
+   "backgroundScheduling": "NONE",
+   "identity": "DECLARED_IDENTITY_UNVERIFIED"
+  },
+  "nonCertificationStatement": "This is a record of governance information that was available to PRASASTEK AI when the evaluation ran. It is not an audit opinion, a certification, a compliance or legal determination, a readiness statement or a safety assurance, and it does not authorize any AI system. Observations describe recorded conditions only; a condition that is no longer observed has not thereby been shown to be remediated."
+ }
+}

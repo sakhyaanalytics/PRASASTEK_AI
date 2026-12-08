@@ -4,6 +4,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { createSqliteSystemRegistryStore } from '../server/adapters/sqliteSystemRegistryStore.mjs';
 import { OPERATING_MODEL_TABLES } from '../server/adapters/sqliteOperatingModelOps.mjs';
+import { CONTINUOUS_ASSURANCE_TABLES } from '../server/adapters/sqliteContinuousAssuranceOps.mjs';
 import { INCIDENT_MANAGEMENT_TABLES } from '../server/adapters/sqliteIncidentManagementOps.mjs';
 import { REGULATORY_CROSSWALK_TABLES } from '../server/adapters/sqliteRegulatoryCrosswalkOps.mjs';
 import { THIRD_PARTY_RISK_TABLES } from '../server/adapters/sqliteThirdPartyRiskOps.mjs';
@@ -59,17 +60,20 @@ const assignBody = (/** @type {string} */ roleId, over = {}) => ({ activity: 'AI
 const revise = (/** @type {number} */ rev, /** @type {Record<string, unknown>} */ changes, reason = 'Recorded change for the synthetic test') => ({ changes, expectedRevision: rev, changeReason: reason, ...ACT, submissionKey: key() });
 const sysScope = (/** @type {string} */ id) => ({ scopeKind: 'AI_SYSTEM', scopeSystemId: id });
 
-/** A genuine QUICKWIN-24 database: no operating-model CHECK values, gom_ tables or GMR-OPS rule versions. @param {string} path */
+/** A genuine QUICKWIN-24 database: no operating-model CHECK values, gom_ tables or GMR-OPS rule versions (and, since QUICKWIN-26, no ca_ tables). @param {string} path */
 function downgradeToQw24(path) {
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   const qw24 = ddl.replaceAll(",'OPERATING_MODEL_RECORD'", '').replaceAll(",'GOVERNANCE_OPERATING_MODEL'", '').replace('CREATE TABLE governance_alerts', 'CREATE TABLE governance_alerts_v24');
   assert.notEqual(qw24, ddl);
   const gom = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'gom_%'").map((r) => String(r.name));
   assert.deepEqual([...gom].sort(), [...OPERATING_MODEL_TABLES].sort());
+  // QUICKWIN-26 extension: the additive ca_ continuous-assurance tables did not exist in QUICKWIN-24 either.
+  const ca = raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND substr(name, 1, 3) = 'ca_'").map((r) => String(r.name));
+  assert.deepEqual([...ca].sort(), [...CONTINUOUS_ASSURANCE_TABLES].sort());
   exec(path, `PRAGMA foreign_keys=OFF; BEGIN; ${qw24}; INSERT INTO governance_alerts_v24 SELECT * FROM governance_alerts; DROP TABLE governance_alerts; ALTER TABLE governance_alerts_v24 RENAME TO governance_alerts;
     CREATE INDEX governance_alerts_by_system ON governance_alerts (system_id, seq);
     CREATE TRIGGER governance_alerts_no_delete BEFORE DELETE ON governance_alerts BEGIN SELECT RAISE(ABORT, 'governance alerts are retained'); END;
-    ${gom.map((t) => `DROP TABLE ${t};`).join(' ')}
+    ${[...gom, ...ca].map((t) => `DROP TABLE ${t};`).join(' ')}
     DROP TRIGGER governance_monitoring_rules_no_delete; DELETE FROM governance_monitoring_rules WHERE rule_id LIKE 'GMR-OPS-%';
     CREATE TRIGGER governance_monitoring_rules_no_delete BEFORE DELETE ON governance_monitoring_rules BEGIN SELECT RAISE(ABORT, 'rule versions are retained unchanged'); END; COMMIT;`);
   const after = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
@@ -102,7 +106,7 @@ test('[39, 38] a QUICKWIN-24 database migrates additively: every earlier table r
   assert.equal(rulesBefore.length, 44);
   const seq = () => raw(path, "SELECT * FROM sqlite_sequence WHERE name NOT LIKE 'gom_%' AND name NOT LIKE 'rcw_%' ORDER BY name");
   const seqBefore = seq();
-  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'gom_%' ORDER BY name");
+  const objects = () => raw(path, "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE type IN ('index', 'trigger') AND tbl_name NOT LIKE 'gom_%' AND substr(tbl_name, 1, 3) <> 'ca_' ORDER BY name");
   const objectsBefore = objects();
 
   const b = setup(path); // QUICKWIN-25 opens the QUICKWIN-24 database
@@ -121,7 +125,10 @@ test('[39, 38] a QUICKWIN-24 database migrates additively: every earlier table r
   const ddl = String(raw(path, "SELECT sql FROM sqlite_master WHERE name = 'governance_alerts'")[0].sql);
   assert.match(ddl, /'GOVERNANCE_OPERATING_MODEL'/); assert.match(ddl, /'OPERATING_MODEL_RECORD'/); assert.match(ddl, /'INCIDENT_MANAGEMENT'/);
   assert.deepEqual(raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'gom_%' ORDER BY name").map((r) => r.name), [...OPERATING_MODEL_TABLES].sort());
-  assert.equal(raw(path, "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")[0].n, 130);
+  // QUICKWIN-26 extension: the 130 QUICKWIN-25 tables plus the 5 additive ca_ continuous-assurance tables.
+  assert.equal(raw(path, "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND substr(name, 1, 3) <> 'ca_'")[0].n, 130);
+  assert.deepEqual(raw(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND substr(name, 1, 3) = 'ca_' ORDER BY name").map((r) => r.name), [...CONTINUOUS_ASSURANCE_TABLES].sort());
+  assert.equal(raw(path, "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")[0].n, 135);
   assert.equal(raw(path, 'PRAGMA integrity_check')[0].integrity_check, 'ok');
   assert.deepEqual(raw(path, 'PRAGMA foreign_key_check'), []);
   assert.equal(b.store.listAlerts().alerts.find((/** @type {any} */ x) => x.alertId === tprAlert.alertId)?.acknowledgment, 'ACKNOWLEDGED', 'alert history continuity');

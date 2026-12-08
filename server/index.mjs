@@ -54,6 +54,8 @@ import {createIncidentManagementService} from './application/incidentManagementS
 import {INC_ERROR_CATALOG,INC_MAX_REQUEST_BYTES} from './contracts/incidentManagementContract.mjs';
 import {createOperatingModelService} from './application/operatingModelService.mjs';
 import {GOM_ERROR_CATALOG,GOM_MAX_REQUEST_BYTES} from './contracts/operatingModelContract.mjs';
+import {createContinuousAssuranceService} from './application/continuousAssuranceService.mjs';
+import {CA_ERROR_CATALOG,CA_MAX_REQUEST_BYTES} from './contracts/continuousAssuranceContract.mjs';
 import {LINEAGE_ERROR_CATALOG as LIN_ERROR_CATALOG,LINEAGE_PROVENANCE,LINEAGE_LIMITS,LINEAGE_MAX_REQUEST_BYTES,COMPONENT_CATEGORIES as LIN_COMPONENT_CATEGORIES,RELATIONSHIP_TYPES as LIN_RELATIONSHIP_TYPES,DISCOVERY_ONLY_TYPES as LIN_DISCOVERY_ONLY_TYPES,SOURCE_SUBSYSTEMS as LIN_SOURCE_SUBSYSTEMS,REFERENCE_STATES as LIN_REFERENCE_STATES,PROVENANCE_TYPES as LIN_PROVENANCE_TYPES,DECLARABLE_PROVENANCE as LIN_DECLARABLE_PROVENANCE,COMPONENT_ORIGINS as LIN_COMPONENT_ORIGINS,REFERENCE_KINDS as LIN_REFERENCE_KINDS,TYPE_RULES as LIN_TYPE_RULES,INTERNAL_REFERENCE_PREFIXES as LIN_PREFIXES,TEXT_LIMITS as LIN_TEXT_LIMITS} from './contracts/aiLineageContract.mjs';
 import {AGENT_ERROR_CATALOG as AGT_ERROR_CATALOG,AGENT_PROVENANCE,AGENT_LIMITS,AGENT_MAX_REQUEST_BYTES,AGENT_TYPES,AGENT_STATUSES,TOOL_STATUSES,SENSITIVITY_LEVELS,RUN_ROLES,RETROSPECTIVE_LABEL,EVENT_TYPES as AGT_EVENT_TYPES,TOOL_CATEGORIES as AGT_TOOL_CATEGORIES,ACCESS_CLASSES as AGT_ACCESS_CLASSES,CONFLICT_RESOLUTIONS,TRACE_STATES as AGT_TRACE_STATES,FINDING_CATEGORIES as AGT_FINDING_CATEGORIES,OUTCOMES as AGT_OUTCOMES,APPROVAL_STATUSES as AGT_APPROVAL_STATUSES,LIMIT_KEYS as AGT_LIMIT_KEYS,CALCULATION_VERSION as AGT_CALCULATION_VERSION} from './contracts/agentRuntimeContract.mjs';
 import {LLM_ERROR_CATALOG,LLM_PROVENANCE,LLM_LIMITS,LLM_MAX_REQUEST_BYTES,DEFAULT_TEST_THRESHOLDS,DEFAULT_MINIMUM_CASE_COVERAGE,THRESHOLD_RANGE,COVERAGE_RANGE,APPLICATION_TYPES,TEST_CATEGORIES,EVALUATION_ROLES,CHECK_TYPES as LLM_CHECK_TYPES,METRIC_IDS as LLM_METRIC_IDS} from './contracts/llmRagGovernanceContract.mjs';
@@ -180,6 +182,16 @@ const gomService=createOperatingModelService({store:registryStore,sha256Hex:text
 const GOM_PREFIX='/api/governance/operating-model';
 const GOM_ROUTE=/^\/api\/governance\/operating-model(?:\/(overview|roles|assignments|forums|schedules|sessions|escalations|actions|reference-candidates|history|export)(?:\/([^/]+)(?:\/(references|outcomes))?)?)?$/;
 const isOperatingModelPath=p=>p===GOM_PREFIX||p.startsWith(GOM_PREFIX+'/');
+// QUICKWIN-26 unified continuous assurance: read-only aggregation of QW10–QW25 records into immutable, user-requested
+// assurance snapshots (no verdict, score or certification; no source record is changed; nothing is scheduled or sent).
+const caService=createContinuousAssuranceService({store:registryStore,sha256Hex:text=>createHash('sha256').update(text,'utf8').digest('hex'),now:()=>new Date(),
+ latestAssessments:max=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,bySystem:new Map(historyStore.latestRegistered(max).map(s=>[s.systemId,s.latest]))}}catch{return {ok:false}}},
+ findAssessment:eventId=>{if(!historyStore||!historyStore.status().available)return {ok:false};try{return {ok:true,record:historyStore.findRegistered(eventId)}}catch{return {ok:false}}},
+ latestAssessment:latestRegisteredAssessment});
+const CA_PREFIX='/api/governance/continuous-assurance';
+const CA_ROUTE=/^\/api\/governance\/continuous-assurance(?:\/(checks|overview|evaluations|compare|systems|open-concerns)(?:\/([^/]+)(?:\/(observations|sources|export))?)?)?$/;
+const isContinuousAssurancePath=p=>p===CA_PREFIX||p.startsWith(CA_PREFIX+'/');
+const continuousAssuranceGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return CA_ERROR_CATALOG.LOCAL_ONLY;if(req.method==='POST'&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return CA_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const operatingModelGuard=req=>{if(!isLoopbackAddress(req.socket.remoteAddress))return GOM_ERROR_CATALOG.LOCAL_ONLY;if((req.method==='POST'||req.method==='PATCH')&&!/^application\/json(\s*;|$)/i.test(String(req.headers['content-type']||'')))return GOM_ERROR_CATALOG.UNSUPPORTED_MEDIA_TYPE;return null};
 const LIN_ROUTE=/^\/api\/registry\/systems\/([^/]+)\/ai-lineage(?:\/(components|relationships|lineage|impact|snapshots|compare|monitoring-status)(?:\/([^/]+)(?:\/(export))?)?)?$/;
 const LIN_WRITE_ROUTE=/^\/api\/registry\/systems\/[^/]+\/ai-lineage\//;
@@ -327,6 +339,36 @@ function route(req,res,url,b){
    if(!itemId){if(req.method!=='POST')return notAllowed('POST');return out(rcwService.recordCrosswalk(systemId,b),'crosswalk')}
    if(req.method==='GET')return getItem(rcwService.crosswalkDetail(systemId,itemId));if(req.method!=='PATCH')return notAllowed('GET, PATCH');return out(rcwService.reviseCrosswalk(systemId,itemId,b),'crosswalk');
   }
+ }
+ // ---- QUICKWIN-26 unified continuous assurance (read-only aggregation; immutable snapshots; no source record is changed) ----
+ if(isContinuousAssurancePath(url.pathname)){
+  const E=CA_ERROR_CATALOG;
+  const fail=o=>send(res,o.error.status,{error:o.error.message,code:o.error.code,...(o.fieldErrors?{fieldErrors:o.fieldErrors}:{}),...(o.currentLatestEvaluationId!==undefined?{currentLatestEvaluationId:o.currentLatestEvaluationId}:{})});
+  const notAllowed=allow=>{res.setHeader('Allow',allow);return fail({error:E.METHOD_NOT_ALLOWED})};
+  const out=o=>{if(!o.ok)return fail(o);const {ok:_ok,status,...rest}=o;return send(res,status??200,rest)};
+  const notFound=()=>send(res,404,{error:'API route not found'});
+  const noQuery=()=>[...url.searchParams.keys()].length?fail({error:E.INVALID_INPUT,fieldErrors:{query:'Query parameters are not supported here.'}}):null;
+  const sendExport=o=>{if(!o.ok)return fail(o);const bytes=Buffer.from(o.body,'utf8');
+   res.writeHead(200,{'Content-Type':o.contentType,'Content-Length':String(bytes.length),'Content-Disposition':attachmentDisposition(o.fileName),'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',
+    'Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin','X-Continuous-Assurance-Export-Sha256':o.contentSha256,'Access-Control-Expose-Headers':'Content-Disposition, X-Continuous-Assurance-Export-Sha256'});
+   res.end(bytes);return true};
+  const m=CA_ROUTE.exec(url.pathname);
+  if(!m||!m[1])return notFound();
+  const [,resource,itemId,sub]=m;
+  if(resource==='checks'||resource==='overview'){if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;return out(resource==='checks'?caService.checks():caService.overview())}
+  if(resource==='open-concerns'){if(itemId)return notFound();if(req.method!=='GET')return notAllowed('GET');return out(caService.openConcerns(url.searchParams))}
+  if(resource==='compare'){
+   if(itemId&&itemId!=='export'||sub)return notFound();if(req.method!=='GET')return notAllowed('GET');
+   return itemId==='export'?sendExport(caService.exportComparison(url.searchParams)):out(caService.compare(url.searchParams));
+  }
+  if(resource==='systems'){if(!itemId||sub)return notFound();if(req.method!=='GET')return notAllowed('GET');const q=noQuery();if(q)return q;return out(caService.system(decodeURIComponent(itemId)))}
+  if(!itemId){if(req.method==='GET')return out(caService.listEvaluations(url.searchParams));if(req.method!=='POST')return notAllowed('GET, POST');const q=noQuery();if(q)return q;return out(caService.evaluate(b))}
+  if(req.method!=='GET')return notAllowed('GET');
+  const id=decodeURIComponent(itemId);
+  if(!sub){const q=noQuery();if(q)return q;return out(caService.evaluationDetail(id))}
+  if(sub==='observations')return out(caService.observations(id,url.searchParams));
+  if(sub==='sources')return out(caService.sources(id,url.searchParams));
+  return sendExport(caService.exportEvaluation(id,url.searchParams));
  }
  // ---- QUICKWIN-25 governance operating model (enterprise-wide accountability records; no authorization, no notification) ----
  if(isOperatingModelPath(url.pathname)){
@@ -908,6 +950,12 @@ const server=http.createServer(async(req,res)=>{
   if(isRegistryPath(url.pathname)){const denied=registryGuard(req);if(denied)return send(res,denied.status,{error:denied.message,code:denied.code})}
   // A refused request's body is discarded and the connection closed, so unread bytes never reach a reused connection.
   if(isOperatingModelPath(url.pathname)){const denied=operatingModelGuard(req);if(denied){res.setHeader('Connection','close');req.resume();return send(res,denied.status,{error:denied.message,code:denied.code})}}
+  if(isContinuousAssurancePath(url.pathname)){const denied=continuousAssuranceGuard(req);if(denied){res.setHeader('Connection','close');req.resume();return send(res,denied.status,{error:denied.message,code:denied.code})}}
+  if(req.method==='POST'&&isContinuousAssurancePath(url.pathname)){
+   const E=CA_ERROR_CATALOG;let parsed;
+   try{parsed=await boundedBody(req,CA_MAX_REQUEST_BYTES)}catch(e){if(e instanceof BodyTooLarge)return refuseTooLarge(req,res,E.REQUEST_TOO_LARGE);return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+   try{return route(req,res,url,parsed)}catch{return send(res,400,{error:'Invalid request body',code:E.INVALID_INPUT.code})}
+  }
   if(isMonitoringPath(url.pathname)){const denied=monitoringGuard(req);if(denied){res.setHeader('Connection','close');req.resume();return send(res,denied.status,{error:denied.message,code:denied.code})}}
   if(req.method==='POST'&&DRIFT_UPLOAD_ROUTE.test(url.pathname)){
    const E=DRIFT_ERROR_CATALOG;let parsed;

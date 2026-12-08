@@ -35,6 +35,9 @@ import { THIRD_PARTY_RISK_SCHEMA, createThirdPartyRiskOps, seedThirdPartyQuestio
 import { REGULATORY_CROSSWALK_SCHEMA, createRegulatoryCrosswalkOps, seedRegulatoryCatalog } from './sqliteRegulatoryCrosswalkOps.mjs';
 import { INCIDENT_MANAGEMENT_SCHEMA, createIncidentManagementOps } from './sqliteIncidentManagementOps.mjs';
 import { OPERATING_MODEL_SCHEMA, createOperatingModelOps } from './sqliteOperatingModelOps.mjs';
+import { CONTINUOUS_ASSURANCE_SCHEMA, createContinuousAssuranceOps, checksetDefinition } from './sqliteContinuousAssuranceOps.mjs';
+import { CA_CHECKSET_VERSION, CA_METHOD_VERSION } from '../contracts/continuousAssuranceContract.mjs';
+import { createHash } from 'node:crypto';
 import { CONTEXT_MAPPINGS_MAX, CONTEXT_EVIDENCE_MAX } from '../contracts/governanceReviewContract.mjs';
 
 export class RegistryStoreError extends Error {
@@ -294,9 +297,9 @@ function toChange(row) {
 /**
  * Additive migration for QUICKWIN-10 databases: add `revision` when absent.
  * @param {DatabaseSync} db @param {{ failMigration?: boolean }} [thirdPartyOptions] @param {{ failMigration?: boolean }} [regulatoryOptions] @param {{ failMigration?: boolean }} [incidentOptions]
- * @param {{ failMigration?: boolean }} [operatingModelOptions]
+ * @param {{ failMigration?: boolean }} [operatingModelOptions] @param {{ failMigration?: boolean }} [continuousAssuranceOptions]
  */
-function migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions) {
+function migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions, continuousAssuranceOptions) {
   const cols = /** @type {Array<{ name: string }>} */ (/** @type {unknown} */ (db.prepare('PRAGMA table_info(registered_ai_systems)').all()));
   if (!cols.some((c) => c.name === 'revision')) db.exec('ALTER TABLE registered_ai_systems ADD COLUMN revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1)');
   db.exec(CHANGE_SCHEMA);
@@ -357,6 +360,16 @@ function migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions, oper
   db.exec(OPERATING_MODEL_SCHEMA);
   // Test-only fault injection: proves a failure after the QW25 DDL rolls the whole migration back.
   if (operatingModelOptions?.failMigration) throw new Error('injected QUICKWIN-25 migration failure');
+  // QUICKWIN-26: additive — ca_ tables (check-set versions, immutable assurance evaluations, their source health,
+  // observations and observation source references) and their retention triggers only. No existing table is altered;
+  // QW10–QW25 records are only read. The current check-set version is seeded with INSERT OR IGNORE (never rewritten).
+  // No monitoring rule is added: continuous assurance consumes the existing 48 QW16 rule results as source data.
+  db.exec(CONTINUOUS_ASSURANCE_SCHEMA);
+  const { definition, definitionSha256 } = checksetDefinition((text) => createHash('sha256').update(text, 'utf8').digest('hex'));
+  db.prepare('INSERT OR IGNORE INTO ca_checksets (checkset_version, method_version, definition, definition_sha256, recorded_at) VALUES (?, ?, ?, ?, ?)')
+    .run(CA_CHECKSET_VERSION, CA_METHOD_VERSION, definition, definitionSha256, new Date().toISOString());
+  // Test-only fault injection: proves a failure after the QW26 DDL and seed rolls the whole migration back.
+  if (continuousAssuranceOptions?.failMigration) throw new Error('injected QUICKWIN-26 migration failure');
 }
 
 /** @param {Record<string, unknown>} row */
@@ -384,9 +397,10 @@ const uniqueViolation = (e, column) => e instanceof Error && /UNIQUE constraint 
 /**
  * @param {{ filePath: string, capacity: number, lineageFaults?: { failSubsystems?: Set<string> }, thirdPartyOptions?: { failMigration?: boolean, today?: () => string },
  *   regulatoryOptions?: { failMigration?: boolean, today?: () => string }, incidentOptions?: { failMigration?: boolean, today?: () => string },
- *   operatingModelOptions?: { failMigration?: boolean, today?: () => string, idSource?: () => string } }} options
+ *   operatingModelOptions?: { failMigration?: boolean, today?: () => string, idSource?: () => string },
+ *   continuousAssuranceOptions?: { failMigration?: boolean, idSource?: () => string, failAreas?: Set<string> } }} options
  */
-export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFaults, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions }) {
+export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFaults, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions, continuousAssuranceOptions }) {
   /** @type {DatabaseSync | null} */
   let db = null;
   /** @type {Record<string, import('node:sqlite').StatementSync>} */
@@ -398,7 +412,7 @@ export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFau
     db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 2000; PRAGMA foreign_keys = ON;');
     db.exec(SCHEMA);
     db.exec('BEGIN IMMEDIATE');
-    try { migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions); db.exec('COMMIT'); } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
+    try { migrate(db, thirdPartyOptions, regulatoryOptions, incidentOptions, operatingModelOptions, continuousAssuranceOptions); db.exec('COMMIT'); } catch (e) { try { db.exec('ROLLBACK'); } catch { /* none open */ } throw e; }
     // QUICKWIN-17 / QUICKWIN-18: an older alerts table is rebuilt (rows preserved) so drift, performance and
     // fairness alerts satisfy its CHECK lists. A failed rebuild rolls back and leaves the store unavailable.
     rebuildAlertTableIfNeeded(db);
@@ -564,6 +578,8 @@ export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFau
   const incidentOps = createIncidentManagementOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError, options: incidentOptions });
   // QUICKWIN-25: `operatingModelOptions` exists only for tests (injected clock / ids / migration failure); the server never sets it.
   const operatingModelOps = createOperatingModelOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError, options: operatingModelOptions });
+  // QUICKWIN-26: `continuousAssuranceOptions` exists only for tests (injected ids / source-read failures / migration failure); the server never sets it.
+  const continuousAssuranceOps = createContinuousAssuranceOps({ getDb: () => db, isAvailable: () => available, rollback, StoreError: RegistryStoreError, options: continuousAssuranceOptions });
   const alertOps = createGovernanceAlertOps({ getDb: () => db, isAvailable: () => available, rollback, readRegistryContext, reviewStateForMonitoring: reviewOps.reviewStateForMonitoring,
     readDriftState: driftOps.driftStateForMonitoring, readPerformanceState: performanceOps.performanceStateForMonitoring,
     readLlmRagState: llmRagOps.llmRagStateForMonitoring, readAgentRuntimeState: agentRuntimeOps.agentRuntimeStateForMonitoring, readLineageState: aiLineageOps.lineageStateForMonitoring,
@@ -582,6 +598,7 @@ export function createSqliteSystemRegistryStore({ filePath, capacity, lineageFau
     ...regulatoryOps,
     ...incidentOps,
     ...operatingModelOps,
+    ...continuousAssuranceOps,
 
     status() {
       if (!available) return { available: false, recordCount: 0 };

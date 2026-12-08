@@ -1685,3 +1685,60 @@ Operating-model records document roles, RACI responsibilities, forums, oversight
   - The SQLite history is not tamper-proof.
   - The vitest UI suite must be run from an uppercase `D:\` working directory (pre-existing harness behaviour, as recorded for QW24).
 - **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW25_verification_evidence\` (`RESULTS_SUMMARY.md`).
+
+## QUICKWIN-26 — Unified continuous assurance & enterprise governance traceability (2026-12-07) — UNCOMMITTED, for review
+
+Branch `feature/quickwin-26-unified-continuous-assurance`, base `8cf63bc` (QUICKWIN-25). Nothing is committed, pushed, merged or deployed.
+
+A read-only assurance layer over QW10–QW25. It records **point-in-time, immutable evaluations** of what the source modules hold. None of the following is performed: score, overall verdict, compliance, legal or readiness determination, certification, audit opinion, authorization, remediation, source-record change, alert, incident or escalation change, notification, background scheduling or remote fetching. Evaluator identity is declared and unverified.
+
+- **Contract** (`server/contracts/continuousAssuranceContract.mjs`): 19 versioned checks across domains A–K (check set `prasastek-continuous-assurance-2026.12-qw26.1`). Seven observation categories (unknown is `NOT_DETERMINED` or `SOURCE_UNAVAILABLE`, never success). Strict request validation refuses determinations, verified actors, state overrides, source-change flags, URLs and secret-like text.
+- **Pure domain** (`server/domain/continuousAssurance.mjs`, no SDK imports): observation derivation, health (COMPLETE / PARTIAL / FAILED), "n of d" metrics, coverage by domain, snapshot comparison ("Condition no longer observed in this evaluation" — explicitly not remediation) and CSV formula neutralisation.
+- **SQLite:** 5 additive `ca_` tables (`ca_checksets`, `ca_evaluations`, `ca_observations`, `ca_observation_sources`, `ca_source_health`), created in one transaction and rolled back on failure. 10 triggers refuse UPDATE/DELETE. One `BEGIN IMMEDIATE` per evaluation. A submission key gives replay; a stale expected-latest is refused with 409. The stored SHA-256 is re-verified on read.
+- **Monitoring:** no rule added. 48 rules, `2026.12-qw25.1`, unchanged.
+- **Routes:** `/api/governance/continuous-assurance/{checks|overview|evaluations|compare|systems/:id|open-concerns}`, plus evaluation `observations`, `sources` and `export`, and `compare/export`. Loopback, Origin, JSON, size and method guards apply. JSON/CSV exports are attachments carrying `X-Continuous-Assurance-Export-Sha256`.
+- **UI:** a "Continuous Assurance" workspace with tabs A–H:
+  - A: overview;
+  - B: coverage;
+  - C: observations;
+  - D: evidence traceability;
+  - E: open governance concerns (live, read-only);
+  - F: history & comparison;
+  - G: system assurance;
+  - H: reports & exports.
+
+  Source links open the authoritative QW11 / QW16 / QW25 record and return with "← Back to Continuous Assurance". The tablist is keyboard-operable.
+- **Defects found and fixed during verification:**
+  - Tab D overflowed horizontally at 1440 and 820. The visually-hidden "Open" header escaped the scroll region; it is now contained by `.ca-root .cc-table-scroll{position:relative}`.
+  - The sources CSV lacked `recorded_label`. The column was added, and an API test now asserts that a formula-named label is exported inert.
+- **Changes to existing tests (extended, not weakened):**
+  - `operatingModelStore.test.mjs`: the QW24 downgrade also drops the 5 `ca_` tables (asserting the exact list); the index and trigger comparison excludes `ca_`; the 130 earlier tables are still asserted, plus the `ca_` list and 135 in total.
+  - `systemRegistryStore.test.mjs`: the table inventory includes `ca_`.
+- **Tests:**
+  - API 752/752 (+24) and Web 268/268 (+10).
+  - UI 285/287 (+9 new, all passing). The **2 failures** are in the unmodified QW25 `GovernanceOperatingModel.test.tsx`: a 15 s timeout, which the test takes 13 s to approach even alone, plus a cascade. They reproduce identically on a pristine export of `8cf63bc`, so the cause is environmental timing. The UI gate is **not green** in this environment.
+  - Typecheck (app, server, test), lint, build, secret scan and `git diff --check` pass.
+  - The first full API run stalled inside the unmodified QW16 `governanceAlertApi.test.mjs` and was killed; the log is retained.
+- **Migration:** verified on copies of the final QW25 Chrome database, 33/33:
+  - all 130 tables preserved row for row (553 rows);
+  - 48 rules;
+  - non-`rcw_` sequences identical;
+  - 135 tables;
+  - integrity and foreign keys ok;
+  - an evaluation on real QW25 data is COMPLETE;
+  - injected-failure rollback leaves everything unchanged;
+  - the originals' SHA-256 is unchanged.
+- **Chrome:** 53/53 checks at 1440 and 820 in final run D: all 44 spec steps plus 9 additional checks. The run covered:
+  - a `taskkill /F /T` hard stop, connection refused, and a restart on the same SQLite files with identical snapshots, observations and source references;
+  - QW10–QW25 records identical;
+  - 5 UI downloads with independently matching SHA-256.
+
+  Runs A 42/50, B 49/53 and C 52/53 are retained, with their causes, in `browser/RUN_HISTORY.md`.
+- **Known limitations:**
+  - Evaluations are point-in-time only.
+  - QW12 is read just before the registry snapshot, not in the same transaction.
+  - Freshness is not adequacy.
+  - Recorded digests are not re-checked.
+  - No source outage was forced in Chrome; it is covered by store tests.
+  - There is no scheduler.
+- **Evidence:** `D:\PRASASTEK_AI_Phase1_Step1_Source_Starter\QW26_verification_evidence\` (`RESULTS_SUMMARY.md`).

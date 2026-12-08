@@ -1172,3 +1172,14 @@ button.pulse-bar-row:hover{background:var(--bg-panel-alt)}
 .gom-matrix th[scope=row]{font-weight:var(--fw-semibold);min-width:180px}
 .gom-root h6{margin:var(--sp-2) 0 var(--sp-1);font-size:var(--fs-body-sm)}
 @media (forced-colors:active){.gom-tab.active{border-color:Highlight;outline:2px solid Highlight}}
+/* QUICKWIN-26 continuous assurance (reuses the gom-* / tpr-* layout primitives) */
+.ca-root{min-width:0}
+/* Keep visually-hidden header text (.cc-sr, position:absolute) inside assurance table scroll regions so it never widens the page. */
+.ca-root .cc-table-scroll{position:relative}
+.ca-evaluate{margin-top:var(--sp-3);padding-top:var(--sp-2);border-top:1px solid var(--border)}
+.ca-check{display:flex;gap:6px;align-items:center}
+.ca-counts{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);padding-left:0;list-style:none}
+.ca-obs td{vertical-align:top;overflow-wrap:anywhere}
+.ca-root tr[aria-current=true] td{background:var(--bg-panel)}
+.ca-root details>summary{cursor:pointer}
+.ca-root details>summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:var(--focus-ring-offset)}
